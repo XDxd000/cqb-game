@@ -1949,8 +1949,8 @@ table.rt td:last-child{text-align:right;font-weight:600}
   <p>无人机携带炸弹实施自杀式袭击：接触小兵即爆炸，范围内步兵直接死亡；对坦克累计 3 架即可摧毁。无人机血量 3。机器狗携带步枪，只攻击步兵，100 发弹药，打空后原地自爆；没有换弹，被轻武器命中 4 枪也会自爆。机器狗移速较慢、精度中等。所有支援单位只沿城市道路搜索，不穿楼、不穿墙。地图中还会散落少量拆弹币补给。</p>
   <p><b>炮火打击</b>：120 拆弹币，定位流程与战术烟幕相同——在战术平板点卡片进入标记，再点地图确认覆盖中心。确认后 3 秒落两发校射炮弹，再过 2 秒开始约 1.5 秒的全区域覆盖，半径 320 内所有敌人被逐发清除：不要求视线，躲在楼里也会被覆盖；敌方坦克同样会被摧毁。玩家自身不受炮火伤害。炮击声会惊动附近守军并暴露位置。</p>
   <h3>难度曲线</h3>
-  <p>OP-01 公寓（新手 CQB）→ OP-02 商场（开阔中庭 + 2 名狙击步兵）→ OP-03 郊野储运站（室外场区 + 4 名狙击步兵）→ OP-04 机场（双层）→ OP-05 剧院（观众厅座椅切割射界）→ OP-06 大使馆（走廊 + 六间办公室逐室清剿）→ QTE-01/02/03 拆弹行动。OP-05/06 是普通清剿地图，解锁只需通关前一关与对应军衔；QTE 三关统一需「少尉」军衔；国产枪族按军衔逐级解锁；CQB 训练楼与自由训练场在完成新兵训练后开放，但关卡顺序排在 OP-06 与 QTE 之后。</p>
-  <p><b>三档难度</b>：新兵（敌人迟缓、伤害低，体力 8 格，医疗/血包回 2 格）→ 老兵（敌人伤害约为新兵 4 倍，体力 4 格，医疗/血包回 1 格，手雷直接致命）→ 现实（体力 1 格，一枪致命，手雷直接致命）。所有行动固定单人，无英雄队员。</p>
+  <p>OP-01 公寓（新手 CQB）→ OP-02 商场（开阔中庭 + 2 名狙击步兵）→ OP-03 郊野储运站（室外场区 + 4 名狙击步兵）→ OP-04 机场（双层）→ OP-05 剧院（观众厅座椅切割射界 · <b style="color:#e2a93e">90 秒不撤离就放毒气</b>）→ OP-06 大使馆（走廊 + 六间办公室逐室清剿 · 18 扇门全部要破开）→ QTE-01/02/03 拆弹行动。OP-05/06 是普通清剿地图，解锁只需通关前一关与对应军衔；QTE 三关统一需「少尉」军衔；国产枪族按军衔逐级解锁；CQB 训练楼与自由训练场在完成新兵训练后开放，但关卡顺序排在 OP-06 与 QTE 之后。</p>
+  <p><b>三档难度</b>：新兵（敌人迟缓、伤害低，体力 8 格，医疗/血包回 2 格）→ 老兵（敌人伤害约为新兵 4 倍，体力 4 格，医疗/血包回 1 格，手雷直接致命）→ 现实（体力 1 格，一枪致命，手雷直接致命；插板改为格甲：IIIA 软板 1 格、IV 陶瓷板 2 格）。所有行动固定单人，无英雄队员。</p>
   <h3>武器与厂商</h3>
   <p>军械库每把枪都标注真实制造商（Glock、SIG Sauer、Beretta、Heckler &amp; Koch、FN Herstal、Colt、Kalashnikov、IWI、Steyr Arms、
 Remington、Benelli、Franchi、Barrett、Accuracy International、CheyTac）与公开参数，用于呈现现实轻武器知识。</p>
@@ -2693,7 +2693,7 @@ var GD=[
   info:'EOTech EXPS3 全息与 Aimpoint Micro T-2 红点为 CQB 主流；据枪时散布额外 −15%（本作效果），瞄具视线更稳。',
   opts:[{n:'机械瞄具',d:'无附加'},{n:'红点瞄具',d:'据枪散布 −15%'}]},
  {id:'plate',n:'防弹插板',mk:'3M（美国）／ESAI（美国）／Hesco（加拿大）',
-  info:'IIIA 软板为芳纶／超高分子量聚乙烯软质插板，重量轻、可藏在背心内，主要挡手枪弹与破片，但抗步枪弹能力有限，只能承受 3 次命中；IV 硬板为氧化铝／碳化硼陶瓷复合硬板，可挡 7.62 AP，能承受 8 次命中，但重量大、明显拖慢移动。插板没有“护甲数值”，只看剩余可承受命中次数；插板打碎后进入体力格：新兵 8 格、老兵 4 格、现实 1 格；普通命中扣 1 格，首领扣 2 格，医疗/血包按难度回复。',
+  info:'IIIA 软板为芳纶／超高分子量聚乙烯软质插板，重量轻、可藏在背心内，主要挡手枪弹与破片，但抗步枪弹能力有限，新兵/老兵难度只能承受 3 次命中；IV 硬板为氧化铝／碳化硼陶瓷复合硬板，可挡 7.62 AP，能承受 8 次命中，但重量大、明显拖慢移动。新兵/老兵难度下插板没有“护甲数值”，只看剩余可承受命中次数；打碎后进入体力格（新兵 8 格、老兵 4 格）。现实难度另算：插板变成「格甲」——IIIA 软板 1 格、IV 陶瓷板 2 格，每格硬吃一次致命命中，打完才一枪毙命；爆炸、坦克主炮与毒气不吃插板。普通命中扣 1 格，首领扣 2 格，医疗/血包按难度回复。',
   opts:[{n:'NIJ IIIA 软板',d:'可防弹 3 次 · 移速 −2%',mob:-.02,hits:3,mat:'芳纶/PE 软质'},
    {n:'NIJ IV 陶瓷板',d:'可防弹 8 次 · 移速 −14%',mob:-.14,hits:8,mat:'氧化铝/碳化硼陶瓷'}]}];
 function gdDef(id){for(var i=0;i<GD.length;i++)if(GD[i].id===id)return GD[i];return null}
@@ -3143,7 +3143,9 @@ LS.push(YARD,AIR_LV);
    这两张图在 v29 曾作为剧情关 OP-04/OP-05 被删除；v84 起按普通 OP 行动回归，
    不再有剧本对话、毒气倒计时与处决事件，只是两张标准清剿地图。
    编号接在机场（OP-04）之后：OP-05 剧院 → OP-06 大使馆。 */
-var THEATER_LV={code:'OP-05 · THEATER',nm:'剧院 · 观众厅清剿',W:1600,H:1000,dk:.16,th:'theater',sd:34,par:210,rq:2,
+var THEATER_LV={code:'OP-05 · THEATER',nm:'剧院 · 观众厅清剿',W:1600,H:1000,dk:.16,th:'theater',sd:34,par:95,rq:2,
+ /* v87：剧院改为限时行动——90 秒不撤离就启动通风口毒气（gasAt 单位秒），之后每 15 秒倒下一名人质。 */
+ story:1,gasAt:90,gasIv:15,
  fl:[[20,20,1560,960]],
  wl:function(a){ring(a,1600,1000,20);
   /* 舞台：北侧前沿墙留两个上台口，两侧侧幕封边 */
@@ -3160,31 +3162,44 @@ var THEATER_LV={code:'OP-05 · THEATER',nm:'剧院 · 观众厅清剿',W:1600,H:
  foe:{grunt:7,rush:3,sniper:1,heavy:1},indoor:[[20,20,1560,960]],acc:1.05,rea:.78,edm:6,ehp:1.05,
  sf:[['crates',480,350,60,60],['sandbag',1000,350,120,26],['barrel',1300,700,28,28],
      ['crates',800,860,60,60],['table',1400,880,100,48]],
- threat:'12 名步兵（含 1 名狙击、1 名重甲）· 座位排之间视线断断续续，近距离遭遇多',
+ threat:'12 名步兵（含 1 名狙击、1 名重甲）· 座位排之间视线断断续续，近距离遭遇多 · 90 秒后通风口放毒气',
  terr:'观众厅：四排座椅 + 两侧包厢 + 南侧门厅，射界被座椅切成一段段',
- hint:'HK MP5A3 / Remington 870 清座位排，步枪留在门厅与舞台',
- intel:'赤隼把观众扣在座位上，守敌分散在包厢、舞台与门厅。逐排推进，先清包厢再看台。',
- obj:['清除观众厅与门厅全部守敌','解救被扣押在座位上的平民','带人质从南侧门厅撤离'],
+ hint:'HK MP5A3 / Remington 870 清座位排；90 秒内必须带人质撤到南侧门厅',
+ intel:'赤隼把观众扣在座位上，守敌分散在包厢、舞台与门厅。通风口 90 秒后放气——清完就撤，别拖。',
+ obj:['清除观众厅与门厅全部守敌','解救被扣押在座位上的平民','90 秒内带人质从南侧门厅撤离'],
  roe:'人质就在座位排之间，不要朝排间空隙盲射',
  civ:[[290,370],[530,370],[770,370],[1010,370],[1250,370],
       [290,490],[530,490],[770,490],[1010,490],[1250,490]],
  st:[120,940],ex:[60,890,150,80],
  zn:[[60,60,1480,700],[60,800,1480,160]]};
-var EMBASSY_LV={code:'OP-06 · EMBASSY',nm:'大使馆 · 逐室清剿',W:1500,H:950,dk:.14,th:'embassy',sd:40,par:230,rq:3,
+ var EMBASSY_LV={code:'OP-06 · EMBASSY',nm:'大使馆 · 逐室清剿',W:1500,H:950,dk:.14,th:'embassy',sd:40,par:230,rq:3,
  fl:[[20,20,1460,910]],
  wl:function(a){ring(a,1500,950,20);
-  /* 中央走廊：两侧长墙各留三个门洞，底部保持贯通 */
-  a.push([700,20,18,180],[700,260,18,180],[700,500,18,180]);
-  a.push([820,20,18,180],[820,260,18,180],[820,500,18,180]);
-  /* 左侧办公室：三道横墙，每道两个门洞 */
+  /* 中央走廊两侧长墙：门洞特意避开三道横墙（y=240/470/700），
+     让每扇门的两端都真的贴着墙，v87 的 6 扇走廊门就装在这里。 */
+  a.push([700,20,18,80],[700,160,18,98],[700,258,18,72],
+         [700,390,18,98],[700,488,18,72],[700,620,18,120]);
+  a.push([820,20,18,80],[820,160,18,98],[820,258,18,72],
+         [820,390,18,98],[820,488,18,72],[820,620,18,120]);
+  /* 左侧办公室：三道横墙，每道两个门洞（260–320、440–500） */
   a.push([20,240,240,18],[320,240,120,18],[500,240,200,18]);
   a.push([20,470,240,18],[320,470,120,18],[500,470,200,18]);
   a.push([20,700,240,18],[320,700,120,18],[500,700,200,18]);
-  /* 右侧办公室：同构 */
+  /* 右侧办公室：同构（门洞 1080–1140、1260–1320） */
   a.push([840,240,240,18],[1140,240,120,18],[1320,240,160,18]);
   a.push([840,470,240,18],[1140,470,120,18],[1320,470,160,18]);
   a.push([840,700,240,18],[1140,700,120,18],[1320,700,160,18]);
   return a},
+ /* v87：全部 18 扇门都装在真实门洞里，且默认关闭——走廊与房间之间、每个房间的
+    每个出入口都必须破开才能通过，没有可以绕过去的门洞。 */
+ dr:[[700,100,18,60,0,'wood'],[700,330,18,60,0,'wood'],[700,560,18,60,0,'wood'],
+     [820,100,18,60,0,'wood'],[820,330,18,60,0,'wood'],[820,560,18,60,0,'wood'],
+     [260,240,60,18,0,'wood'],[440,240,60,18,0,'wood'],
+     [260,470,60,18,0,'wood'],[440,470,60,18,0,'wood'],
+     [260,700,60,18,0,'wood'],[440,700,60,18,0,'wood'],
+     [1080,240,60,18,0,'wood'],[1260,240,60,18,0,'wood'],
+     [1080,470,60,18,0,'wood'],[1260,470,60,18,0,'wood'],
+     [1080,700,60,18,0,'wood'],[1260,700,60,18,0,'wood']],
  foe:{grunt:8,rush:4,sniper:2,heavy:2},indoor:[[20,20,1460,910]],acc:.88,rea:.56,edm:7.5,ehp:1.1,
  sf:[['table',300,150,100,48],['locker',600,340,46,84],['crates',900,580,60,60],
      ['table',1200,150,100,48],['barrel',120,340,28,28]],
@@ -4476,6 +4491,13 @@ function coverPlan(c,ws,drs){
  }
  for(i=0;i<out.length;i++)if(out[i].t==='car'){out[i].destructible=1;out[i].hp=1}   /* v81：废弃车辆一发爆炸即失效 */
  return out}
+/* v87：现实模式下的插板改成「格甲」——IIIA 软板 1 格、IV 陶瓷板 2 格。
+   其他难度沿用原来的可挡命中次数（软板 3、硬板 8）。 */
+function plateHitsFor(po,df){
+ var h=(po&&po.hits)||0;
+ if(!h)return 0;
+ if(!(df&&df.ohk))return h;
+ return String((po&&po.n)||'').indexOf('IIIA')>=0?1:2}
 function build(idx,ovr){
  var c0=ovr||LS6[clamp(idx,1,LS6.length)-1],c=c0,ck;
  IND=(c0.th==='apartment'||c0.th==='mall'||c0.th==='embassy'||c0.th==='theater')?1:0;
@@ -4774,7 +4796,7 @@ g.restore();
    recK:om.recoil,relK:om.reload,aimK:om.ads,viewK:om.view,brK:om.breach,
    brD:null,brT:0,adsT:0,
    wi:0,md:1,rl:0,aim:0,run:0,sT:2.2,kd:0,sw:0,bob:0,aimT:0,stunT:0,blindT:0,hide:(of.hide||1),fireMoveT:0,
-   plateHits:(po.hits||0),plateMax:(po.hits||0),plateName:(po.n||''),
+   plateHits:plateHitsFor(po,DFb),plateMax:plateHitsFor(po,DFb),plateName:(po.n||''),
    press:0,prevL:0,fm:'',heat:0,burstN:0,
    act:null,gid:'',sx:0,sy:0,gx:0,gy:0,tx:0,ty:0,gt:0,travel:.06,landed:0,fuseT:0,
    fuse:GREN_FUSE,gren:0,cook:0,cooking:0,throwT:0,bl:null,actItem:'',light:0,eg:[],
@@ -4842,7 +4864,7 @@ var DIFF=[
  {k:2,n:'老兵',s:'困难',xp:1.6,acc:1.18,hp:1.30,dmg:2.40,spd:1.10,detect:1.18,rea:.95,t:1.00,brk:4,heal:1,nade:1,
   d:'敌人更准、更耐打，伤害大幅提高；体力 4 格，医疗包/血包回 1 格；手雷直接致命'},
  {k:3,n:'现实',s:'一枪致命',xp:2.80,acc:1.70,hp:1.00,dmg:3.00,spd:1.28,detect:1.45,rea:.70,t:.82,brk:1,heal:1,nade:1,ohk:1,
-  d:'一发致命：你的所有轻武器对任何兵种都是一枪即倒（坦克免疫轻武器，只能用 AT4/爆炸物）；你被击中同样当场阵亡；手雷直接致命；通关此档才能解锁下一区域'}
+  d:'一发致命：你的所有轻武器对任何兵种都是一枪即倒（坦克免疫轻武器，只能用 AT4/爆炸物）；你被击中同样当场阵亡；手雷直接致命。本档插板改为「格甲」：IIIA 软板 1 格、IV 陶瓷板 2 格，每格硬吃一次致命命中，打完才一枪毙命（爆炸/坦克主炮/毒气不吃插板）；通关此档才能解锁下一区域'}
 ];
 function diffDef(k){var i;for(i=0;i<DIFF.length;i++)if(DIFF[i].k===(k||1))return DIFF[i];return DIFF[0]}
 function diffOf(r){return r&&r.k||1}
@@ -6072,6 +6094,12 @@ function storyTick(dt){
    if(!e2.dead&&e2.sub<=0){e2.stun=Math.max(e2.stun||0,2.6);e2.alert=1}}}
  if(G.gas&&G.t>=G.gasT){
   if(killHostage('gas'))G.gasT=G.t+(c.gasIv||15);else G.gasT=1e9}
+ /* v87：毒气同样会伤到玩家——释放后每 0.9 秒扣 1 格，逼玩家立刻撤离。 */
+ if(G.gas&&G.p&&G.p.hp>0&&!G.over){
+  G.gasHit=(G.gasHit||0)+dt;
+  if(G.gasHit>=.9){G.gasHit=0;shake=Math.max(shake,3);
+   dmgPlayer(1,'gas');toast('毒气扩散 · 立刻撤离！',1200)}
+ }else G.gasHit=0;
 }
 function checkOpen(){var al=aliveAll();
  if(G&&G.qteScript){
@@ -6176,8 +6204,18 @@ function dmgPlayer(v,kind,armorDmg){if(!G||!G.p)return;var p=G.p;if(p.hp<=0)retu
  /* 坦克主炮：直接命中或近爆一律当场阵亡，插板/难度/减伤都不能保留 1 血 */
  if(kind==='tankCannon'){
   p.hp=0;hurtFx();shake=13;toast('坦克主炮命中 · 当场阵亡',2400);die();return}
- /* 现实难度：任何伤害都直接致命（不再保留 1 血） */
+ /* 现实难度：任何伤害都直接致命（不再保留 1 血）
+    v87：插板在现实模式变成「格甲」——IIIA 1 格、IV 2 格，每格硬吃一次致命命中；
+    打完才一枪毙命。爆炸、坦克主炮与毒气不吃插板。 */
  if(DF.ohk){
+  if(kind!=='blast'&&kind!=='tankCannon'&&kind!=='gas'&&(p.plateHits||0)>0){
+   p.plateHits--;
+   hurtFx();shake=Math.min(13,shake+6);
+   if(p.plateHits>0)toast('插板挡下一击 · 护甲剩 '+p.plateHits+' 格',2400);
+   else toast('插板被打穿 · 下一发就是致命',2800);
+   feed('插板吸收致命命中 · 护甲 '+p.plateHits+'/'+(p.plateMax||0),1);
+   updGun();
+   return}
   p.hp=0;hurtFx();shake=13;toast('现实难度 · 一发致命',1800);die();return}
  /* 爆炸：老兵/现实在爆炸范围内直接死亡；新兵不会直接致命，
     但冲击波会把插板整块打空，体力只留 1 格（v74） */
@@ -10695,8 +10733,10 @@ function updHud(){var p=G.p,g=cur(),i;
   ot='人质 '+G.sec2+'/'+hn2+(hl2?(' · 未解救 '+hl2):' · 已带全')+(G.exitOpen?' · 前往撤离点':' · 残敌 '+al)+
    (L.cfg.deadline&&!G.dl?(' · 处决倒计时 '+fmt(Math.max(0,L.cfg.deadline-G.t))):'')+
    ((G.dl&&G.execN<(L.cfg.execMax||2))?(' · 处决中 '+G.execN+'/'+(L.cfg.execMax||2)):'')+
-   (L.cfg.gasAt&&!G.gas?(' · 通风口放气 '+fmt(Math.max(0,L.cfg.gasAt-G.t))):'')+
-   (G.gas?' · 毒气中':'');}
+    '';}
+  /* v87：毒气倒计时对所有带 gasAt 的地图都显示（不再依赖 hostNeed）。 */
+  if(L.cfg&&L.cfg.gasAt&&G.phase==='live')
+   ot+=(G.gas?' · 毒气中 · 立刻撤离':' · 通风口放气 '+fmt(Math.max(0,L.cfg.gasAt-G.t)));
  if(G.tut&&TUTS[TUT.i])ot='新兵训练 · '+(TUT.i+1)+'/'+TUTS.length+' · '+TUTS[TUT.i].t;
  if(G.inf&&G.phase==='live'&&!G.alerted)ot='潜入阶段 · 未被发现 · '+ot;
  if(G.exitOpen&&L.cfg.noExit)ot='回 1F 前门撤离 · 当前在 2F';
@@ -10862,25 +10902,30 @@ function tcol(k){
  for(i=0;i<TCOL.length;i++)if(TCOL[i].k===k)return TCOL[i];
  return TCOL[TCOL.length-1]}
 function titleOf(r){
- var m=meritOf(r);
- /* 开发者头衔：只认本机（ST.dev 由本机浏览器写入） */
- if(ST.dev&&r.id===ST.pid)return {n:'开发者',g:'dev',titles:[['开发者','dev']],manual:1,merit:m};
- var t=TITLES[r.id]||TITLES[r.nm];
+ var m=meritOf(r),list=[],seen={},i,t,ag=autoGrade(m),manual=0;
+ function add(n,g){
+  if(!n)return;
+  var k=String(n)+'|'+String(g);
+  if(seen[k])return;
+  seen[k]=1;list.push([n,g]);
+ }
+ /* v87：头衔改为「累积式」，不再互相覆盖——一个人可以同时拿到
+    手工头衔 + 开发者 + 体验官 + 元勋 + 军功等级，全部并排显示。 */
+ t=TITLES[r.id]||TITLES[r.nm];
  if(t){
-  var list=[];
-  if(t.t&&t.t.length)list=t.t.slice();
-  else if(t.n)list=[[t.n,t.g||autoGrade(m)]];
-  if(list.length){
-   var g0=(list[0][1]&&tcol(list[0][1]))?list[0][1]:autoGrade(m);
-   return {n:list[0][0],g:g0,titles:list,manual:1,merit:m}}}
- /* 招募活动：截止前注册上榜 → 自动「体验官」 */
- if(promoOf(r))
-  return {n:'体验官',g:'tester',titles:[['体验官','tester']],manual:1,merit:m};
- /* 元勋：晋升到上校（最高军衔）即自动获得 */
- if(rankOf(Math.max(r.xp|0,r.xm|0))>=RKLAD.length-1)
-  return {n:'元勋',g:'gold',titles:[['元勋','gold']],manual:0,merit:m};
- var ag=autoGrade(m);
- return {n:tcol(ag).s,g:ag,titles:[[tcol(ag).s,ag]],manual:0,merit:m}}
+  if(t.t&&t.t.length){for(i=0;i<t.t.length;i++)add(t.t[i][0],t.t[i][1]||ag)}
+  else if(t.n)add(t.n,t.g||ag);
+ }
+ if(ST.dev&&r.id===ST.pid)add('开发者','dev');
+ if(promoOf(r))add('体验官','tester');
+ if(rankOf(Math.max(r.xp|0,r.xm|0))>=RKLAD.length-1)add('元勋','gold');
+ /* 最后追加自动军功等级：即使已经有特殊头衔，也能同时看到等级称号 */
+ add(tcol(ag).s,ag);
+ for(i=0;i<list.length;i++){
+  if(list[i][1]==='dev'||list[i][1]==='tester'||list[i][1]==='gold')manual=1;
+ }
+ return {n:list[0][0],g:list[0][1],titles:list,manual:manual,merit:m};
+}
 /* 多头衔渲染：单个用大胶囊，多个用小胶囊横排 */
 function ttlHTML(t){
  var list=(t.titles&&t.titles.length)?t.titles:[[t.n,t.g]],h='',i;
@@ -10981,7 +11026,8 @@ function lbCopy(){
  var rows=lbRows(),out=['#\t称号\t代号\t军衔\t历史最高\t军衔分\t通关\t胜/负\t军功'],i;
  for(i=0;i<rows.length;i++){
   var r=rows[i],t=titleOf(r),xp=r.xp|0,xm=Math.max(r.xp|0,r.xm|0);
-  out.push([i+1,t.n+'('+tcol(t.g).n.split(' · ')[0]+')',r.nm,RKLAD[rankOf(xp)][0],RKLAD[rankOf(xm)][0],
+  var ttl=(t.titles||[]).map(function(x){return x[0]}).join(' + ')||t.n;
+  out.push([i+1,ttl,r.nm,RKLAD[rankOf(xp)][0],RKLAD[rankOf(xm)][0],
    xp,(r.cl|0),(r.w|0)+'/'+(r.l|0),t.merit].join('\t'))}
  var txt=out.join('\n'),ok=0;
  try{if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt);ok=1}}catch(e){}
@@ -12018,6 +12064,19 @@ var PATCHES=[
          '两张标志卡之间的间距由 26px 调整为 44px，构图改为「左 KJ-600 + 右 DeepSeek Harness」并排居中，下方只保留标题、代号/军衔与军衔进度条。',
          '片头总时长由 5.6 秒缩短到 4.88 秒进入菜单；跳过（空格 / Esc / 点击）逻辑不变。',
          '实测：片头 DOM 中 .ixCore 与 .ixFoot 均为 0 个，两张卡片正常显示，4.88 秒后自动进入菜单，跳过路径正常，err=false，patch=86。'
+        ]},
+       {v:87,d:'2026-11-29',t:'剧院 90 秒毒气 · 大使馆 18 扇门 · 排行榜多头衔 · 现实模式格甲',
+        items:[
+         '剧院（OP-05）改为限时行动：开局 90 秒后通风口释放毒气，之后每 15 秒倒下一名未带出的人质；毒气同时伤到玩家，每 0.9 秒扣 1 格体力（现实难度一吸即倒）。HUD 左上角常驻「通风口放气 1:30」倒计时，释放后改为「毒气中 · 立刻撤离」。',
+         '实测毒气：第 89 秒未释放、第 91 秒释放；释放后 15 秒内人质 10→9；新兵难度在毒气里 30 秒从 8 格降到 0 并阵亡。',
+         '大使馆（OP-06）新增 18 扇门：中央走廊两侧 6 扇、左右六间办公室各 2 扇 × 6 道横墙共 12 扇，全部默认关闭，只有玩家破门才能通过。',
+         '为保证「每扇门都在门洞里」，重排中央走廊长墙：门洞避开三道横墙（y=240/470/700）的位置，改成 y=100–160 / 330–390 / 560–620 三个洞口，墙段首尾与横墙端点对齐。',
+         '实测门框：18 扇门与所有墙体矩形重叠面积 0；每扇门两端外侧 4px 都是实心墙（18/18 通过）；出生点与撤离点都不在门上；未破门前门中心不可通行、破开后立即可通行。',
+         '排行榜头衔改为「累积式」：手工配置头衔 + 开发者 + 体验官 + 元勋 + 自动军功等级会同时并排显示，不再互相覆盖。之前本机开发者会被提前 return 吃掉其他头衔，其他人也永远只有一枚。',
+         '实测排行榜渲染：作者「小迪不是叉滴」= 开发者 + 体验官 + 精锐（3 枚）；本机「猎鹰」= 开发者 + 合格（2 枚）；「巴巴托斯」= 体验官 + 合格（2 枚）；普通玩家「新锐」（1 枚）。复制名单同步导出全部头衔（用 + 连接）。',
+         '现实难度新增护甲机制：防弹插板变成「格甲」——NIJ IIIA 软板 1 格、NIJ IV 陶瓷板 2 格；每格硬吃一次致命命中并播报剩余格数，甲打空后下一枪才阵亡。爆炸、坦克主炮与毒气不吃插板，其余难度仍沿用原来的 3 / 8 次耐久。',
+         '实测插板：现实难度软板 max=1（挡 1 次后死）、硬板 max=2（挡 2 次后死）；新兵/老兵仍为 3 / 8 次。',
+         '手册与难度说明同步更新（插板格甲规则、剧院 90 秒毒气、大使馆 18 门），patch=87。'
         ]}
        ];
 function pushPatchMail(){
