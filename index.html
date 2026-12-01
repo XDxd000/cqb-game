@@ -4277,11 +4277,11 @@ function rug(g,x,y,w,h,c1,c2){
 function paintGrain(g,c){var W=c.W,H=c.H,rnd=rngOf(c.sd+91),i,x,y,rr,gr,n;
  n=Math.min(2600,Math.round(W*H/900));
  for(i=0;i<n;i++){x=rnd()*W;y=rnd()*H;
-  g.fillStyle=(rnd()<.45?'rgba(255,246,228,':'rgba(0,0,0,')+(.018+rnd()*.045).toFixed(3)+')';
+  g.fillStyle=(rnd()<.45?'rgba(255,246,228,':'rgba(0,0,0,')+(.026+rnd()*.055).toFixed(3)+')';
   g.fillRect(x,y,1+rnd()*2,1+rnd()*2)}
  for(i=0;i<14;i++){x=rnd()*W;y=rnd()*H;rr=60+rnd()*160;
   gr=g.createRadialGradient(x,y,2,x,y,rr);
-  gr.addColorStop(0,'rgba(0,0,0,'+(.05+rnd()*.055).toFixed(3)+')');
+  gr.addColorStop(0,'rgba(0,0,0,'+(.06+rnd()*.065).toFixed(3)+')');
   gr.addColorStop(1,'rgba(0,0,0,0)');
   g.fillStyle=gr;g.beginPath();g.arc(x,y,rr,0,TAU);g.fill()}
 }
@@ -10803,8 +10803,8 @@ function drawBeam(){if(!G||!L||!G.p||ST.low||G.phase!=='live'||!(L.cfg.dk>.06))r
  for(i=0;i<pts.length;i++){q=pts[i];ctx.lineTo(q[0],q[1])}
  ctx.closePath();
  var gr=ctx.createRadialGradient(p.x,p.y,10,p.x,p.y,len);
- gr.addColorStop(0,'rgba(255,224,172,'+(.095*fl).toFixed(3)+')');
- gr.addColorStop(.55,'rgba(255,206,150,'+(.042*fl).toFixed(3)+')');
+ gr.addColorStop(0,'rgba(255,224,172,'+(.14*fl).toFixed(3)+')');
+ gr.addColorStop(.55,'rgba(255,206,150,'+(.062*fl).toFixed(3)+')');
  gr.addColorStop(1,'rgba(255,190,120,0)');
  ctx.fillStyle=gr;ctx.fill();ctx.restore()}
 function drawLamps(){if(!L||!L.lp||!L.lp.length||ST.low)return;var i,a,sp2,rr,fl,gr;
@@ -10813,7 +10813,7 @@ function drawLamps(){if(!L||!L.lp||!L.lp.length||ST.low)return;var i,a,sp2,rr,fl
   if(sp2.x<-rr||sp2.y<-rr||sp2.x>VW+rr||sp2.y>VH+rr)continue;
   fl=.88+.12*Math.sin(G.t*2.1+i*2.7);
   gr=ctx.createRadialGradient(sp2.x,sp2.y,2,sp2.x,sp2.y,rr);
-  gr.addColorStop(0,'rgba(255,214,150,'+(.105*fl).toFixed(3)+')');
+  gr.addColorStop(0,'rgba(255,214,150,'+(.13*fl).toFixed(3)+')');
   gr.addColorStop(.5,'rgba(255,196,120,'+(.04*fl).toFixed(3)+')');
   gr.addColorStop(1,'rgba(255,180,100,0)');
   ctx.fillStyle=gr;ctx.beginPath();ctx.arc(sp2.x,sp2.y,rr,0,TAU);ctx.fill()}
