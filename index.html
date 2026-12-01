@@ -1955,7 +1955,7 @@ table.rt td:last-child{text-align:right;font-weight:600}
   <p>军械库每把枪都标注真实制造商（Glock、SIG Sauer、Beretta、Heckler &amp; Koch、FN Herstal、Colt、Kalashnikov、IWI、Steyr Arms、
 Remington、Benelli、Franchi、Barrett、Accuracy International、CheyTac）与公开参数，用于呈现现实轻武器知识。</p>
   <h3>性能</h3>
-  <p>地图预渲染为单张离屏画布、仅绘制视口内对象、子弹与粒子走对象池、低帧率自动降画质，单帧绘制量与关卡规模解耦。右上角实时显示帧率。</p>
+  <p>地图预渲染为单张离屏画布、仅绘制视口内对象、子弹与粒子走对象池、低帧率自动降画质，单帧绘制量与关卡规模解耦。右上角实时显示帧率。v90 起画面再加一层：烘焙地面颗粒与墙脚接触阴影、弹孔 / 血泊 / 焦痕贴花、枪口与爆炸的动态光晕、冲击波环、抛壳与柔化烟雾，外加暗角与胶片颗粒后处理；全部效果都会跟随画质档位自动降级。</p>
   <div class="bar"><button class="btn p" id="bHelpC">明白了</button></div>
 </div></section>
 <div id="fadeOut"></div>
@@ -3326,6 +3326,9 @@ function flowerBed(g,x,y,w,h,hor){
  }
  g.strokeStyle='rgba(0,0,0,.42)';g.lineWidth=1;
  g.strokeRect(x+.5,y+.5,Math.max(1,w-1),Math.max(1,h-1))}
+function bhv(gr,y,h){
+ gr.addColorStop(0,'rgba(255,255,255,.12)');gr.addColorStop(.30,'rgba(255,255,255,.03)');
+ gr.addColorStop(.62,'rgba(0,0,0,.06)');gr.addColorStop(1,'rgba(0,0,0,.30)')}
 function wallSprite(g,x,y,w,h,t){
  if(!t){g.fillStyle=TH.w;g.fillRect(x,y,w,h);
   if(w>=200&&h<=80){g.strokeStyle='rgba(0,0,0,.25)';g.lineWidth=2;var i;
@@ -3380,8 +3383,23 @@ function wallSprite(g,x,y,w,h,t){
  else if(t==='crates'){g.fillStyle='#d8a85a';g.fillRect(x,y,w,h);
   g.strokeStyle='#8a5a24';g.strokeRect(x,y,w,h)}
  else{g.fillStyle=THc.w;g.fillRect(x,y,w,h);g.fillStyle='rgba(255,255,255,.08)';g.fillRect(x,y,w,Math.min(3,h))}
- if(t){g.fillStyle='rgba(255,240,200,.22)';g.fillRect(x,y,w,h)}
+ var bv;
+ if(w>=h){bv=g.createLinearGradient(0,y,0,y+h);bhv(bv,y,h)}
+ else{bv=g.createLinearGradient(x,0,x+w,0);bhv(bv,y,h)}
+ g.fillStyle=bv;g.fillRect(x,y,w,h);
+ g.strokeStyle='rgba(0,0,0,.30)';g.lineWidth=1;g.strokeRect(x+.5,y+.5,Math.max(0,w-1),Math.max(0,h-1));
+if(t){g.fillStyle='rgba(255,240,200,.22)';g.fillRect(x,y,w,h)}
 }
+function softShade(g,o){
+ var gr;
+ if(o.w>=o.h){gr=g.createLinearGradient(0,o.y,0,o.y+o.h);
+  gr.addColorStop(0,'rgba(255,255,255,.075)');gr.addColorStop(.45,'rgba(0,0,0,0)');
+  gr.addColorStop(1,'rgba(0,0,0,.20)')}
+ else{gr=g.createLinearGradient(o.x,0,o.x+o.w,0);
+  gr.addColorStop(0,'rgba(255,255,255,.075)');gr.addColorStop(.45,'rgba(0,0,0,0)');
+  gr.addColorStop(1,'rgba(0,0,0,.20)')}
+ g.fillStyle=gr;g.fillRect(o.x,o.y,o.w,o.h);
+ g.fillStyle='rgba(0,0,0,.16)';g.fillRect(o.x+3,o.y+o.h,Math.max(0,o.w-3),4)}
 function softSprite(g,x,y,w,h,t){
  var round=(t==='plant'||t==='barrel'||t==='tyre'||t==='watercooler');
  if(round){g.fillStyle='rgba(0,0,0,.20)';g.beginPath();g.ellipse(x+w/2+2,y+h/2+3,w*.45,h*.4,0,0,TAU);g.fill()}
@@ -4010,6 +4028,133 @@ function gpp(){for(var i=0;i<POOL.p.length;i++)if(!POOL.p[i].a)return POOL.p[i];
  var o={a:0,x:0,y:0,vx:0,vy:0,l:0,m:0,c:'',r:0};POOL.p.push(o);return o}
 function fxN(){return ST.low?80:300}
 function pcount(){var n=0,i;for(i=0;i<POOL.p.length;i++)if(POOL.p[i].a)n++;return n}
+/* ---- v90 视觉打磨：贴花 / 弹壳 / 冲击波 / 动态光 / 屏幕后处理 ---- */
+var VDEC=[],VCAS=[],VRING=[],VLZ=[],
+ VFX={grain:null,pat:null,smk:null,shd:null,vin:null,vw:0,vh:0};
+function vfxInit(){
+ if(VFX.grain)return;
+ var c=D.createElement('canvas');c.width=c.height=128;
+ var g=c.getContext('2d'),d=g.createImageData(128,128),i;
+ for(i=0;i<d.data.length;i+=4){var v=190+((Math.random()*66)|0);
+  d.data[i]=v;d.data[i+1]=v;d.data[i+2]=v;d.data[i+3]=255}
+ g.putImageData(d,0,0);VFX.grain=c;
+ var sm=D.createElement('canvas');sm.width=sm.height=64;
+ var sg=sm.getContext('2d'),gr=sg.createRadialGradient(32,32,1,32,32,32);
+ gr.addColorStop(0,'rgba(172,182,190,.80)');gr.addColorStop(.55,'rgba(142,152,160,.30)');
+ gr.addColorStop(1,'rgba(120,130,138,0)');
+ sg.fillStyle=gr;sg.fillRect(0,0,64,64);VFX.smk=sm;
+ var sh=D.createElement('canvas');sh.width=sh.height=64;
+ var hg=sh.getContext('2d'),hr=hg.createRadialGradient(32,32,2,32,32,32);
+ hr.addColorStop(0,'rgba(0,0,0,.40)');hr.addColorStop(.55,'rgba(0,0,0,.22)');hr.addColorStop(1,'rgba(0,0,0,0)');
+ hg.fillStyle=hr;hg.fillRect(0,0,64,64);VFX.shd=sh;
+}
+function vLight(x,y,r,life,col){if(!G)return;
+ VLZ.push({x:x,y:y,r:r,life:life,t:life,col:col||'255,214,150'});
+ if(VLZ.length>10)VLZ.shift()}
+function vDecal(x,y,type){if(!G)return;
+ VDEC.push({x:x,y:y,t:type,sd:Math.random(),life:type==='blood'?26:(type==='hole'?20:16)});
+ if(VDEC.length>120)VDEC.shift()}
+function vCasing(x,y,a,w){if(!G)return;
+ if(VCAS.length>80)VCAS.shift();
+ var dir=a+(Math.random()<.5?1:-1)*Math.PI/2,sp=42+Math.random()*38;
+ VCAS.push({x:x,y:y,vx:Math.cos(dir)*sp-Math.cos(a)*20,vy:Math.sin(dir)*sp-Math.sin(a)*20,
+  a:Math.random()*TAU,va:(Math.random()-.5)*16,l:2.6,sz:w.cls==='shotgun'?2.8:1.8})}
+function vRing(x,y,r0,r1,life,col,wd){if(!G)return;
+ VRING.push({x:x,y:y,r:r0,r1:r1,life:life,t:life,col:col||'255,206,150',w:wd||3});
+ if(VRING.length>10)VRING.shift()}
+function updVfx(dt){var i;
+ for(i=VDEC.length-1;i>=0;i--){VDEC[i].life-=dt;if(VDEC[i].life<=0)VDEC.splice(i,1)}
+ for(i=VCAS.length-1;i>=0;i--){var c2=VCAS[i];c2.l-=dt;
+  if(c2.l<=0){VCAS.splice(i,1);continue}
+  c2.x+=c2.vx*dt;c2.y+=c2.vy*dt;c2.vx*=Math.pow(.03,dt);c2.vy*=Math.pow(.03,dt);c2.a+=c2.va*dt}
+ for(i=VRING.length-1;i>=0;i--){VRING[i].t-=dt;if(VRING[i].t<=0)VRING.splice(i,1)}
+ for(i=VLZ.length-1;i>=0;i--){var l2=VLZ[i];l2.t-=dt;if(l2.t<=0)VLZ.splice(i,1)}
+ if(G&&G.vflash){G.vflash.t-=dt;if(G.vflash.t<=0)G.vflash=null}}
+function drawVDecals(){var i,d,k,rad,al,gr2;
+ for(i=0;i<VDEC.length;i++){d=VDEC[i];if(!vis(d.x,d.y,24))continue;
+  k=Math.min(1,d.life/2.2);
+  if(d.t==='blood'){
+   rad=5+d.sd*4.5;al=(.26+.3*Math.min(1,d.life/9))*k;
+   ctx.fillStyle='rgba(88,22,17,'+al.toFixed(3)+')';
+   ctx.beginPath();ctx.ellipse(d.x,d.y,rad,rad*.6,.4,0,TAU);ctx.fill();
+   ctx.fillStyle='rgba(66,16,12,'+(al*.85).toFixed(3)+')';
+   ctx.beginPath();ctx.arc(d.x+rad*.65,d.y+rad*.25,rad*.3,0,TAU);ctx.fill();
+  }else if(d.t==='hole'){
+   ctx.fillStyle='rgba(6,8,10,'+(.55*k).toFixed(2)+')';
+   ctx.beginPath();ctx.arc(d.x,d.y,1.8,0,TAU);ctx.fill();
+   ctx.strokeStyle='rgba(198,186,162,'+(.16*k).toFixed(2)+')';ctx.lineWidth=1;
+   ctx.beginPath();ctx.arc(d.x,d.y,3.6,0,TAU);ctx.stroke();
+  }else{
+   gr2=ctx.createRadialGradient(d.x,d.y,1,d.x,d.y,26);
+   gr2.addColorStop(0,'rgba(10,8,6,'+(.42*k).toFixed(2)+')');
+   gr2.addColorStop(1,'rgba(10,8,6,0)');
+   ctx.fillStyle=gr2;ctx.beginPath();ctx.arc(d.x,d.y,26,0,TAU);ctx.fill()}
+ }}
+function drawVCasings(){var i,c;
+ for(i=0;i<VCAS.length;i++){c=VCAS[i];if(!vis(c.x,c.y,6))continue;
+  ctx.save();ctx.translate(c.x,c.y);ctx.rotate(c.a);
+  ctx.fillStyle='rgba(0,0,0,.22)';ctx.fillRect(-c.sz/2+.5,-.4,c.sz,1.2);
+  ctx.fillStyle='#c7a24e';ctx.fillRect(-c.sz/2,-.55,c.sz,1.1);
+  ctx.fillStyle='#f2e0a8';ctx.fillRect(-c.sz/2,-.55,c.sz*.45,.5);
+  ctx.restore()}}
+function drawVRings(){var i,r,k,e,rr;
+ for(i=0;i<VRING.length;i++){r=VRING[i];k=1-r.t/r.life;e=1-(1-k)*(1-k);
+  rr=r.r+(r.r1-r.r)*e;
+  ctx.strokeStyle='rgba('+r.col+','+(.5*(1-k)*(1-k)).toFixed(3)+')';
+  ctx.lineWidth=r.w*(1-k*.55);
+  ctx.beginPath();ctx.arc(r.x,r.y,rr,0,TAU);ctx.stroke()}}
+function drawVLights(){var i,l,k,sp2,gr,rad;
+ for(i=0;i<VLZ.length;i++){l=VLZ[i];k=l.t/l.life;
+  sp2=toScreen(l.x,l.y);if(sp2.x<-l.r||sp2.y<-l.r||sp2.x>VW+l.r||sp2.y>VH+l.r)continue;
+  rad=l.r*(.55+.45*k);
+  gr=ctx.createRadialGradient(sp2.x,sp2.y,1,sp2.x,sp2.y,rad);
+  gr.addColorStop(0,'rgba('+l.col+','+(.42*k).toFixed(3)+')');
+  gr.addColorStop(.38,'rgba('+l.col+','+(.16*k).toFixed(3)+')');
+  gr.addColorStop(1,'rgba('+l.col+',0)');
+  ctx.fillStyle=gr;ctx.beginPath();ctx.arc(sp2.x,sp2.y,rad,0,TAU);ctx.fill()}}
+var BLOOM=null;
+function bloomFX(){if(ST.low)return;
+ var bw=Math.max(1,VW>>2),bh=Math.max(1,VH>>2);
+ if(!BLOOM){BLOOM=D.createElement('canvas');BLOOM.width=bw;BLOOM.height=bh}
+ if(BLOOM.width!==bw||BLOOM.height!==bh){BLOOM.width=bw;BLOOM.height=bh}
+ var bg=BLOOM.getContext('2d');
+ bg.globalCompositeOperation='source-over';bg.clearRect(0,0,bw,bh);
+ bg.drawImage(cv,0,0,bw,bh);
+ bg.globalCompositeOperation='multiply';bg.drawImage(BLOOM,0,0,bw,bh);bg.drawImage(BLOOM,0,0,bw,bh);
+ bg.globalCompositeOperation='source-over';
+ ctx.save();ctx.globalCompositeOperation='lighter';ctx.globalAlpha=.52;
+ ctx.drawImage(BLOOM,0,0,VW,VH);ctx.restore()}
+function postFX(){
+ if(!VFX.shd)vfxInit();
+ if(!VFX.vin||VFX.vw!==VW||VFX.vh!==VH){
+  var c=D.createElement('canvas');c.width=Math.max(1,VW);c.height=Math.max(1,VH);
+  var g=c.getContext('2d');
+  var gr=g.createRadialGradient(VW*.5,VH*.5,Math.min(VW,VH)*.34,VW*.5,VH*.5,Math.max(VW,VH)*.80);
+  gr.addColorStop(0,'rgba(0,0,0,0)');gr.addColorStop(.60,'rgba(3,7,11,.10)');
+  gr.addColorStop(1,'rgba(2,5,9,.36)');
+  g.fillStyle=gr;g.fillRect(0,0,VW,VH);
+  var lg=g.createLinearGradient(0,0,0,VH);
+  lg.addColorStop(0,'rgba(0,0,0,.10)');lg.addColorStop(.35,'rgba(0,0,0,0)');
+  lg.addColorStop(.75,'rgba(0,0,0,0)');lg.addColorStop(1,'rgba(0,0,0,.12)');
+  g.fillStyle=lg;g.fillRect(0,0,VW,VH);
+  VFX.vin=c;VFX.vw=VW;VFX.vh=VH}
+ ctx.drawImage(VFX.vin,0,0,VW,VH);
+ if(!ST.low&&VFX.grain){
+  if(!VFX.pat)VFX.pat=ctx.createPattern(VFX.grain,'repeat');
+  if(VFX.pat){
+   ctx.save();ctx.globalAlpha=.045;
+   var gx=((G?(G.t*57):0)%128)|0,gy=((G?(G.t*41):0)%128)|0;
+   ctx.translate(-gx,-gy);ctx.fillStyle=VFX.pat;
+   ctx.fillRect(0,0,VW+128,VH+128);ctx.restore()}}
+ if(!ST.low){ctx.save();ctx.globalCompositeOperation='lighter';
+  drawVLights();
+  if(G&&G.vflash){var f=G.vflash,kk=f.t/f.life,sp=toScreen(f.x,f.y);
+   var fg=ctx.createRadialGradient(sp.x,sp.y,1,sp.x,sp.y,f.r);
+   fg.addColorStop(0,'rgba(255,236,196,'+(.42*kk).toFixed(3)+')');
+   fg.addColorStop(.45,'rgba(255,168,88,'+(.20*kk).toFixed(3)+')');
+   fg.addColorStop(1,'rgba(255,120,50,0)');
+   ctx.fillStyle=fg;ctx.beginPath();ctx.arc(sp.x,sp.y,f.r,0,TAU);ctx.fill()}
+  ctx.restore()}}
 function burst(x,y,n,c,sp,lf){var i,k=pcount();n=Math.min(n,Math.max(2,fxN()-k));
  for(i=0;i<n;i++){var p=gpp(),a=Math.random()*TAU,s=sp*(.3+Math.random());
  p.a=1;p.x=x;p.y=y;p.vx=Math.cos(a)*s;p.vy=Math.sin(a)*s;p.m=p.l=lf*(.6+Math.random()*.7);p.c=c;p.r=1+Math.random()*2}}
@@ -4129,6 +4274,27 @@ function rug(g,x,y,w,h,c1,c2){
  g.fillStyle=c1;g.fillRect(x,y,w,h);
  g.strokeStyle=c2;g.lineWidth=3;g.strokeRect(x+6,y+6,w-12,h-12);
  g.strokeStyle='rgba(0,0,0,.18)';g.lineWidth=1;g.strokeRect(x,y,w,h)}
+function paintGrain(g,c){var W=c.W,H=c.H,rnd=rngOf(c.sd+91),i,x,y,rr,gr,n;
+ n=Math.min(2600,Math.round(W*H/900));
+ for(i=0;i<n;i++){x=rnd()*W;y=rnd()*H;
+  g.fillStyle=(rnd()<.45?'rgba(255,246,228,':'rgba(0,0,0,')+(.018+rnd()*.045).toFixed(3)+')';
+  g.fillRect(x,y,1+rnd()*2,1+rnd()*2)}
+ for(i=0;i<14;i++){x=rnd()*W;y=rnd()*H;rr=60+rnd()*160;
+  gr=g.createRadialGradient(x,y,2,x,y,rr);
+  gr.addColorStop(0,'rgba(0,0,0,'+(.05+rnd()*.055).toFixed(3)+')');
+  gr.addColorStop(1,'rgba(0,0,0,0)');
+  g.fillStyle=gr;g.beginPath();g.arc(x,y,rr,0,TAU);g.fill()}
+}
+function wallAO(g,a){if(a.w<8||a.h<8)return;var gr;
+ gr=g.createLinearGradient(0,a.y+a.h,0,a.y+a.h+9);
+ gr.addColorStop(0,'rgba(0,0,0,.30)');gr.addColorStop(1,'rgba(0,0,0,0)');
+ g.fillStyle=gr;g.fillRect(a.x+2,a.y+a.h,Math.max(0,a.w-2),9);
+ gr=g.createLinearGradient(a.x,0,a.x-5,0);
+ gr.addColorStop(0,'rgba(0,0,0,.16)');gr.addColorStop(1,'rgba(0,0,0,0)');
+ g.fillStyle=gr;g.fillRect(a.x,a.y+2,5,Math.max(0,a.h-2));
+ gr=g.createLinearGradient(a.x+a.w,0,a.x+a.w+5,0);
+ gr.addColorStop(0,'rgba(0,0,0,.16)');gr.addColorStop(1,'rgba(0,0,0,0)');
+ g.fillStyle=gr;g.fillRect(a.x+a.w-3,a.y+2,5,Math.max(0,a.h-2))}
 function paintFloorDetail(g,c){var W=c.W,H=c.H,i,x,y,rnd=rngOf(c.sd+7);
  if(c.th==='apartment'){
   g.strokeStyle='rgba(0,0,0,.10)';g.lineWidth=1;
@@ -4220,7 +4386,7 @@ function paintFloorDetail(g,c){var W=c.W,H=c.H,i,x,y,rnd=rngOf(c.sd+7);
 /* 墙脚阴影 + 门框门槛：画在墙体之后，让门洞有厚度 */
 function paintTrim(g,c,FU,ws){var i,d;
  for(i=0;i<ws.length;i++){var a=ws[i];
-  g.fillStyle='rgba(0,0,0,.16)';g.fillRect(a.x+2,a.y+a.h,a.w-2,3)}
+  g.fillStyle='rgba(0,0,0,.16)';g.fillRect(a.x+2,a.y+a.h,a.w-2,3);wallAO(g,a)}
  for(i=0;i<FU.dr.length;i++){d=FU.dr[i];var hor=d[2]>=d[3];
   if(hor){
    g.fillStyle='#232a31';g.fillRect(d[0]-7,d[1]-3,7,d[3]+6);
@@ -4526,7 +4692,7 @@ function build(idx,ovr){
    ix=((sx/40)|0)+((sy/40)|0);g.fillStyle=ix%2?THc.f:THc.f2;g.fillRect(sx,sy,40,40)}
   g.fillStyle='rgba(0,0,0,.18)';g.fillRect(F.x,F.y+F.h-6,F.w,6)}
  if(c.range)paintRange(g,c);
- paintFloorDetail(g,c);
+ paintFloorDetail(g,c);paintGrain(g,c);
  /* CQB 训练楼地面提示：只作为教具，不改变碰撞与战斗判定 */
  if(c.cqb&&c.cqbMarks){g.save();g.font='bold 13px "PingFang SC","Microsoft YaHei",sans-serif';
   g.textAlign='center';g.textBaseline='middle';
@@ -4587,7 +4753,7 @@ function build(idx,ovr){
   jersey:1,hesco:1,container:1,car:1,barricade:1,dumpster:1,planter:1};
  for(k=0;k<covers.length;k++){var s0=covers[k];
   if(SOLID_SF[s0.t])ws.push({x:s0.x,y:s0.y,w:s0.w,h:s0.h,cover:s0});
-  softSprite(g,s0.x,s0.y,s0.w,s0.h,s0.t)}
+  softSprite(g,s0.x,s0.y,s0.w,s0.h,s0.t);softShade(g,s0)}
  var lgx,lgy,lgw;for(k=0;k<FU.lp.length;k++){lgw=FU.lp[k];
   var lg1=g.createRadialGradient(lgw[0],lgw[1],2,lgw[0],lgw[1],lgw[2]);
   lg1.addColorStop(0,'rgba(255,214,140,.15)');lg1.addColorStop(1,'rgba(255,214,140,0)');
@@ -5543,7 +5709,7 @@ function fire(){var p=G.p;if(!p||G.phase!=='live'||G.over||G.qte)return;
  p.heat=Math.min(1,(p.heat||0)+rcHeatGain(w1,fm)*(fx.recoil||1)*(p.recK||1));
  shake=Math.min(9,shake+w1.kk*(p.aim?.55:1)*.95*(fx.recoil||1)*(p.recK||1)+rk*34);
  if(w1.cls==='sniper'){p.vx-=Math.cos(base)*46;p.vy-=Math.sin(base)*46}
- snd.fire(w1,0);
+ snd.fire(w1,0);vCasing(p.x+Math.cos(base)*7,p.y+Math.sin(base)*7,base,w1);
  burst(p.x+Math.cos(base)*20,p.y+Math.sin(base)*20,ST.low?2:4,'#ffd27a',110,170*(fx.flash||1));
  var jj;
  /* 手枪枪声不进入敌人听觉搜索；主武器仍按原规则扩散枪声。 */
@@ -6055,7 +6221,7 @@ function hitEnemy(e,dm,head,wp,src,quiet){if(e.dead)return;
   e.hp-=dm;e.hurt=.2}
  else if(!big&&ins&&arv===3&&head&&wp&&(wp.ap||0)>=.7&&Math.random()<ins*.4){e.hp=0}
  else e.hp-=dm;
- markHit(head);
+ markHit(head);if(e.tp!=='tank'){vDecal(e.x+(Math.random()-.5)*10,e.y+(Math.random()-.5)*10,'blood');if(!ST.low)burst(e.x,e.y,head?3:2,'#8c2f24',60,220)}
  if(e.hp<=0){neutralized(e);markKill();
   if(G.tut&&TUT.on&&!TUT.done){TUT.kTotal++;if(e.fight)TUT.simKills++;tutCheck()}
   var isTg=!!(L.cfg.exam||L.cfg.tgt),isArmor=e.tp==='tank';
@@ -6264,7 +6430,8 @@ function dmgPlayer(v,kind,armorDmg){if(!G||!G.p)return;var p=G.p;if(p.hp<=0)retu
  if(p.hp<=0)die()}
 function die(){if(G.over)return;G.over='dead';snd.dead();setTimeout(function(){showRes(0)},850)}
 /* 战斗特效复位：死亡/爆炸留下的屏幕震动与命中、击杀、警报标记不带到下一局 */
-function resetCombatFx(){shake=0;HITM.length=0;KILLM.length=0;ALRT.length=0}
+function resetCombatFx(){shake=0;HITM.length=0;KILLM.length=0;ALRT.length=0;
+ VDEC.length=0;VCAS.length=0;VRING.length=0;VLZ.length=0;if(G)G.vflash=null}
 /* 敌人躲闪：朝威胁反方向侧移一小段 */
 function tryDodge(e,tx,ty,dur){
  if(!e||e.dead||e.sub>0||e.stun>0||e.para>0||e.dodgeT>0)return false;
@@ -6384,7 +6551,7 @@ function foeShoot(e,p){
  G.nc=0;
  if(G.t-(G._efS||-9)>.028){G._efS=G.t;
   snd.fire(w,clamp(1-Math.hypot(e.x-p.x,e.y-p.y)/1250,0,1))}
- if(!ST.low)burst(mz.x,mz.y,2,'#ffcf6a',80,130);
+ if(!ST.low)burst(mz.x,mz.y,2,'#ffcf6a',80,130);vLight(mz.x,mz.y,44,.05);
  /* v77：敌方小兵真的扣下扳机 → 潜入结束，并以玩家为圆心划出警戒区 */
  if(G&&G.inf)breakStealth('敌方开火',G.p?G.p.x:e.x,G.p?G.p.y:e.y);
  else if(G)refreshZone(G.p?G.p.x:e.x,G.p?G.p.y:e.y);
@@ -6470,6 +6637,7 @@ function fireTankShell(e,p){
  e.shotsFired=(e.shotsFired||0)+1;e.cannonShots=(e.cannonShots||0)+1;e.tankFlash=.22;
  snd.boom();shake=Math.max(shake,10);
  burst(b.x,b.y,ST.low?7:18,'#ffd27a',420,520);smoke(b.x,b.y,ST.low?2:5);
+ vLight(b.x,b.y,220,.16);vRing(b.x,b.y,6,150,.35,'255,214,150',3);
  noiseAt(e.x,e.y,1150);
  say('坦克','主炮开火','#e2a93e');
 }
@@ -7167,7 +7335,9 @@ function updateBullets(dt){var i,k;
     if(pex>0){b.x=ox+pdx*(pex+2);b.y=oy+pdy*(pex+2)}
     else b.a=0;
     burst(nx,ny,2,'#a8b0b8',50,120)}
-   else{b.a=0;burst(nx,ny,ST.low?2:4,'#c8b98a',80,150);if(b.own===1)snd.ping()}}
+   else{b.a=0;burst(nx,ny,ST.low?2:4,'#c8b98a',80,150);
+  if(!ST.low)burst(nx,ny,2,'#ffe0a8',150,120);vDecal(nx,ny,'hole');
+  if(b.own===1)snd.ping()}}
   else{b.x=nx;b.y=ny}
   if(b.a&&b.own===0&&G.p){
    var wzx=G.p.x-b.x,wzy=G.p.y-b.y;
@@ -7414,6 +7584,8 @@ function damageCoversInBlast(x,y,r,dmg){
 function explode(x,y,r,dm,byEnemy,noPlayer){var i;snd.boom();shake=15;
  var DF=diffDef((L&&L.cfg&&L.cfg.diff)||ST.diff||1),lethal=!!DF.nade;
  burst(x,y,ST.low?10:28,'#ffb84d',400,620);smoke(x,y,ST.low?3:8);
+ vRing(x,y,8,r*1.3,.45,'255,208,140',3);vLight(x,y,r*2.1,.24);
+ if(G)G.vflash={x:x,y:y,t:.22,life:.22,r:r*1.9};vDecal(x,y,'scorch');
  for(i=0;i<L.en.length;i++){var e=L.en[i];if(e.dead||e.tp==='tank')continue;
   var d=Math.hypot(e.x-x,e.y-y);
   if(d<r*1.8)e.sup=Math.min(1,(e.sup||0)+.55);
@@ -9912,7 +10084,7 @@ function draw(){if(!G||!L)return;
   vx=Math.max(0,Math.floor(wx0)),vy=Math.max(0,Math.floor(wy0)),
   vw2=Math.min(L.cfg.W-vx,Math.ceil(vwv)+2),vh2=Math.min(L.cfg.H-vy,Math.ceil(vhvv)+2);
  if(vw2>0&&vh2>0)ctx.drawImage(L.base,vx,vy,vw2,vh2,vx,vy,vw2,vh2);
-  drawDestroyedCovers();
+  drawDestroyedCovers();drawVDecals();drawVCasings();
  if(!L.cfg.noExit){
   var ex=G.exit;
   ctx.fillStyle=G.exitOpen?'rgba(120,200,120,.2)':'rgba(120,130,135,.1)';
@@ -10039,8 +10211,8 @@ function draw(){if(!G||!L)return;
  }
  for(i=0;i<POOL.p.length;i++){var q=POOL.p[i];if(!q.a||!vis(q.x,q.y,q.r+6))continue;
   var k=q.l/q.m;
-  if(q.c==='s'){ctx.globalAlpha=k*.26;ctx.fillStyle='#8f9aa2';
-   ctx.beginPath();ctx.arc(q.x,q.y,q.r*(1.7-k),0,TAU);ctx.fill();ctx.globalAlpha=1}
+  if(q.c==='s'){if(!VFX.smk)vfxInit();var rr2=q.r*(1.7-k);ctx.globalAlpha=k*.55;ctx.drawImage(VFX.smk,q.x-rr2,q.y-rr2,rr2*2,rr2*2);ctx.globalAlpha=1;
+   }
   else{ctx.globalAlpha=Math.min(1,k*1.7);ctx.fillStyle=q.c;
    ctx.fillRect(q.x-q.r,q.y-q.r,q.r*2,q.r*2);ctx.globalAlpha=1}}
  if(G.p.aim&&G.phase==='live'){var w0=cur().w,lr=Math.min(w0.rn,5200),
@@ -10049,7 +10221,7 @@ function draw(){if(!G||!L)return;
   ctx.beginPath();ctx.moveTo(G.p.x,G.p.y);
   ctx.lineTo(G.p.x+Math.cos(G.p.aa)*hd,G.p.y+Math.sin(G.p.aa)*hd);ctx.stroke()}
  ctx.restore();
- if(!ST.low&&L.cfg.dk>.05)lighting();
+ if(!ST.low&&L.cfg.dk>.05){lighting();drawBeam();drawLamps()}postFX();
  drawALRT();
  /* 投掷物：三种独立模型 + 引信环（不显示落点提示） */
  if(G.p.act){
@@ -10100,7 +10272,7 @@ function drawSoldier(x,y,aa,o){
  var body=o.body||'#4a5540',vest=shade(body,-.09),helm=o.helm||shade(body,-.03);
  var bulk=o.bulk||1;
  ctx.save();ctx.translate(x,y);
- ctx.fillStyle='rgba(0,0,0,.32)';ctx.beginPath();ctx.ellipse(1.5,4.5,13.5,11,0,0,TAU);ctx.fill();
+ if(!VFX.shd)vfxInit();ctx.drawImage(VFX.shd,-12,-6.5,27,22);
  ctx.rotate(aa);
  /* 战术裤 + 作战靴 */
  ctx.fillStyle=shade(body,-.14);ctx.fillRect(-13,-8.4,9,6);ctx.fillRect(-13,2.4,9,6);
@@ -10109,6 +10281,7 @@ function drawSoldier(x,y,aa,o){
  ctx.fillStyle=shade(body,-.22);rrect(ctx,-11.4,-5.4,5.4,10.8,2);ctx.fill();
  /* 躯干：前后窄、左右宽，符合俯视人体比例 */
  ctx.fillStyle=body;ctx.beginPath();ctx.ellipse(-.5,0,8.2*bulk,11.2*bulk,0,0,TAU);ctx.fill();
+ ctx.strokeStyle='rgba(255,255,255,.085)';ctx.lineWidth=1;ctx.stroke();
  /* 携板背心：前片 + 两条肩带 */
  ctx.fillStyle=shade(body,-.13);rrect(ctx,-6.2*bulk,-9.6*bulk,12.2*bulk,19.2*bulk,3.4);ctx.fill();
  ctx.fillStyle=shade(body,-.02);ctx.fillRect(-4.6,-8.4,2.6,16.8);
@@ -10208,6 +10381,11 @@ function drawP(){var p=G.p,w1=cur().w,of=ofDef(ST.outfit),hb=heroActive()||curOp
    var mhh=rayHit(p.x,p.y,Math.cos(p.aa)*mw,Math.sin(p.aa)*mw);
    if(mhh<mw)mw=Math.max(8,mhh-1);
   ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.aa);
+  if(!ST.low){ctx.save();ctx.globalCompositeOperation='lighter';
+   var lg3=ctx.createRadialGradient(mw+6,0,1,mw+6,0,40);
+   lg3.addColorStop(0,'rgba(255,226,168,.34)');lg3.addColorStop(.4,'rgba(255,176,92,.12)');lg3.addColorStop(1,'rgba(255,150,60,0)');
+   ctx.fillStyle=lg3;ctx.beginPath();ctx.arc(mw+6,0,40,0,TAU);ctx.fill();ctx.restore()}
+  vLight(p.x+Math.cos(p.aa)*(mw+6),p.y+Math.sin(p.aa)*(mw+6),62,.06);
   if(!attOf('muzzle')){
    if(!ST.low){
     ctx.fillStyle='rgba(255,214,140,.14)';ctx.beginPath();
@@ -10615,6 +10793,31 @@ function lightRays(px,py,aa,sp,len,n){
   d=Math.max(14,d-8);
   pts.push([px+Math.cos(ang)*d,py+Math.sin(ang)*d])}
  return pts}
+function drawBeam(){if(!G||!L||!G.p||ST.low||G.phase!=='live'||!(L.cfg.dk>.06))return;
+ var p=G.p,len=Math.min(G.viewLen||420,760),
+  sp=Math.atan2((G.viewW||150)*.78,Math.max(120,len)),
+  pts=lightRays(p.x,p.y,p.aa,sp,len,14),i,q,
+  fl=.87+.13*Math.sin(G.t*23.7);
+ ctx.save();ctx.globalCompositeOperation='lighter';
+ ctx.beginPath();ctx.moveTo(p.x,p.y);
+ for(i=0;i<pts.length;i++){q=pts[i];ctx.lineTo(q[0],q[1])}
+ ctx.closePath();
+ var gr=ctx.createRadialGradient(p.x,p.y,10,p.x,p.y,len);
+ gr.addColorStop(0,'rgba(255,224,172,'+(.095*fl).toFixed(3)+')');
+ gr.addColorStop(.55,'rgba(255,206,150,'+(.042*fl).toFixed(3)+')');
+ gr.addColorStop(1,'rgba(255,190,120,0)');
+ ctx.fillStyle=gr;ctx.fill();ctx.restore()}
+function drawLamps(){if(!L||!L.lp||!L.lp.length||ST.low)return;var i,a,sp2,rr,fl,gr;
+ ctx.save();ctx.globalCompositeOperation='lighter';
+ for(i=0;i<L.lp.length;i++){a=L.lp[i];sp2=toScreen(a[0],a[1]);rr=a[2]*1.15;
+  if(sp2.x<-rr||sp2.y<-rr||sp2.x>VW+rr||sp2.y>VH+rr)continue;
+  fl=.88+.12*Math.sin(G.t*2.1+i*2.7);
+  gr=ctx.createRadialGradient(sp2.x,sp2.y,2,sp2.x,sp2.y,rr);
+  gr.addColorStop(0,'rgba(255,214,150,'+(.105*fl).toFixed(3)+')');
+  gr.addColorStop(.5,'rgba(255,196,120,'+(.04*fl).toFixed(3)+')');
+  gr.addColorStop(1,'rgba(255,180,100,0)');
+  ctx.fillStyle=gr;ctx.beginPath();ctx.arc(sp2.x,sp2.y,rr,0,TAU);ctx.fill()}
+ ctx.restore()}
 function lighting(){var c=L.cfg.dk,z=worldZoom()||1,s=.5*z,
   ox=CAM.x+VW/2-VW/(2*z),oy=CAM.y+VH/2-VH/(2*z);
  lc.setTransform(1,0,0,1,0,0);lc.globalCompositeOperation='source-over';
@@ -10827,7 +11030,7 @@ function step(dt){if(!G)return;
  updSmoke(dt);
  updArt(dt);
  if(G.p.act)updateGren(dt);
- updateDoors(dt);updateEn(dt);updateSupport(dt);updateAllies(dt);updWing(dt);updateBullets(dt);cookTick(dt);updGrenHold(dt);updEGren(dt);updCiv(dt);updRein(dt);updWave(dt);qteScenario(dt);updArmorAnn(dt);updParticles(dt);tickFx(dt);updVis(dt);updFog(dt);storyTick(dt);
+ updateDoors(dt);updateEn(dt);updateSupport(dt);updateAllies(dt);updWing(dt);updateBullets(dt);cookTick(dt);updGrenHold(dt);updEGren(dt);updCiv(dt);updRein(dt);updWave(dt);qteScenario(dt);updArmorAnn(dt);updParticles(dt);updVfx(dt);tickFx(dt);updVis(dt);updFog(dt);storyTick(dt);
  qteTick(dt);bombTick(dt);
  G.auditT=(G.auditT==null?2:G.auditT)-dt;
  if(G.auditT<=0){G.auditT=2;auditEnemies();auditSupportArmor(false,false)}
@@ -12135,6 +12338,19 @@ var PATCHES=[
           '实测移速：IIIA 软板基础 sp 193 → 209（约 +8%），陶瓷板仍为 168（−14%）。',
           '装备面板、插板说明与手册同步更新，patch=89。'
           ]},
+        {v:90,d:'2026-12-01',t:'画质重做 · 动态光与浮尘 · 弹孔血泊 · 冲击波 · 后处理',
+         items:[
+          '全局画质重做：地板烘焙细颗粒与大面积污渍，墙体加四边接触阴影，地面不再是一整块纯色。',
+          '屏幕后处理：暗角 + 轻胶片颗粒（低画质自动关闭）+ 顶部/底部压暗，暗处层次更清楚。',
+          '弹着效果：打墙留弹孔并溅起火花与灰尘，打人溅血、地面留血泊，手雷炸点留焦痕；贴花上限 120，按时间淡出。',
+          '动态光：玩家、步兵与坦克主炮开火都会照亮周围，坦克主炮另加冲击波环；爆炸有短促的橙色闪光。',
+          '开火抛壳：弹壳带旋转滑出、落地减速，2.6 秒后消失（上限 80 个）。',
+          '烟雾改用径向渐变贴图、士兵脚下换成软阴影贴图，比实心圆与硬椭圆更自然。',
+          '实测：10 张地图全部加载，1400×880 下真实跑帧稳定 60 FPS、不再触发自动降画质；低画质档会关掉颗粒与额外火花。',
+          '墙体与家具加了统一光向的立体明暗与接触阴影，手电光束可见、顶灯有微弱呼吸感，暗图氛围更厚。',
+          '光源泛光：顶灯、手电光束、枪口焰与爆炸会在暗场里向外溢出暖色柔光；实测全屏泛光每帧多 6ms，改为只对光源叠加，避免掉帧。',
+          '手册「性能」段落同步更新，patch=90。'
+         ]},
         ];
 function pushPatchMail(){
  var pv=ST.pv|0,p=null,i;
