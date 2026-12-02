@@ -1981,7 +1981,7 @@ table.rt td:last-child{text-align:right;font-weight:600}
   <p>军械库每把枪都标注真实制造商（Glock、SIG Sauer、Beretta、Heckler &amp; Koch、FN Herstal、Colt、Kalashnikov、IWI、Steyr Arms、
 Remington、Benelli、Franchi、Barrett、Accuracy International、CheyTac）与公开参数，用于呈现现实轻武器知识。</p>
   <h3>性能</h3>
-  <p>地图预渲染为单张离屏画布、仅绘制视口内对象、子弹与粒子走对象池；低帧率时先逐级降低内部渲染分辨率（84%→68%→52%→50%），仍不够才自动降画质，单帧绘制量与关卡规模解耦。右上角实时显示帧率。v90 起画面再加一层：烘焙地面颗粒与墙脚接触阴影、弹孔 / 血泊 / 焦痕贴花、枪口与爆炸的动态光晕、冲击波环、抛壳与柔化烟雾，外加暗角与胶片颗粒后处理；全部效果都会跟随画质档位自动降级。</p>
+  <p>地图预渲染为单张离屏画布、仅绘制视口内对象、子弹与粒子走对象池、低帧率自动降画质，单帧绘制量与关卡规模解耦。右上角实时显示帧率。v90 起画面再加一层：烘焙地面颗粒与墙脚接触阴影、弹孔 / 血泊 / 焦痕贴花、枪口与爆炸的动态光晕、冲击波环、抛壳与柔化烟雾，外加暗角与胶片颗粒后处理；全部效果都会跟随画质档位自动降级。</p>
   <div class="bar"><button class="btn p" id="bHelpC">明白了</button></div>
 </div></section>
 <div id="fadeOut"></div>
@@ -4030,11 +4030,9 @@ var EFW={grunt:{id:'efG',cal:'5.56×45 NATO',cls:'rifle'},
 /* SECTION: canvas */
 var cv=$('cv'),ctx=cv.getContext('2d'),VW=0,VH=0,DPR=1;
 var LIT=D.createElement('canvas'),lc=LIT.getContext('2d');
-/* v92：自适应渲染分辨率——先降内部像素，实在不行才退低画质 */
-var RSCALE=1,RS_HOLD=0,RS_FAST=0;
 function resize(){VW=W.innerWidth||960;VH=W.innerHeight||600;
- DPR=Math.min(isTouch?1.5:2,W.devicePixelRatio||1)*RSCALE;
- if(ST.low&&DPR>1)DPR=1;
+ DPR=Math.min(isTouch?1.5:2,W.devicePixelRatio||1);
+ if(ST.low)DPR=1;
  cv.width=Math.max(1,Math.round(VW*DPR));cv.height=Math.max(1,Math.round(VH*DPR));
  LIT.width=Math.max(1,Math.round(VW*.5));LIT.height=Math.max(1,Math.round(VH*.5))}
 W.addEventListener('resize',resize);
@@ -4076,27 +4074,6 @@ function vfxInit(){
  var hg=sh.getContext('2d'),hr=hg.createRadialGradient(32,32,2,32,32,32);
  hr.addColorStop(0,'rgba(0,0,0,.40)');hr.addColorStop(.55,'rgba(0,0,0,.22)');hr.addColorStop(1,'rgba(0,0,0,0)');
  hg.fillStyle=hr;hg.fillRect(0,0,64,64);VFX.shd=sh;
- /* v92：预烘焙小贴图，替代逐帧 createRadialGradient 与多段路径 */
- var gw=D.createElement('canvas');gw.width=gw.height=128;
- var gg2=gw.getContext('2d'),g2=gg2.createRadialGradient(64,64,1,64,64,64);
- g2.addColorStop(0,'rgba(255,232,180,1)');g2.addColorStop(.32,'rgba(255,188,112,.62)');
- g2.addColorStop(1,'rgba(255,150,60,0)');
- gg2.fillStyle=g2;gg2.fillRect(0,0,128,128);VFX.glow=gw;
- var bw=D.createElement('canvas');bw.width=bw.height=48;
- var bg2=bw.getContext('2d'),b2=bg2.createRadialGradient(24,24,1,24,24,23);
- b2.addColorStop(0,'rgba(96,24,18,1)');b2.addColorStop(.62,'rgba(78,19,15,.85)');
- b2.addColorStop(1,'rgba(60,14,11,0)');
- bg2.fillStyle=b2;bg2.fillRect(0,0,48,48);VFX.blood=bw;
- var hw=D.createElement('canvas');hw.width=hw.height=16;
- var hg2=hw.getContext('2d');
- hg2.fillStyle='rgba(6,8,10,.9)';hg2.beginPath();hg2.arc(8,8,2.4,0,TAU);hg2.fill();
- hg2.strokeStyle='rgba(198,186,162,.5)';hg2.lineWidth=1.4;hg2.beginPath();hg2.arc(8,8,5.2,0,TAU);hg2.stroke();
- VFX.hole=hw;
- var sw2=D.createElement('canvas');sw2.width=sw2.height=64;
- var sgg=sw2.getContext('2d'),s2=sgg.createRadialGradient(32,32,1,32,32,32);
- s2.addColorStop(0,'rgba(10,8,6,.85)');s2.addColorStop(.7,'rgba(10,8,6,.25)');
- s2.addColorStop(1,'rgba(10,8,6,0)');
- sgg.fillStyle=s2;sgg.fillRect(0,0,64,64);VFX.scorch=sw2;
 }
 function vLight(x,y,r,life,col){if(!G)return;
  VLZ.push({x:x,y:y,r:r,life:life,t:life,col:col||'255,214,150'});
@@ -4120,17 +4097,26 @@ function updVfx(dt){var i;
  for(i=VRING.length-1;i>=0;i--){VRING[i].t-=dt;if(VRING[i].t<=0)VRING.splice(i,1)}
  for(i=VLZ.length-1;i>=0;i--){var l2=VLZ[i];l2.t-=dt;if(l2.t<=0)VLZ.splice(i,1)}
  if(G&&G.vflash){G.vflash.t-=dt;if(G.vflash.t<=0)G.vflash=null}}
-function drawVDecals(){if(!VFX.blood)vfxInit();var i,d,k,rad;
+function drawVDecals(){var i,d,k,rad,al,gr2;
  for(i=0;i<VDEC.length;i++){d=VDEC[i];if(!vis(d.x,d.y,24))continue;
   k=Math.min(1,d.life/2.2);
-  if(d.t==='blood'){rad=9+d.sd*7;
-   ctx.globalAlpha=(.5+.3*Math.min(1,d.life/9))*k;
-   ctx.drawImage(VFX.blood,d.x-rad,d.y-rad*.72,rad*2,rad*1.44);
+  if(d.t==='blood'){
+   rad=5+d.sd*4.5;al=(.26+.3*Math.min(1,d.life/9))*k;
+   ctx.fillStyle='rgba(88,22,17,'+al.toFixed(3)+')';
+   ctx.beginPath();ctx.ellipse(d.x,d.y,rad,rad*.6,.4,0,TAU);ctx.fill();
+   ctx.fillStyle='rgba(66,16,12,'+(al*.85).toFixed(3)+')';
+   ctx.beginPath();ctx.arc(d.x+rad*.65,d.y+rad*.25,rad*.3,0,TAU);ctx.fill();
   }else if(d.t==='hole'){
-   ctx.globalAlpha=k;ctx.drawImage(VFX.hole,d.x-6,d.y-6,12,12);
+   ctx.fillStyle='rgba(6,8,10,'+(.55*k).toFixed(2)+')';
+   ctx.beginPath();ctx.arc(d.x,d.y,1.8,0,TAU);ctx.fill();
+   ctx.strokeStyle='rgba(198,186,162,'+(.16*k).toFixed(2)+')';ctx.lineWidth=1;
+   ctx.beginPath();ctx.arc(d.x,d.y,3.6,0,TAU);ctx.stroke();
   }else{
-   ctx.globalAlpha=.8*k;ctx.drawImage(VFX.scorch,d.x-26,d.y-26,52,52)}
-  ctx.globalAlpha=1}}
+   gr2=ctx.createRadialGradient(d.x,d.y,1,d.x,d.y,26);
+   gr2.addColorStop(0,'rgba(10,8,6,'+(.42*k).toFixed(2)+')');
+   gr2.addColorStop(1,'rgba(10,8,6,0)');
+   ctx.fillStyle=gr2;ctx.beginPath();ctx.arc(d.x,d.y,26,0,TAU);ctx.fill()}
+ }}
 function drawVCasings(){var i,c;
  for(i=0;i<VCAS.length;i++){c=VCAS[i];if(!vis(c.x,c.y,6))continue;
   ctx.save();ctx.translate(c.x,c.y);ctx.rotate(c.a);
@@ -4144,13 +4130,15 @@ function drawVRings(){var i,r,k,e,rr;
   ctx.strokeStyle='rgba('+r.col+','+(.5*(1-k)*(1-k)).toFixed(3)+')';
   ctx.lineWidth=r.w*(1-k*.55);
   ctx.beginPath();ctx.arc(r.x,r.y,rr,0,TAU);ctx.stroke()}}
-function drawVLights(){if(!VFX.glow)vfxInit();var i,l,k,sp2,rad;
+function drawVLights(){var i,l,k,sp2,gr,rad;
  for(i=0;i<VLZ.length;i++){l=VLZ[i];k=l.t/l.life;
-  sp2=toScreen(l.x,l.y);rad=l.r*(.55+.45*k);
-  if(sp2.x<-rad||sp2.y<-rad||sp2.x>VW+rad||sp2.y>VH+rad)continue;
-  ctx.globalAlpha=Math.min(1,.5*k);
-  ctx.drawImage(VFX.glow,sp2.x-rad,sp2.y-rad,rad*2,rad*2);
-  ctx.globalAlpha=1}}
+  sp2=toScreen(l.x,l.y);if(sp2.x<-l.r||sp2.y<-l.r||sp2.x>VW+l.r||sp2.y>VH+l.r)continue;
+  rad=l.r*(.55+.45*k);
+  gr=ctx.createRadialGradient(sp2.x,sp2.y,1,sp2.x,sp2.y,rad);
+  gr.addColorStop(0,'rgba('+l.col+','+(.42*k).toFixed(3)+')');
+  gr.addColorStop(.38,'rgba('+l.col+','+(.16*k).toFixed(3)+')');
+  gr.addColorStop(1,'rgba('+l.col+',0)');
+  ctx.fillStyle=gr;ctx.beginPath();ctx.arc(sp2.x,sp2.y,rad,0,TAU);ctx.fill()}}
 var BLOOM=null;
 function bloomFX(){if(ST.low)return;
  var bw=Math.max(1,VW>>2),bh=Math.max(1,VH>>2);
@@ -4165,9 +4153,7 @@ function bloomFX(){if(ST.low)return;
  ctx.drawImage(BLOOM,0,0,VW,VH);ctx.restore()}
 function postFX(){
  if(!VFX.shd)vfxInit();
- var low=ST.low?1:0;
- /* v92：暗角与胶片颗粒只在尺寸/画质变化时烘焙一次，每帧只做一次 drawImage */
- if(!VFX.post||VFX.vw!==VW||VFX.vh!==VH||VFX.postLow!==low){
+ if(!VFX.vin||VFX.vw!==VW||VFX.vh!==VH){
   var c=D.createElement('canvas');c.width=Math.max(1,VW);c.height=Math.max(1,VH);
   var g=c.getContext('2d');
   var gr=g.createRadialGradient(VW*.5,VH*.5,Math.min(VW,VH)*.34,VW*.5,VH*.5,Math.max(VW,VH)*.80);
@@ -4178,16 +4164,23 @@ function postFX(){
   lg.addColorStop(0,'rgba(0,0,0,.10)');lg.addColorStop(.35,'rgba(0,0,0,0)');
   lg.addColorStop(.75,'rgba(0,0,0,0)');lg.addColorStop(1,'rgba(0,0,0,.12)');
   g.fillStyle=lg;g.fillRect(0,0,VW,VH);
-  if(!low&&VFX.grain){
-   var p2=g.createPattern(VFX.grain,'repeat');
-   if(p2){g.save();g.globalAlpha=.045;g.fillStyle=p2;g.fillRect(0,0,VW,VH);g.restore()}}
-  VFX.post=c;VFX.vw=VW;VFX.vh=VH;VFX.postLow=low}
- ctx.drawImage(VFX.post,0,0,VW,VH);
+  VFX.vin=c;VFX.vw=VW;VFX.vh=VH}
+ ctx.drawImage(VFX.vin,0,0,VW,VH);
+ if(!ST.low&&VFX.grain){
+  if(!VFX.pat)VFX.pat=ctx.createPattern(VFX.grain,'repeat');
+  if(VFX.pat){
+   ctx.save();ctx.globalAlpha=.045;
+   var gx=((G?(G.t*57):0)%128)|0,gy=((G?(G.t*41):0)%128)|0;
+   ctx.translate(-gx,-gy);ctx.fillStyle=VFX.pat;
+   ctx.fillRect(0,0,VW+128,VH+128);ctx.restore()}}
  if(!ST.low){ctx.save();ctx.globalCompositeOperation='lighter';
   drawVLights();
-  if(G&&G.vflash&&VFX.glow){var f=G.vflash,kk=f.t/f.life,sp=toScreen(f.x,f.y);
-   ctx.globalAlpha=Math.min(1,.46*kk);
-   ctx.drawImage(VFX.glow,sp.x-f.r,sp.y-f.r,f.r*2,f.r*2)}
+  if(G&&G.vflash){var f=G.vflash,kk=f.t/f.life,sp=toScreen(f.x,f.y);
+   var fg=ctx.createRadialGradient(sp.x,sp.y,1,sp.x,sp.y,f.r);
+   fg.addColorStop(0,'rgba(255,236,196,'+(.42*kk).toFixed(3)+')');
+   fg.addColorStop(.45,'rgba(255,168,88,'+(.20*kk).toFixed(3)+')');
+   fg.addColorStop(1,'rgba(255,120,50,0)');
+   ctx.fillStyle=fg;ctx.beginPath();ctx.arc(sp.x,sp.y,f.r,0,TAU);ctx.fill()}
   ctx.restore()}}
 function burst(x,y,n,c,sp,lf){var i,k=pcount();n=Math.min(n,Math.max(2,fxN()-k));
  for(i=0;i<n;i++){var p=gpp(),a=Math.random()*TAU,s=sp*(.3+Math.random());
@@ -8302,18 +8295,6 @@ function visionPoly(x,y,rad,n){
   d=clamp(d-2,4,rad);
   pts.push([x+Math.cos(ang)*d,y+Math.sin(ang)*d])}
  return pts}
-var VC={x:-999,y:-999,r:0,t:-9,pts:null},
- BC={x:-999,y:-999,a:9,t:-9,len:0,pts:null};
-/* v92：光照多边形与手电光束按「位置/朝向变化」缓存，避免每帧 96 条射线全量重算 */
-function visionCached(x,y,rad){var mv=Math.abs(x-VC.x)+Math.abs(y-VC.y);
- if(!VC.pts||mv>12||Math.abs(rad-VC.r)>6||G.t-VC.t>.26){
-  VC.pts=visionPoly(x,y,rad,96);VC.x=x;VC.y=y;VC.r=rad;VC.t=G.t}
- return VC.pts}
-function beamCached(x,y,aa,sp,len){var mv=Math.abs(x-BC.x)+Math.abs(y-BC.y),
- da=Math.abs(((aa-BC.a+Math.PI*3)%(Math.PI*2))-Math.PI);
- if(!BC.pts||mv>10||da>.07||Math.abs(len-BC.len)>40||G.t-BC.t>.22){
-  BC.pts=lightRays(x,y,aa,sp,len,12);BC.x=x;BC.y=y;BC.a=aa;BC.len=len;BC.t=G.t}
- return BC.pts}
 function revealVision(g,x,y,rad,ox,oy,s,stops){
  var pts=visionPoly(x,y,rad,96),i,cx=(x-ox)*s,cy=(y-oy)*s,gr;
  g.save();g.beginPath();
@@ -10428,8 +10409,9 @@ function drawP(){var p=G.p,w1=cur().w,of=ofDef(ST.outfit),hb=heroActive()||curOp
    if(mhh<mw)mw=Math.max(8,mhh-1);
   ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.aa);
   if(!ST.low){ctx.save();ctx.globalCompositeOperation='lighter';
-   if(!VFX.glow)vfxInit();
-   ctx.globalAlpha=.5;ctx.drawImage(VFX.glow,mw+6-34,-34,68,68);ctx.restore()}
+   var lg3=ctx.createRadialGradient(mw+6,0,1,mw+6,0,40);
+   lg3.addColorStop(0,'rgba(255,226,168,.34)');lg3.addColorStop(.4,'rgba(255,176,92,.12)');lg3.addColorStop(1,'rgba(255,150,60,0)');
+   ctx.fillStyle=lg3;ctx.beginPath();ctx.arc(mw+6,0,40,0,TAU);ctx.fill();ctx.restore()}
   vLight(p.x+Math.cos(p.aa)*(mw+6),p.y+Math.sin(p.aa)*(mw+6),62,.06);
   if(!attOf('muzzle')){
    if(!ST.low){
@@ -10844,7 +10826,7 @@ function drawBeam(){if(!G||!L||!G.p||ST.low||G.phase!=='live'||!(L.cfg.dk>.06))r
     看起来就像同时出现了「两个视角 / 两道光锥」。 */
  var p=G.p,z=worldZoom()||1,len=Math.min(G.viewLen||420,760),
   sp=Math.atan2((G.viewW||150)*.78,Math.max(120,len)),
-  pts=beamCached(p.x,p.y,p.aa,sp,len),i,q,p0=toScreen(p.x,p.y),
+  pts=lightRays(p.x,p.y,p.aa,sp,len,14),i,q,p0=toScreen(p.x,p.y),
   rr0=Math.max(44,len*z),fl=.87+.13*Math.sin(G.t*23.7);
  ctx.save();ctx.globalCompositeOperation='lighter';
  ctx.beginPath();ctx.moveTo(p0.x,p0.y);
@@ -10855,15 +10837,16 @@ function drawBeam(){if(!G||!L||!G.p||ST.low||G.phase!=='live'||!(L.cfg.dk>.06))r
  gr.addColorStop(.55,'rgba(255,206,150,'+(.062*fl).toFixed(3)+')');
  gr.addColorStop(1,'rgba(255,190,120,0)');
  ctx.fillStyle=gr;ctx.fill();ctx.restore()}
-function drawLamps(){if(!L||!L.lp||!L.lp.length||ST.low)return;
- if(!VFX.glow)vfxInit();var i,a,sp2,rr,fl;
+function drawLamps(){if(!L||!L.lp||!L.lp.length||ST.low)return;var i,a,sp2,rr,fl,gr;
  ctx.save();ctx.globalCompositeOperation='lighter';
  for(i=0;i<L.lp.length;i++){a=L.lp[i];sp2=toScreen(a[0],a[1]);rr=a[2]*1.15;
   if(sp2.x<-rr||sp2.y<-rr||sp2.x>VW+rr||sp2.y>VH+rr)continue;
   fl=.88+.12*Math.sin(G.t*2.1+i*2.7);
-  ctx.globalAlpha=Math.min(1,.17*fl);
-  ctx.drawImage(VFX.glow,sp2.x-rr,sp2.y-rr,rr*2,rr*2);
-  ctx.globalAlpha=1}
+  gr=ctx.createRadialGradient(sp2.x,sp2.y,2,sp2.x,sp2.y,rr);
+  gr.addColorStop(0,'rgba(255,214,150,'+(.13*fl).toFixed(3)+')');
+  gr.addColorStop(.5,'rgba(255,196,120,'+(.04*fl).toFixed(3)+')');
+  gr.addColorStop(1,'rgba(255,180,100,0)');
+  ctx.fillStyle=gr;ctx.beginPath();ctx.arc(sp2.x,sp2.y,rr,0,TAU);ctx.fill()}
  ctx.restore()}
 function lighting(){var c=L.cfg.dk,z=worldZoom()||1,s=.5*z,
   ox=CAM.x+VW/2-VW/(2*z),oy=CAM.y+VH/2-VH/(2*z);
@@ -10872,14 +10855,8 @@ function lighting(){var c=L.cfg.dk,z=worldZoom()||1,s=.5*z,
  lc.clearRect(0,0,LIT.width,LIT.height);
  lc.fillStyle='rgba(3,5,9,'+c+')';lc.fillRect(0,0,LIT.width,LIT.height);
  lc.globalCompositeOperation='destination-out';
- var vp=visionCached(G.p.x,G.p.y,140),vpX=(G.p.x-ox)*s,vpY=(G.p.y-oy)*s,vpG,vi,vx,vy;
- lc.save();lc.beginPath();
- for(vi=0;vi<vp.length;vi++){vx=(vp[vi][0]-ox)*s;vy=(vp[vi][1]-oy)*s;if(vi)lc.lineTo(vx,vy);else lc.moveTo(vx,vy)}
- lc.closePath();lc.clip();
- vpG=lc.createRadialGradient(vpX,vpY,3,vpX,vpY,140*s);
- vpG.addColorStop(0,'rgba(255,255,255,.92)');vpG.addColorStop(.55,'rgba(255,255,255,.35)');
- vpG.addColorStop(1,'rgba(255,255,255,0)');
- lc.fillStyle=vpG;lc.fillRect(0,0,LIT.width,LIT.height);lc.restore();
+ revealVision(lc,G.p.x,G.p.y,140,ox,oy,s,
+  [[0,'rgba(255,255,255,.92)'],[.55,'rgba(255,255,255,.35)'],[1,'rgba(255,255,255,0)']]);
  var i;if(L.neon.length)for(i=0;i<L.neon.length;i++){var n=L.neon[i],
   nx=(n.x-ox)*s,ny=(n.y-oy)*s,pu=.45+.5*Math.sin(G.t*n.s+n.p),
   g3=lc.createRadialGradient(nx,ny,2,nx,ny,n.r*s);
@@ -11083,7 +11060,7 @@ function step(dt){if(!G)return;
  updSmoke(dt);
  updArt(dt);
  if(G.p.act)updateGren(dt);
- updateDoors(dt);updateEn(dt);updateSupport(dt);updateAllies(dt);updWing(dt);updateBullets(dt);cookTick(dt);updGrenHold(dt);updEGren(dt);updCiv(dt);updRein(dt);updWave(dt);qteScenario(dt);updArmorAnn(dt);updParticles(dt);updVfx(dt);tickFx(dt);updVis(dt);storyTick(dt);
+ updateDoors(dt);updateEn(dt);updateSupport(dt);updateAllies(dt);updWing(dt);updateBullets(dt);cookTick(dt);updGrenHold(dt);updEGren(dt);updCiv(dt);updRein(dt);updWave(dt);qteScenario(dt);updArmorAnn(dt);updParticles(dt);updVfx(dt);tickFx(dt);updVis(dt);updFog(dt);storyTick(dt);
  qteTick(dt);bombTick(dt);
  G.auditT=(G.auditT==null?2:G.auditT)-dt;
  if(G.auditT<=0){G.auditT=2;auditEnemies();auditSupportArmor(false,false)}
@@ -11125,18 +11102,10 @@ function frame(t){RAF=requestAnimationFrame(frame);
  if(dt>.06)dt=.06;if(dt<=0)dt=.016;
  FT=FT*.88+dt*1000*.12;FPSD+=dt;FPSC++;
  if(FPSD>=.5){var f=FPSC/FPSD;
-  $('fps').textContent=(touchUI?'触控 · ':'')+(f|0)+' FPS'+(ST.low?' · 低画质':(RSCALE<.995?(' · 渲染 '+(RSCALE*100|0)+'%'):''));
+  $('fps').textContent=(touchUI?'触控 · ':'')+(f|0)+' FPS'+(ST.low?' · 低画质':'');
   $('fps').style.color=(!ST.low&&f<48)?'#e2a93e':'#6f8494';
-  /* v92：优先降内部渲染分辨率（像素量按平方下降），掉到 50% 还扛不住才退低画质 */
-  if(ST.fx==='auto'&&!ST.low&&ST.scr==='play'){
-   if(f<50){RS_HOLD++;RS_FAST=0;
-    if(RS_HOLD>=3){RS_HOLD=0;
-     if(RSCALE>.5){RSCALE=Math.max(.5,RSCALE-.16);resize()}
-     else{LOWD++;if(LOWD>=2){ST.low=1;RSCALE=1;resize()}}}}
-   else{RS_HOLD=0;
-    if(f>57){RS_FAST++;if(RS_FAST>=8&&RSCALE<1){RSCALE=Math.min(1,RSCALE+.1);RS_FAST=0;resize()}}
-    else RS_FAST=0}
-  }else{LOWD=0;RS_HOLD=0;RS_FAST=0}
+  if(ST.fx==='auto'&&!ST.low&&f<45&&ST.scr==='play'){LOWD++;if(LOWD>=2){ST.low=1;resize()}}
+  else LOWD=0;
   FPSD=0;FPSC=0}
  if(ST.scr==='play'){ACC2+=dt;var n=0;
   while(ACC2>=1/60&&n<3){step(1/60);ACC2-=1/60;n++}
@@ -12396,17 +12365,6 @@ var PATCHES=[
           '揭幕音效：片头上滑时播放一记低到高的短促扫频音（受音量设置控制）。',
           '片头出现也不再是硬切：从启动页点「进入行动」后有 0.5 秒淡入，再走原来的分段动画。',
           '实测：4.88 秒完整片头与空格跳过两条路径，都先出任务列表再收幕布，无空白帧；两次连续进入片头动画不叠加；err=false，patch=91。'
-         ]},
-        {v:92,d:'2026-12-02',t:'流畅度优化 · 后处理烘焙 · 射线缓存 · 自适应渲染分辨率',
-         items:[
-          '后处理层烘焙：暗角与胶片颗粒合成到一张离屏图层，尺寸/画质变化时才重建，每帧从「渐变填充 + 全屏颗粒平铺」降到一次 drawImage。',
-          '光照多边形缓存：视野 96 条射线以前每帧全量重算，现在按位置/半径/时间缓存（移动 12px 或 0.26 秒才刷新），省掉大部分射线计算。',
-          '手电光束缓存：14 条射线改为按位置与朝向缓存（12 条），转身或移动才重算，静止时零开销。',
-          '动态光改用预烘焙光晕贴图：枪口光、顶灯、爆炸光、坦克炮口光的 createRadialGradient 全部换成一次 drawImage。',
-          '贴花改用贴图：弹孔/血泊/焦痕预烘焙成小图，不再逐帧建径向渐变与多条路径。',
-          '关闭从未被绘制的战争迷雾的每帧计算：updFog 最近 96 条射线与剪辑填充其实是白算的。',
-          '自适应渲染分辨率：帧率低于 50 时先把内部渲染分辨率按 84% → 68% → 52% → 50% 逐级下调（像素量按平方下降），回到 57 帧以上再逐级升回 100%；只有降到 50% 仍低于 45 帧才退低画质。FPS 角标会显示当前渲染比例。',
-          '实测（1400×880、26 名敌人）：逻辑帧 0.29ms、绘制帧 3.7ms（DPR1），整局稳定 60 FPS；模拟 2 倍像素密度（软件渲染的极端情况）时自适应稳定在 68% 渲染比例、52–54 FPS，并且不再像 v91 那样直接掉到低画质。'
          ]},
         ];
 function pushPatchMail(){
