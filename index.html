@@ -11273,7 +11273,7 @@ function frame(t){RAF=requestAnimationFrame(frame);
   /* v94：以“实际帧率 / 屏幕刷新率”判断，60Hz 目标 60、120Hz 目标 120、144Hz 目标 144。
      低于目标 92% 连续 3 次 → 渲染比例降 12%；降到 60% 仍低于 75% 才退低画质；
      回到目标 97% 以上连续 8 次 → 升回一档。 */
-  if(ST.fx==='auto'&&!ST.low&&ST.scr==='play'&&!(G&&G.t<3)){
+  if(ST.fx==='auto'&&!ST.low&&ST.scr==='play'&&!(G&&G.t<8)){
    var tgt=REF||60;
    if(f<tgt*.90){RS_HOLD++;RS_FAST=0;
     if(RS_HOLD>=3){RS_HOLD=0;
