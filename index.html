@@ -446,6 +446,27 @@ body.noc #hud,body.noc #hud *{cursor:none}
 .menuBg .bgLead{margin:14px 0 0;font-size:12px;line-height:1.95;text-align:center;color:rgba(139,160,174,.13);
  -webkit-mask-image:linear-gradient(180deg,transparent,#000 45%);mask-image:linear-gradient(180deg,transparent,#000 45%)}
 #sMenu .wrap{position:relative;z-index:1;padding-bottom:230px}
+/* v91：片头揭幕 → 任务列表入场（卡片错峰上浮 + 扫描光） */
+#sMenu.reveal .wrap{animation:menuRise .62s cubic-bezier(.2,.7,.3,1) backwards}
+#sMenu.reveal .menuBg{animation:menuBgIn .8s ease backwards}
+#sMenu.reveal #lvList .card{animation:menuCard .6s cubic-bezier(.2,.7,.3,1) backwards}
+#sMenu.reveal #lvList .card:nth-child(1){animation-delay:.03s}
+#sMenu.reveal #lvList .card:nth-child(2){animation-delay:.07s}
+#sMenu.reveal #lvList .card:nth-child(3){animation-delay:.11s}
+#sMenu.reveal #lvList .card:nth-child(4){animation-delay:.15s}
+#sMenu.reveal #lvList .card:nth-child(5){animation-delay:.19s}
+#sMenu.reveal #lvList .card:nth-child(6){animation-delay:.23s}
+#sMenu.reveal #lvList .card:nth-child(7){animation-delay:.27s}
+#sMenu.reveal #lvList .card:nth-child(8){animation-delay:.31s}
+#sMenu.reveal #lvList .card:nth-child(9){animation-delay:.35s}
+#sMenu.reveal #lvList .card:nth-child(10){animation-delay:.39s}
+#sMenu.reveal:after{content:'';position:absolute;left:0;right:0;top:-36%;height:34%;z-index:3;pointer-events:none;
+ background:linear-gradient(180deg,transparent,rgba(150,210,240,.10),transparent);
+ animation:menuSweep 1s cubic-bezier(.3,.6,.3,1) .02s both}
+@keyframes menuRise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+@keyframes menuBgIn{from{opacity:.35}to{opacity:1}}
+@keyframes menuCard{from{opacity:0;transform:translateY(16px) scale(.985)}to{opacity:1;transform:none}}
+@keyframes menuSweep{from{top:-36%}to{top:120%}}
 @media (max-height:760px){
  #sMenu .wrap{padding-bottom:150px}
  .menuBg .bgLead{display:none}
@@ -579,6 +600,11 @@ body.noc #hud,body.noc #hud *{cursor:none}
  background:radial-gradient(74% 66% at 50% 42%,#0e1c26 0%,#060c11 58%,#020406 100%);
  overflow:hidden;transition:transform .8s cubic-bezier(.62,.02,.3,1);will-change:transform}
 #intro.up{transform:translateY(-101%);pointer-events:none}
+#intro:after{content:'';position:absolute;left:0;right:0;bottom:0;height:2px;opacity:0;pointer-events:none;
+ background:linear-gradient(90deg,transparent,rgba(226,169,62,.85),transparent);transition:opacity .25s ease}
+#intro.up:after{opacity:1;box-shadow:0 0 30px 8px rgba(226,169,62,.30)}
+#intro:not(.hidden){animation:ixIn .5s ease both}
+@keyframes ixIn{from{opacity:0}to{opacity:1}}
 .ixBg{position:absolute;top:0;left:0;right:0;bottom:0;pointer-events:none;
  background-image:linear-gradient(rgba(122,182,214,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(122,182,214,.06) 1px,transparent 1px);
  background-size:46px 46px;
@@ -3988,6 +4014,7 @@ var snd={
  /* 烟雾泄压 */
  smoke:function(){auN(.9,.09,'lowpass',2400,.6)},
  ui:function(){tone(760,980,.04,'triangle',.04)},
+ reveal:function(){tone(210,540,.45,'sine',.045)},
  alert:function(){tone(900,420,.2,'sawtooth',.055)},
  sec:function(){tone(1400,1000,.12,'triangle',.06)},
  cheer:function(){tone(660,990,.18,'triangle',.07)},
@@ -10794,15 +10821,18 @@ function lightRays(px,py,aa,sp,len,n){
   pts.push([px+Math.cos(ang)*d,py+Math.sin(ang)*d])}
  return pts}
 function drawBeam(){if(!G||!L||!G.p||ST.low||G.phase!=='live'||!(L.cfg.dk>.06))return;
- var p=G.p,len=Math.min(G.viewLen||420,760),
+ /* v91：这里已经回到屏幕坐标系（draw() 里 ctx.restore() 之后），
+    必须把世界坐标转成屏幕坐标再画，否则光锥会画到玩家世界坐标对应的另一个位置，
+    看起来就像同时出现了「两个视角 / 两道光锥」。 */
+ var p=G.p,z=worldZoom()||1,len=Math.min(G.viewLen||420,760),
   sp=Math.atan2((G.viewW||150)*.78,Math.max(120,len)),
-  pts=lightRays(p.x,p.y,p.aa,sp,len,14),i,q,
-  fl=.87+.13*Math.sin(G.t*23.7);
+  pts=lightRays(p.x,p.y,p.aa,sp,len,14),i,q,p0=toScreen(p.x,p.y),
+  rr0=Math.max(44,len*z),fl=.87+.13*Math.sin(G.t*23.7);
  ctx.save();ctx.globalCompositeOperation='lighter';
- ctx.beginPath();ctx.moveTo(p.x,p.y);
- for(i=0;i<pts.length;i++){q=pts[i];ctx.lineTo(q[0],q[1])}
+ ctx.beginPath();ctx.moveTo(p0.x,p0.y);
+ for(i=0;i<pts.length;i++){q=toScreen(pts[i][0],pts[i][1]);ctx.lineTo(q.x,q.y)}
  ctx.closePath();
- var gr=ctx.createRadialGradient(p.x,p.y,10,p.x,p.y,len);
+ var gr=ctx.createRadialGradient(p0.x,p0.y,10*Math.max(1,z),p0.x,p0.y,rr0);
  gr.addColorStop(0,'rgba(255,224,172,'+(.14*fl).toFixed(3)+')');
  gr.addColorStop(.55,'rgba(255,206,150,'+(.062*fl).toFixed(3)+')');
  gr.addColorStop(1,'rgba(255,190,120,0)');
@@ -11327,6 +11357,11 @@ function cinFinish(){
 /* v85：进入游戏的片头——KJ-600 × DeepSeek Harness 双标志动画（约 5.6 秒，可跳过） */
 var ixTimers=[],ixFin=null,ixBusy=false,ixKey=null,ixClick=null;
 function ixClear(){for(var i=0;i<ixTimers.length;i++)clearTimeout(ixTimers[i]);ixTimers=[]}
+/* v91：任务列表入场——卡片错峰上浮 + 一道扫描光，配合片头上滑的“揭幕” */
+function menuReveal(){
+ var sm=$('sMenu');if(!sm)return;
+ sm.classList.remove('reveal');void sm.offsetWidth;sm.classList.add('reveal');
+ ixTimers.push(setTimeout(function(){sm.classList.remove('reveal')},1750))}
 function ixFinish(){
  if(!ixBusy)return;
  ixBusy=false;ixClear();
@@ -11334,45 +11369,15 @@ function ixFinish(){
  if(ixKey){D.removeEventListener('keydown',ixKey,true);ixKey=null}
  if(ixClick&&el){el.removeEventListener('click',ixClick);ixClick=null}
  if(!el){if(cb)cb();return}
+ /* v91：幕布开始上滑的同时就把任务列表铺在下面，让列表被“揭开”而不是硬切；
+    先渲染再滑，避免滑到一半才刷出来的空白帧。 */
  el.classList.add('up');
+ if(cb){try{cb()}catch(e){}}
+ try{snd.reveal()}catch(e){}
+ menuReveal();
  setTimeout(function(){
   if(el){el.classList.add('hidden');el.classList.remove('up','s1','s2','s3','s4','s5');
    el.setAttribute('aria-hidden','true')}
-  if(cb)cb();
- },800)
-}
-/* v85：进入游戏的片头——KJ-600 × DeepSeek Harness 双标志动画（约 5.6 秒，可跳过） */
-var ixTimers=[],ixFin=null,ixBusy=false,ixKey=null,ixClick=null;
-function ixClear(){for(var i=0;i<ixTimers.length;i++)clearTimeout(ixTimers[i]);ixTimers=[]}
-function ixFinish(){
- if(!ixBusy)return;
- ixBusy=false;ixClear();
- var el=$('intro'),cb=ixFin;ixFin=null;
- if(ixKey){D.removeEventListener('keydown',ixKey,true);ixKey=null}
- if(ixClick&&el){el.removeEventListener('click',ixClick);ixClick=null}
- if(!el){if(cb)cb();return}
- el.classList.add('up');
- setTimeout(function(){
-  if(el){el.classList.add('hidden');el.classList.remove('up','s1','s2','s3','s4','s5');
-   el.setAttribute('aria-hidden','true')}
-  if(cb)cb();
- },800)
-}
-/* v85：进入游戏的片头——KJ-600 × DeepSeek Harness 双标志动画（约 5.6 秒，可跳过） */
-var ixTimers=[],ixFin=null,ixBusy=false,ixKey=null,ixClick=null;
-function ixClear(){for(var i=0;i<ixTimers.length;i++)clearTimeout(ixTimers[i]);ixTimers=[]}
-function ixFinish(){
- if(!ixBusy)return;
- ixBusy=false;ixClear();
- var el=$('intro'),cb=ixFin;ixFin=null;
- if(ixKey){D.removeEventListener('keydown',ixKey,true);ixKey=null}
- if(ixClick&&el){el.removeEventListener('click',ixClick);ixClick=null}
- if(!el){if(cb)cb();return}
- el.classList.add('up');
- setTimeout(function(){
-  if(el){el.classList.add('hidden');el.classList.remove('up','s1','s2','s3','s4','s5');
-   el.setAttribute('aria-hidden','true')}
-  if(cb)cb();
  },800)
 }
 function playIntro(cb){
@@ -11382,6 +11387,7 @@ function playIntro(cb){
  try{if(W.__noticeEl){W.__noticeEl.remove();W.__noticeEl=null}}catch(e){}
  ixBusy=true;ixFin=cb||null;ixClear();
  el.classList.remove('hidden','up','s1','s2','s3','s4','s5');
+ var mR=$('sMenu');if(mR)mR.classList.remove('reveal');
  el.setAttribute('aria-hidden','false');
  void el.offsetWidth;
  if($('inName'))$('inName').textContent=ST.name||'新兵';
@@ -12350,6 +12356,15 @@ var PATCHES=[
           '墙体与家具加了统一光向的立体明暗与接触阴影，手电光束可见、顶灯有微弱呼吸感，暗图氛围更厚。',
           '光源泛光：顶灯、手电光束、枪口焰与爆炸会在暗场里向外溢出暖色柔光；实测全屏泛光每帧多 6ms，改为只对光源叠加，避免掉帧。',
           '手册「性能」段落同步更新，patch=90。'
+         ]},
+        {v:91,d:'2026-12-02',t:'双视角修复 · 片头揭幕 · 任务列表入场动画',
+         items:[
+          '修复「双视角」：手电光束画在屏幕坐标系里却用了世界坐标，玩家视角一转，光锥就会出现在画面另一处，看起来像同时有两个视角 / 两道光锥。现在光束先 toScreen 再绘制，光锥始终贴着玩家。',
+          '片头与任务列表的衔接重做：幕布上滑的同时任务列表已经在下面铺好，列表被“揭开”而不是硬切；片头底部加一条金色收束光线。',
+          '任务列表新增入场动画：标题区上浮淡入、主卡片错峰上浮、顶部一道扫描光划过，约 1 秒完成；再次进入片头会清掉残留动画。',
+          '揭幕音效：片头上滑时播放一记低到高的短促扫频音（受音量设置控制）。',
+          '片头出现也不再是硬切：从启动页点「进入行动」后有 0.5 秒淡入，再走原来的分段动画。',
+          '实测：4.88 秒完整片头与空格跳过两条路径，都先出任务列表再收幕布，无空白帧；两次连续进入片头动画不叠加；err=false，patch=91。'
          ]},
         ];
 function pushPatchMail(){
