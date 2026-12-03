@@ -4137,8 +4137,8 @@ function vfxInit(){
   fr2.push(fc2)}
  VFX.fire=fr2;
 }
-function vLight(x,y,r,life,col){if(!G)return;
- VLZ.push({x:x,y:y,r:r,life:life,t:life,col:col||'255,214,150'});
+function vLight(x,y,r,life,col,al){if(!G)return;
+ VLZ.push({x:x,y:y,r:r,life:life,t:life,col:col||'255,214,150',a:al||.5});
  if(VLZ.length>10)VLZ.shift()}
 function vDecal(x,y,type){if(!G)return;
  VDEC.push({x:x,y:y,t:type,sd:Math.random(),life:type==='blood'?26:(type==='hole'?20:16)});
@@ -4188,7 +4188,7 @@ function drawVLights(){if(!VFX.glow)vfxInit();var i,l,k,sp2,rad;
  for(i=0;i<VLZ.length;i++){l=VLZ[i];k=l.t/l.life;
   sp2=toScreen(l.x,l.y);rad=l.r*(.55+.45*k);
   if(sp2.x<-rad||sp2.y<-rad||sp2.x>VW+rad||sp2.y>VH+rad)continue;
-  ctx.globalAlpha=Math.min(1,.5*k);
+  ctx.globalAlpha=Math.min(1,(l.a||.5)*k);
   ctx.drawImage(VFX.glow,sp2.x-rad,sp2.y-rad,rad*2,rad*2);ctx.globalAlpha=1}}
 var BLOOM=null;
 function bloomFX(){if(ST.low)return;
@@ -6622,7 +6622,7 @@ function foeShoot(e,p){
  G.nc=0;
  if(G.t-(G._efS||-9)>.028){G._efS=G.t;
   snd.fire(w,clamp(1-Math.hypot(e.x-p.x,e.y-p.y)/1250,0,1))}
- if(!ST.low)burst(mz.x,mz.y,2,'#ffcf6a',80,130);vLight(mz.x,mz.y,44,.05);
+ if(!ST.low)burst(mz.x,mz.y,2,'#ffcf6a',80,130);vLight(mz.x,mz.y,26,.04,null,.28);
  /* v77：敌方小兵真的扣下扳机 → 潜入结束，并以玩家为圆心划出警戒区 */
  if(G&&G.inf)breakStealth('敌方开火',G.p?G.p.x:e.x,G.p?G.p.y:e.y);
  else if(G)refreshZone(G.p?G.p.x:e.x,G.p?G.p.y:e.y);
@@ -10493,18 +10493,18 @@ function drawThrowModel(g,x,y,t,rot){
   g.fillStyle='#c9c2a3';g.fillRect(-1.5,-8,3,2.2);
  }
  g.restore()}
-/* v95：枪焰收小一档——尺寸约 -35%、亮度降低、枪口光半径减半，仍然三帧不逐帧建渐变 */
+/* v96：枪焰再收一档——只留枪口前一小簇火，光晕收成很淡的一圈，不再有"照亮半条街"的感觉 */
 function drawFlame(x,y,ang,cls,age,mw){
- if(age<0||age>.095)return;if(!VFX.fl)vfxInit();
- var size=cls==='pistol'?13:(cls==='shotgun'?25:(cls==='sniper'?29:(cls==='launcher'?36:21)));
- var fr=age<.03?0:(age<.058?1:2),sc=size/40;
+ if(age<0||age>.085)return;if(!VFX.fl)vfxInit();
+ var size=cls==='pistol'?9:(cls==='shotgun'?17:(cls==='sniper'?20:(cls==='launcher'?24:14)));
+ var fr=age<.028?0:(age<.052?1:2),sc=size/40;
  ctx.save();ctx.translate(x,y);ctx.rotate(ang);
  ctx.globalCompositeOperation='lighter';
- ctx.globalAlpha=fr===2?.16:(fr===1?.5:.78);
+ ctx.globalAlpha=fr===2?.07:(fr===1?.26:.48);
  ctx.drawImage(VFX.fl[fr],mw-20*sc,-32*sc,96*sc,64*sc);
  ctx.restore();
- vLight(x+Math.cos(ang)*(mw+3),y+Math.sin(ang)*(mw+3),24+size*1.05,.04);
- if(age<.026&&!ST.low&&pcount()<fxN()){
+ vLight(x+Math.cos(ang)*(mw+2),y+Math.sin(ang)*(mw+2),13+size*.6,.028,null,.24);
+ if(age<.024&&!ST.low&&pcount()<fxN()){
   var sp=smoke(x+Math.cos(ang)*(mw+8),y+Math.sin(ang)*(mw+8),1)}
 }
 /* v94：爆炸火球 3 帧 + 叠加混合；数据在 explode() 里入列 */
@@ -10939,7 +10939,7 @@ function drawFoe(e){if(L.cfg&&(L.cfg.exam||L.cfg.tgt)){ /* 人形靶：人形剪
   mv:Math.hypot(e.vx,e.vy)>8,head:ehead,bulk:e.tp==='heavy'?1.18:1,
   accent:e.tp==='boss'?'#d8b25a':(e.tp==='heavy'?'#8a94a0':(e.tp==='sniper'?'#7f9a6a':'#b0554a'))});
  ctx.restore();
- if(G.t-(e.shotT||-9)<.09&&e.tp!=='sniper'){
+ if(G.t-(e.shotT||-9)<.085&&e.tp!=='sniper'){
   var mzp=muzzlePt(e.x,e.y,e.a,e.r+3);
   drawFlame(mzp.x,mzp.y,e.a,'rifle',G.t-e.shotT,e.r+3)}
  if(e.hp<e.mh){var wv=26,x=e.x-13,y=e.y-e.r-10;
@@ -12557,6 +12557,13 @@ var PATCHES=[
            '枪焰 2.0 视觉效果收小一档：整体尺寸约 -35%（步枪 32→21、手枪 22→13、霰弹 40→25、狙击 46→29、发射器 54→36），三帧亮度同步下调，持续时间 0.11s→0.095s，开枪时不再是一团盖住半屏的大火球。',
            '枪口动态光半径减半（步枪约 96px→46px）、亮度降低、存续 0.05s→0.04s；青烟量与出烟时机基本不变，开火反馈仍然清楚。',
            '性能不变：依旧是 3 张预烘焙贴图 + 1 次 drawImage + 1 个光晕，未新增每帧开销。'
+          ]},
+         {v:96,d:'2026-12-03',t:'枪焰再收小，光线更收敛',
+          items:[
+           '枪焰本体再缩小约 30%（步枪 21→14、手枪 13→9、霰弹 25→17、狙击 29→20、发射器 36→24），三帧亮度下调到 0.48 / 0.26 / 0.07，持续时间 0.095s→0.085s。',
+           '枪口光晕半径再减约四成（步枪约 46px→22px），并单独把这一束光亮度压到 0.24（原先所有动态光固定 0.5），存续 0.04s→0.028s；敌方开火的枪口光半径 44px→26px、亮度 0.28。',
+           '整体观感：开火时只在枪口前留一小簇火星和一圈很淡的暖光，不再出现照亮半条街的光团；弹道、青烟、后坐与命中反馈不受影响。',
+           '性能不变：仍是 3 张预烘焙贴图 + 1 次 drawImage + 1 个光晕，绘制调用次数没有增加。'
           ]},
         ];
 function pushPatchMail(){
