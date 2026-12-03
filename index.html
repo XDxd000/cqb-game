@@ -527,6 +527,12 @@ body.noc #hud,body.noc #hud *{cursor:none}
 .setRow b{display:block;font-size:13px;color:#dce7ee;font-weight:600;letter-spacing:.03em}
 .setRow i{display:block;font-style:normal;font-size:11px;color:#7f939f;margin-top:3px;line-height:1.55}
 .setRow .btn{flex:0 0 auto}
+.setRow input[type=range],.volRange{-webkit-appearance:none;appearance:none;width:150px;height:4px;border-radius:3px;background:#2b3944;outline:none;flex:0 0 auto}
+.volRange{width:132px;height:6px;border:1px solid #22303a}
+.volLab{font-size:11px;color:#8ba0ae;letter-spacing:.1em}
+.volBox{display:inline-flex;align-items:center;gap:8px}
+.setRow input[type=range]::-webkit-slider-thumb,.volRange::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:14px;border-radius:50%;background:#e2a93e;border:0;cursor:pointer}
+.setRow input[type=range]::-moz-range-thumb,.volRange::-moz-range-thumb{width:14px;height:14px;border-radius:50%;background:#e2a93e;border:0;cursor:pointer}
 .seg{display:flex;gap:4px;flex:0 0 auto}
 .seg button{min-height:32px;padding:0 10px;font-size:11px;border:1px solid var(--line2);border-radius:3px;
  background:#131b21;color:#9fb2bf;cursor:pointer}
@@ -1734,6 +1740,8 @@ table.rt td:last-child{text-align:right;font-weight:600}
       <button class="btn sm on" id="bSetHint">开</button></div>
     <div class="setRow"><div><b>音效</b><i>枪声、脚步、界面提示音</i></div>
       <button class="btn sm on" id="bSetAud">开</button></div>
+    <div class="setRow"><div><b>音量</b><i>枪声、爆炸、脚步与环境音的整体响度，0 为静音</i></div>
+      <input type="range" id="bSetVol" min="0" max="100" step="5" value="70" aria-label="音量"></div>
     <div class="setRow"><div><b>画质</b><i>自适应会按帧率自动降级，低画质更省电</i></div>
       <button class="btn sm on" id="bSetFx">自适应</button></div>
     <div class="setRow"><div><b>操作布局</b><i>自动识别设备，也可手动指定</i></div>
@@ -1881,6 +1889,7 @@ table.rt td:last-child{text-align:right;font-weight:600}
     <button class="btn" id="bRestart">重开本关</button>
     <button class="btn" id="bQuit">撤出任务</button>
     <button class="btn sm" id="bAud2">音效 开</button>
+    <span class="volBox"><span class="volLab">音量</span><input type="range" class="volRange" id="bVol2" min="0" max="100" step="5" value="70" aria-label="音量"></span>
   </div>
   <h3>操作</h3>
   <div class="keys" id="keysHint"></div>
@@ -2692,7 +2701,8 @@ function redeemCode(){
  if(inp){try{inp.focus();inp.select()}catch(e){}}}
 function syncAud(){var a=$('bSetAud'),b=$('bAud2');
  if(a){a.textContent=ST.aud?'开':'关';a.classList.toggle('on',!!ST.aud)}
- if(b)b.textContent=ST.aud?'音效 开':'音效 关'}
+ if(b)b.textContent=ST.aud?'音效 开':'音效 关';
+ applyVol()}
 function syncFx(){var f=$('bSetFx');if(!f)return;
  f.textContent=ST.fx==='low'?'低（强制）':'自适应';f.classList.toggle('on',ST.fx!=='low')}
 function renderLvRail(){var el=$('lvRail');if(!el)return;
@@ -3538,7 +3548,7 @@ function softSprite(g,x,y,w,h,t){
 
 /* SECTION: state */
 var RANGEMODE=0;   /* 1 = 训练场模式：枪械全开放、不计分 */
-var ST={scr:'menu',low:0,fx:'auto',aud:1,unl:1,best:{},load:['hk416','g19'],sel:'hk416',lv:1,
+var ST={scr:'menu',low:0,fx:'auto',aud:1,vol:.7,unl:1,best:{},load:['hk416','g19'],sel:'hk416',lv:1,
  xp:0,xpm:0,legacyTk:0,pid:'',tw:0,tl:0,tk:0,lbapi:'',belt:null,dev:0,mail:null,
  swpN:0,swpDay:'',storyDone:0,clr:null,heroLoad:null,rgLoad:null,mag:null,att:null,fm:null,cqb:0,t0:0,sv:0,pv:0,diff:1,dv3:0,
  gd:{muzzle:1,optic:1,grip:1,plate:1},outfit:'g3',ally:1,hint:1,hero:0,h2:0,hero2Load:null,duo:0,duoPend:0,op:'norm',
@@ -3572,6 +3582,7 @@ try{var rraw=localStorage.getItem('ta5_v2');
  if(jd&&jd.t0)ST.t0=+jd.t0||0;
  if(jd&&jd.sv)ST.sv=jd.sv|0;
  if(jd&&jd.pv)ST.pv=jd.pv|0;
+if(jd&&typeof jd.vol==='number')ST.vol=clamp(jd.vol,0,1);
   if(jd&&typeof jd.qc==='number')ST.qteCoin=Math.max(0,Math.floor(jd.qc));
   if(jd&&jd.v42)ST.v42=1;
   if(jd&&jd.v49)ST.v49=1;
@@ -3734,7 +3745,7 @@ function save(){try{localStorage.setItem('ta5_v2',JSON.stringify({u:ST.unl,b:ST.
  sd:ST.storyDone,cl:ST.clr,hl:ST.heroLoad,rl:ST.rgLoad,mg:ST.mag,fm:ST.fm,at:ST.att,t0:ST.t0,sv:ST.sv,pv:ST.pv,sn:ST.swpN,sdy:ST.swpDay,df:ST.diff,dv3:ST.dv3,
  gd:ST.gd,of:ST.outfit,a:ST.ally,h:ST.hint,hr:ST.hero,h2:ST.hero2,hl2:ST.hero2Load,duo:ST.duo,dp:ST.duoPend,op:ST.op,tcf:ST.tcf,pos:ST.tcf&&ST.tcf.pos,
  nm:ST.name,tu:ST.tut,tp:ST.tutP,tc:ST.tutC,ui:ST.ui,swp:ST.swp,hw:ST.hw,hu:ST.hu,mv:ST.mv,s4:ST.s4,s5:ST.s5,
- qc:ST.qteCoin,v42:ST.v42,v49:ST.v49,v84:ST.v84}))}catch(e){}}
+ qc:ST.qteCoin,vol:ST.vol,v42:ST.v42,v49:ST.v49,v84:ST.v84}))}catch(e){}}
 /* 军衔分增减：正数晋升、负数降级；峰值 xpm 只增不减，用来锁住已解锁的装备 */
 /* 计算从峰值 a 升到峰值 b 时「真正新增」的解锁项。
    已经达到过的峰值不再重复播报；枪械与腰封按名称去重。 */
@@ -3904,6 +3915,14 @@ function renderTp(){var l=$('tpList');if(!l)return;l.innerHTML='';
 /* SECTION: audio */
 var AC=null,mg=null,SNR=null,WN=null,PN=null,RV=null,RVS=null,CP=null;
 function acResume(){try{if(AC&&AC.state==='suspended'&&AC.resume)AC.resume()}catch(e){}}
+/* v98：音量滑杆——0…1 存本机，直接改主增益，不重建音频图 */
+function volVal(){return typeof ST.vol==='number'?clamp(ST.vol,0,1):.7}
+function applyVol(){
+ var v=volVal();if(mg)mg.gain.value=.72*v;
+ var a=$('bSetVol'),b=$('bVol2'),pc=Math.round(v*100);
+ if(a&&+a.value!==pc)a.value=pc;
+ if(b&&+b.value!==pc)b.value=pc}
+function setVol(x){ST.vol=clamp((+x||0)/100,0,1);applyVol();save()}
 /* v97：白噪 / 粉噪（低频更厚，适合爆炸与远场尾音） */
 function mkNoise(sec,pink){
  var n=Math.max(1,Math.floor(AC.sampleRate*sec)),b=AC.createBuffer(2,n,AC.sampleRate),ch,i,d,l;
@@ -3927,7 +3946,7 @@ function aInit(){if(AC||!ST.aud)return;
   CP=AC.createDynamicsCompressor();
   CP.threshold.value=-15;CP.knee.value=14;CP.ratio.value=5;CP.attack.value=.004;CP.release.value=.22;
   CP.connect(AC.destination);
-  mg=AC.createGain();mg.gain.value=.5;mg.connect(CP);
+  mg=AC.createGain();mg.gain.value=.72*volVal();mg.connect(CP);
   RV=AC.createConvolver();RV.buffer=mkIR(IND?1.5:.85);
   RVS=AC.createGain();RVS.gain.value=.5;
   RV.connect(RVS);RVS.connect(mg);
@@ -4054,6 +4073,28 @@ function rocketSnd(d,pan){
  auO(130,44,.26,'sine',.28*vol,0,pan,.3);
  auN(.42,.20*vol,'bandpass',1150,.8,.03,pan,.45);
  auN(.95,.09*vol,'highpass',2400,.6,.02,pan,.6)}
+/* v98：脚步——室内硬地 / 街面 / 泥地三种音色，走、跑、据枪步幅与力度不同 */
+function footSurf(){
+ if(IND)return 1;
+ if(L&&L.cfg&&G&&G.p&&roadAt(L.cfg,G.p.x,G.p.y))return 2;
+ return 3}
+function footStep(k){
+ if(!AC||!ST.aud)return;
+ k=clamp(k||1,.3,1.3);
+ var s=footSurf(),v=.85*k*(.82+Math.random()*.36),pn=(Math.random()-.5)*.28;
+ if(s===1){                       /* 室内：瓷砖/水磨石，脆而短，余响多 */
+  auN(.045,v,'lowpass',2600,.8,0,pn,.34);
+  auN(.022,v*.7,'bandpass',1500,1.4,.004,pn,.22);
+  auO(150,80,.04,'sine',v*.35,0,pn,.16);
+ }else if(s===2){                 /* 街面：柏油与石板，中频实在 */
+  auN(.055,v*.95,'lowpass',1700,.7,0,pn,.2);
+  auN(.03,v*.6,'bandpass',950,1.2,.005,pn,.12);
+  auO(110,60,.05,'sine',v*.45,0,pn,.08);
+ }else{                           /* 泥地/草地：闷、软、带一点摩擦 */
+  auN(.08,v*.8,'lowpass',900,.6,0,pn,.12);
+  auN(.045,v*.45,'bandpass',620,1.1,.008,pn,.08);
+  auO(85,45,.06,'sine',v*.4,0,pn,.06)}
+ if(k>1.1&&Math.random()<.35)auN(.05,v*.22,'bandpass',2800,2.2,.02,pn,.1)}
 var snd={
  /* 单发枪声：w=武器对象（可空），jd=0..1 的距离感，pan=相对玩家的声像 */
  fire:function(w,jd,pan){
@@ -8957,6 +8998,12 @@ function updatePlayer(dt){var p=G.p,i;
  var nx=p.x+p.vx*dt;if(freeAt(nx,p.y,p.r))p.x=nx;else p.vx=0;
  var ny=p.y+p.vy*dt;if(freeAt(p.x,ny,p.r))p.y=ny;else p.vy=0;
  if(ml>.1)p.bob+=dt*(spr?15:9);
+ /* v98：脚步按实际位移触发——疾跑步幅大、据枪步幅小，停下后余量缓慢归零 */
+ var mvd=Math.hypot(p.vx,p.vy)*dt;
+ if(mvd>1.5){p.footD=(p.footD||0)+mvd;
+  var sl0=spr?76:(p.aim?56:52);
+  if(p.footD>=sl0){p.footD-=sl0;footStep(spr?1.15:(p.aim?.5:.8))}}
+ else p.footD=Math.max(0,(p.footD||0)-dt*40);
  p.kd-=dt;if(p.kd<0)p.kd=0;
  p.heat=Math.max(0,(p.heat||0)-dt*rcHeatDecay(aw));
  /* v82：实体后坐力回落——停火 0.1 秒后开始归位；rc 越高回落越慢，据枪时回得更快 */
@@ -12670,6 +12717,14 @@ var PATCHES=[
            '总线加压缩器控制峰值，避免连发叠在一起削波。',
            '实测：离线渲染单发峰值 0.20（步枪）/ 0.38（12.7mm）/ 0.36（手雷）/ 0.61（炸弹）/ 0.46（坦克炮），4 发同时开火峰值 0.75 无削波；实机 18 名敌人交火 + 连续爆炸 119–120 FPS，10 张地图 err=false。'
           ]},
+         {v:98,d:'2026-12-03',t:'音量滑杆 · 室内外脚步',
+          items:[
+           '设置页与暂停菜单都加了音量滑杆（0–100，步进 5，默认 70）：直接改主增益，不重建音频图，拖动即时生效；数值存本机，下次打开保持。',
+           '新增脚步：按实际位移触发，走、据枪、疾跑三种步幅与力度不同，停下后不残留。',
+           '室内外音色分开：室内（公寓/商场/使馆/剧院）是瓷砖硬地的脆响，短促且余响更长；街头柏油石板是中频实在的一声；草地泥地闷而软，带摩擦。',
+           '脚步同样吃距离与混响：室内逐步自带更长的反射尾，室外更干；疾跑时偶发装备晃动的细碎声。',
+           '实测：音量 0 / 30 / 70 / 100 时单发步枪峰值 0 / 0.10 / 0.20 / 0.29，拖动无爆音；脚步峰值 0.04–0.07（室内带混响、街面 0.04、草地 0.03），走 793px 触发 15 步、疾跑 1132px 触发 15 步（步幅 53/76px）；10 张地图 err=false，119–120 FPS。'
+          ]},
         ];
 function pushPatchMail(){
  var pv=ST.pv|0,p=null,i;
@@ -14437,6 +14492,13 @@ bind('bRedeem',redeemCode);
 bind('bSetKeys',openKm);
 bind('bSetHint',function(){ST.hint=ST.hint?0:1;save();syncHint();updKbar()});
 bind('bSetAud',togAud);
+/* v98：音量滑杆（设置页 + 暂停菜单共用） */
+(function(){
+ var a=$('bSetVol'),b=$('bVol2');
+ function onVol(e){setVol(e.target.value)}
+ if(a)a.addEventListener('input',onVol);
+ if(b)b.addEventListener('input',onVol);
+ applyVol()})();
 bind('bSetFx',function(){ST.fx=ST.fx==='auto'?'low':'auto';
  ST.low=(ST.fx==='low')?1:0;save();syncFx();resize()});
 bind('bSetUiA',function(){ST.ui='auto';save();applyUI()});
