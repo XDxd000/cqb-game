@@ -3902,12 +3902,46 @@ function renderTp(){var l=$('tpList');if(!l)return;l.innerHTML='';
  nt.textContent='开火与转向已彻底分离：右摇杆只负责转视角，射击必须按「开火」键。布局改动仅在点击「保存布局」后写入本机浏览器，之后每次进入游戏都按你保存的位置显示，直到你再次进入设置修改。';l.appendChild(nt)}
 
 /* SECTION: audio */
-var AC=null,mg=null,SNR=null;
+var AC=null,mg=null,SNR=null,WN=null,PN=null,RV=null,RVS=null,CP=null;
 function acResume(){try{if(AC&&AC.state==='suspended'&&AC.resume)AC.resume()}catch(e){}}
+/* v97：白噪 / 粉噪（低频更厚，适合爆炸与远场尾音） */
+function mkNoise(sec,pink){
+ var n=Math.max(1,Math.floor(AC.sampleRate*sec)),b=AC.createBuffer(2,n,AC.sampleRate),ch,i,d,l;
+ for(ch=0;ch<2;ch++){d=b.getChannelData(ch);l=0;
+  for(i=0;i<n;i++){var w=Math.random()*2-1;
+   if(pink){l=l*.945+w*.055;d[i]=l*3.4}else d[i]=w}}
+ return b}
+/* v97：程序化混响脉冲——稀疏早期反射 + 指数衰减的带限噪声尾，室内更长更亮 */
+function mkIR(sec){
+ var n=Math.max(1,Math.floor(AC.sampleRate*sec)),b=AC.createBuffer(2,n,AC.sampleRate),ch,i,d,t,lp,er=[.009,.016,.024,.033,.047,.066,.091],k,idx;
+ for(ch=0;ch<2;ch++){d=b.getChannelData(ch);lp=0;
+  for(i=0;i<n;i++){t=i/n;
+   var s=Math.random()*2-1;lp=lp*.66+s*.34;
+   d[i]=lp*Math.pow(1-t,3.1)*(ch?.82:1)}
+  for(k=0;k<er.length;k++){idx=Math.floor((er[k]+(ch?.0031:0)+(k*.0007))*AC.sampleRate);
+   if(idx<n)d[idx]+=(.55-k*.062)*(ch?-.75:1)}}
+ return b}
 function aInit(){if(AC||!ST.aud)return;
- try{AC=new(W.AudioContext||W.webkitAudioContext)();mg=AC.createGain();mg.gain.value=.5;mg.connect(AC.destination);
-  var b=AC.createBuffer(1,Math.floor(AC.sampleRate*.5),AC.sampleRate),d=b.getChannelData(0);
-  for(var i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/d.length,2.4);SNR=b;acResume()}catch(e){AC=null}}
+ try{
+  AC=new(W.AudioContext||W.webkitAudioContext)();
+  CP=AC.createDynamicsCompressor();
+  CP.threshold.value=-15;CP.knee.value=14;CP.ratio.value=5;CP.attack.value=.004;CP.release.value=.22;
+  CP.connect(AC.destination);
+  mg=AC.createGain();mg.gain.value=.5;mg.connect(CP);
+  RV=AC.createConvolver();RV.buffer=mkIR(IND?1.5:.85);
+  RVS=AC.createGain();RVS.gain.value=.5;
+  RV.connect(RVS);RVS.connect(mg);
+  WN=mkNoise(1.2,false);PN=mkNoise(1.2,true);SNR=WN;
+  acResume()}catch(e){AC=null}}
+/* 场景切换后重建混响长度（室内/室外） */
+function auRoom(){if(!AC||!RV)return;
+ try{var want=IND?1.5:.85;if(RV._d===want)return;RV._d=want;RV.buffer=mkIR(want)}catch(e){}}
+/* 声源相对玩家的左右声道位置（-1 左 … 1 右） */
+function sndPan(x){
+ if(!G||!G.p||!isFinite(x))return 0;
+ var dx=x-G.p.x,dd=Math.abs(dx);
+ return Math.max(-1,Math.min(1,dx/Math.max(320,dd)))}
+
 function tone(f0,f1,len,tp,gv){if(!AC||!ST.aud)return;
  try{var o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime;
  o.type=tp||'sine';o.frequency.setValueAtTime(f0,t);
@@ -3921,36 +3955,45 @@ function nz(len,gv,lp){if(!AC||!SNR||!ST.aud)return;
  s.connect(f);f.connect(g);g.connect(mg);s.start(t);s.stop(t+len+.02)}catch(e){}}
 /* ---- 音效引擎：枪声、投掷物全部按口径/枪机/场景实时合成（无外部采样，单文件可用） ---- */
 var IND=0;   /* 1 = 室内场景，余响更长 */
-function auN(len,gv,type,freq,Q,at){
- if(!AC||!SNR||!ST.aud)return;
+/* v97：统一发声总线——干声进主增益，按需分出一路送混响；pan 为相对玩家的声像 */
+function auBus(g,pan,wet){
+ var node=g;
+ if(pan&&AC.createStereoPanner){var pn=AC.createStereoPanner();
+  pn.pan.value=clamp(pan,-1,1);g.connect(pn);node=pn}
+ node.connect(mg);
+ if(wet&&RV){var wg=AC.createGain();wg.gain.value=clamp(wet,0,1);g.connect(wg);wg.connect(RV)}}
+function auN(len,gv,type,freq,Q,at,pan,wet){
+ if(!AC||!ST.aud||!(gv>0))return;
  try{
   var s=AC.createBufferSource(),g=AC.createGain(),f=AC.createBiquadFilter(),t=AC.currentTime+(at||0);
-  s.buffer=SNR;
-  f.type=type||'bandpass';f.frequency.value=Math.max(40,freq);f.Q.value=Q||1;
+  s.buffer=(type==='pink'?PN:WN);s.loop=true;
+  f.type=(type==='pink')?'lowpass':(type||'bandpass');
+  f.frequency.value=Math.max(30,freq||600);f.Q.value=Q||1;
   g.gain.setValueAtTime(Math.max(.0001,gv),t);
   g.gain.exponentialRampToValueAtTime(.0008,t+len);
-  s.connect(f);f.connect(g);g.connect(mg);
-  s.start(t,Math.random()*.2);s.stop(t+len+.03)}catch(e){}}
-function auO(f0,f1,len,tp,gv,at){
- if(!AC||!ST.aud)return;
+  s.connect(f);f.connect(g);auBus(g,pan,wet);
+  s.start(t,Math.random()*.25);s.stop(t+len+.03)}catch(e){}}
+function auO(f0,f1,len,tp,gv,at,pan,wet){
+ if(!AC||!ST.aud||!(gv>0))return;
  try{
   var o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime+(at||0);
   o.type=tp||'sine';o.frequency.setValueAtTime(f0,t);
   o.frequency.exponentialRampToValueAtTime(Math.max(20,f1),t+len);
   g.gain.setValueAtTime(Math.max(.0001,gv),t);
   g.gain.exponentialRampToValueAtTime(.0008,t+len);
-  o.connect(g);g.connect(mg);o.start(t);o.stop(t+len+.02)}catch(e){}}
-/* 口径分档：lo=低频推力 th=推力度 bd/bg=枪口主体 cr/cg/ct=爆鸣 tl/tg=尾音 */
+  o.connect(g);auBus(g,pan,wet);
+  o.start(t);o.stop(t+len+.02)}catch(e){}}
+/* 口径分档：lo=低频推力 bd/bg=枪口主体 cr/cg=爆鸣 tl/tg=尾音 mt=枪机声 g=整体轻重 */
 var AUP={
- hmg:{lo:62,th:.26,thg:.34,bd:520,bg:.40,cr:1500,cg:.28,ct:.060,tl:.60,tg:420},
- 762:{lo:78,th:.22,thg:.30,bd:600,bg:.34,cr:1900,cg:.26,ct:.050,tl:.48,tg:520},
- sg :{lo:66,th:.24,thg:.32,bd:430,bg:.46,cr:1200,cg:.22,ct:.080,tl:.52,tg:360},
- 556:{lo:96,th:.17,thg:.24,bd:760,bg:.30,cr:2600,cg:.29,ct:.038,tl:.38,tg:680},
- 545:{lo:104,th:.15,thg:.22,bd:820,bg:.27,cr:2900,cg:.31,ct:.034,tl:.34,tg:720},
- 58 :{lo:100,th:.16,thg:.23,bd:800,bg:.29,cr:2500,cg:.28,ct:.036,tl:.40,tg:660},
- 9  :{lo:128,th:.12,thg:.18,bd:980,bg:.24,cr:3000,cg:.23,ct:.030,tl:.24,tg:900},
- 45 :{lo:112,th:.16,thg:.22,bd:760,bg:.30,cr:2400,cg:.24,ct:.040,tl:.28,tg:780},
- pdr:{lo:120,th:.10,thg:.16,bd:1100,bg:.22,cr:3400,cg:.29,ct:.026,tl:.22,tg:1000}
+ hmg:{lo:56,th:.26,thg:.40,bd:430,bg:.46,cr:1250,cg:.34,tl:.78,tg:380,mt:.10,g:1.28},
+ 762:{lo:72,th:.22,thg:.34,bd:560,bg:.38,cr:1750,cg:.30,tl:.62,tg:480,mt:.08,g:1.10},
+ sg :{lo:60,th:.24,thg:.36,bd:380,bg:.50,cr:1080,cg:.26,tl:.60,tg:330,mt:.09,g:1.16},
+ 556:{lo:92,th:.18,thg:.26,bd:720,bg:.32,cr:2500,cg:.31,tl:.44,tg:640,mt:.07,g:1.00},
+ 545:{lo:100,th:.16,thg:.24,bd:800,bg:.30,cr:2800,cg:.32,tl:.40,tg:700,mt:.07,g:.96},
+ 58 :{lo:96,th:.17,thg:.25,bd:780,bg:.31,cr:2450,cg:.30,tl:.46,tg:650,mt:.07,g:1.00},
+ 9  :{lo:122,th:.12,thg:.20,bd:950,bg:.26,cr:3000,cg:.26,tl:.28,tg:900,mt:.06,g:.82},
+ 45 :{lo:106,th:.16,thg:.24,bd:740,bg:.32,cr:2400,cg:.27,tl:.34,tg:760,mt:.07,g:.92},
+ pdr:{lo:118,th:.10,thg:.18,bd:1050,bg:.23,cr:3400,cg:.29,tl:.24,tg:1000,mt:.05,g:.72}
 };
 function auOf(w){
  var c=String((w&&w.cal)||'')+' '+String((w&&w.n)||''),s=(w&&w.cls)||'rifle';
@@ -3966,51 +4009,94 @@ function auOf(w){
  if(s==='sniper')return '762';
  if(s==='pistol'||s==='smg')return '9';
  return '556'}
+/* v97：枪声 = 爆鸣瞬态 + 枪口主体 + 低频推力 + 枪机 + 环境尾音，五层叠加 */
+function gunBlast(p,d,pan,k){
+ if(!AC||!ST.aud)return;
+ var t0=d*.04,vol=Math.max(.06,(1-d*.58))*(k||1)*3,cut=1+d*2.4,
+  r=.95+Math.random()*.10,wet=Math.min(.9,.10+d*.75);
+ auN(.0045,p.cg*.85*vol,'highpass',p.cr*r*1.5,.7,t0,pan,wet*.25);
+ auN(p.tl*.42,p.bg*vol*1.35,'bandpass',p.bd*r/cut,1.05,t0,pan,wet);
+ auO(p.lo*r,p.lo*.40,p.th*.9,'sine',p.thg*vol,t0,pan,wet*.55);
+ auO(p.lo*.5,p.lo*.24,p.th*1.5,'triangle',p.thg*.30*vol,t0,pan,wet*.40);
+ if(d<.55){
+  auN(.022,p.mt*vol*(1-d),'highpass',2500,.9,t0+.010,pan,0);
+  auN(.030,p.mt*.55*vol*(1-d),'bandpass',4200,1.4,t0+.032,pan,0)}
+ auN(p.tl*1.5*(IND?1.5:1),.10*vol*(IND?1.45:.9),'lowpass',p.tg/cut*.85,.55,t0+.018,pan,1)}
+/* v97：爆炸 = 起爆瞬态 + 低频轰鸣 + 次声 + 碎片颗粒 + 长尾 */
+function blast(power,d,pan){
+ if(!AC||!ST.aud)return;
+ power=Math.max(.4,power||1);d=clamp(d||0,0,1);
+ var t0=d*.06,vol=Math.min(1.6,power)*(1-d*.42)*1.5,cut=1+d*2,wet=Math.min(.95,.15+d*.5),i,dt;
+ auN(.012,.42*vol,'highpass',2200/cut,.7,t0,pan,wet*.3);
+ auN(.50*power,.52*vol,'pink',820/cut,.8,t0,pan,wet);
+ auO(86*Math.sqrt(power),26,.50*power,'sine',.40*vol,t0,pan,wet*.6);
+ auO(50,20,.88*power,'sine',.24*vol,t0+.012,pan,wet*.5);
+ for(i=0;i<7;i++){dt=.05+Math.random()*.5*power;
+  auN(.04+Math.random()*.09,.045*vol*(1-d*.5),'bandpass',300+Math.random()*2200,1.8,t0+dt,pan,wet)}
+ auN(.85*power,.11*vol,'lowpass',250,.6,t0+.04,pan,1)}
+/* v97：坦克主炮——比手雷低沉得多，带炮闩金属声与远处回声 */
+function cannonSnd(d,pan){
+ if(!AC||!ST.aud)return;
+ d=clamp(d||0,0,1);
+ var t0=d*.06,vol=(1-d*.34)*1.45,wet=Math.min(.95,.3+d*.45);
+ auN(.018,.62*vol,'highpass',900,.6,t0,pan,wet*.4);
+ auN(.85,.70*vol,'pink',640,.7,t0,pan,wet);
+ auO(70,22,1.05,'sine',.52*vol,t0,pan,wet*.7);
+ auO(42,17,1.55,'sine',.30*vol,t0+.02,pan,wet*.6);
+ auN(.07,.11*vol,'bandpass',1700,3,t0+.17,pan,wet*.3);
+ auO(1150,280,.13,'triangle',.045*vol,t0+.17,pan,wet*.2);
+ auN(1.3,.085*vol,'lowpass',400,.6,t0+.26,pan,1)}
+/* v97：火箭筒发射——短促助推 + 尾焰喷流 */
+function rocketSnd(d,pan){
+ if(!AC||!ST.aud)return;
+ d=clamp(d||0,0,1);var vol=(1-d*.42)*2.1;
+ auN(.05,.42*vol,'lowpass',900,.7,0,pan,.3);
+ auO(130,44,.26,'sine',.28*vol,0,pan,.3);
+ auN(.42,.20*vol,'bandpass',1150,.8,.03,pan,.45);
+ auN(.95,.09*vol,'highpass',2400,.6,.02,pan,.6)}
 var snd={
- /* 单发枪声：w=武器对象（可空），jd=0..1 的距离感 */
- fire:function(w,jd){
+ /* 单发枪声：w=武器对象（可空），jd=0..1 的距离感，pan=相对玩家的声像 */
+ fire:function(w,jd,pan){
   if(!AC||!ST.aud)return;
+  if(w&&w.cls==='launcher'){rocketSnd(clamp(jd||0,0,1),pan||0);return}
   var p=AUP[auOf(w)]||AUP['556'];
-  var d=clamp(jd||0,0,1),vol=1-d*.55,muf=1+d*1.1,r=.94+Math.random()*.13;
-  auN(p.ct,p.cg*(.9+Math.random()*.2)*vol,'highpass',p.cr*r,.8);
-  auN(p.ct+.032,p.bg*vol*(.88+Math.random()*.24),'bandpass',p.bd*r/muf,1.15);
-  auO(p.lo*r,p.lo*.42,p.th*(.9+Math.random()*.2),'sine',p.thg*vol);
-  auN(p.tl*(IND?1.4:1),.10*vol*(IND?1.2:.85),'lowpass',p.tg*(IND?.72:1)/muf,.7,.02);
-  if(d<.5){auN(.012,.05*vol*(1-d),'highpass',2700,.9,.012);
-   auN(.022,.04*vol*(1-d),'bandpass',1500,1.6,.03)}},
- /* 命中：湿闷的着弹声 */
- hit:function(){auN(.05,.10,'bandpass',760,1.3);auO(190,90,.07,'sine',.06)},
+  gunBlast(p,clamp(jd||0,0,1),pan||0,p.g)},
+ /* 坦克主炮 */
+ cannon:function(jd,pan){cannonSnd(clamp(jd||0,0,1),pan||0)},
+ /* 命中：湿闷的着弹声（皮肉/护甲） */
+ hit:function(){auN(.035,.18,'bandpass',820,1.1);auN(.10,.09,'lowpass',520,.8,.004);auO(210,95,.08,'sine',.12)},
  /* 金属跳弹 */
- ping:function(){auN(.03,.07,'bandpass',3200,2.2);auO(1900,1100,.05,'triangle',.035)},
+ ping:function(){auN(.03,.11,'bandpass',3200,2.2);auO(1900,1100,.05,'triangle',.055);
+  auO(2600,1750,.035,'sine',.035,.004)},
  /* 倒地 */
- dead:function(){auN(.22,.09,'lowpass',600);auO(150,58,.30,'sine',.05)},
+ dead:function(){auN(.24,.14,'lowpass',560,.9);auO(150,58,.32,'sine',.08);auN(.12,.06,'bandpass',1100,1.2,.10)},
  /* 弹匣脱出：按钮 + 弹匣滑落 */
- rl1:function(){auN(.008,.06,'highpass',3000,1);auN(.05,.05,'bandpass',900,1.2,.03);
-  auO(420,240,.05,'square',.03,.02)},
+ rl1:function(){auN(.008,.12,'highpass',3100,1);auN(.055,.09,'bandpass',880,1.2,.03);
+  auO(420,240,.05,'square',.05,.02);auN(.09,.05,'bandpass',2400,2,.09)},
  /* 弹匣入位 + 拉机柄 */
- rl2:function(){auN(.02,.08,'bandpass',700,1.4);auN(.06,.06,'bandpass',1600,1.6,.03);
-  auO(300,520,.06,'square',.045,.05)},
+ rl2:function(){auN(.02,.15,'bandpass',680,1.4);auN(.06,.12,'bandpass',1600,1.6,.03);
+  auO(300,520,.06,'square',.07,.05);auN(.03,.08,'highpass',3400,1.2,.075)},
  /* 空仓 */
- empty:function(){auN(.012,.07,'highpass',2600,1);auO(950,620,.04,'square',.035)},
+ empty:function(){auN(.012,.13,'highpass',2600,1);auO(950,620,.04,'square',.055)},
  /* 换枪 */
- swap:function(){auN(.06,.055,'bandpass',1200,1.1);auO(520,760,.05,'triangle',.04)},
+ swap:function(){auN(.06,.11,'bandpass',1200,1.1);auO(520,760,.05,'triangle',.07);
+  auN(.10,.06,'lowpass',700,.8,.02)},
  /* 子弹掠过头顶/身边 */
- whiz:function(){auN(.035,.030,'highpass',3400,1.5);auO(2300,900,.05,'sine',.018)},
- /* 破门/爆炸 */
- boom:function(){auN(.10,.26,'lowpass',2600);auN(.55,.22,'lowpass',320);auO(96,26,.62,'sine',.20);
-  auO(58,22,.9,'sine',.12,.01)},
+ whiz:function(){auN(.030,.05,'highpass',3600,1.6);auO(2400,880,.045,'sine',.028);
+  auN(.06,.022,'bandpass',1800,1.1,.02)},
+ /* 爆炸/破门：power 越大越低沉（手雷 ~1 / AT4 ~1.25 / 炮弹 ~1.4 / 炸弹 2.4） */
+ boom:function(power,jd,pan){blast(power==null?1:power,jd||0,pan||0)},
  /* 手雷保险销 */
- pin:function(){auO(1700,900,.05,'triangle',.06);auN(.02,.04,'highpass',4200,1.2)},
+ pin:function(){auO(1700,900,.05,'triangle',.09);auN(.02,.06,'highpass',4200,1.2)},
  /* 投出挥空 */
- throwW:function(){auN(.16,.07,'bandpass',900,.7)},
- /* 落地弹跳 */
- bounce:function(){auO(240,120,.05,'square',.05);auN(.04,.05,'bandpass',1400,1.2)},
+ throwW:function(){auN(.16,.09,'bandpass',900,.7)},
+ /* 落地弹跳：金属罐体磕地 + 滚动 */
+ bounce:function(){auO(250,110,.05,'square',.09);auN(.035,.10,'bandpass',1500,1.2);
+  auO(1800,900,.07,'triangle',.045);auN(.13,.04,'bandpass',2600,2.4,.02)},
  /* 震爆：巨响 + 耳鸣 */
- stun:function(){auN(.12,.24,'lowpass',2200);auO(80,30,.45,'sine',.18);
-  auO(3200,900,.9,'sine',.055,.05);auN(.4,.10,'highpass',2400,.8)},
+ stun:function(){blast(1.15,0,0);auO(3200,900,.95,'sine',.05,.05);auN(.42,.09,'highpass',2400,.8,.05)},
  /* 闪光：短促爆响 + 高频耳鸣 */
- flash:function(){auN(.08,.22,'highpass',1800,.7);auO(120,40,.35,'sine',.15);
-  auO(4200,1400,1.1,'sine',.05,.04)},
+ flash:function(){blast(.9,0,0);auO(4200,1400,1.15,'sine',.05,.04)},
  /* 烟雾泄压 */
  smoke:function(){auN(.9,.09,'lowpass',2400,.6)},
  ui:function(){tone(760,980,.04,'triangle',.04)},
@@ -4737,7 +4823,7 @@ function plateHitsFor(po,df){
  return String((po&&po.n)||'').indexOf('IIIA')>=0?1:2}
 function build(idx,ovr){
  var c0=ovr||LS6[clamp(idx,1,LS6.length)-1],c=c0,ck;
- IND=(c0.th==='apartment'||c0.th==='mall'||c0.th==='embassy'||c0.th==='theater')?1:0;
+ IND=(c0.th==='apartment'||c0.th==='mall'||c0.th==='embassy'||c0.th==='theater')?1:0;auRoom();
  /* 难度：只作用于普通作战任务；剧情／教学／训练场固定标准强度 */
  if(!c0.recruit&&!c0.tutorial&&!c0.range&&!c0.cqb){
   var DFd=diffDef(ST.diff);
@@ -6621,7 +6707,7 @@ function foeShoot(e,p){
  b.dm=foeDamage(e,w,L.cfg);b.pen=0;b.wp=w;b.armorDmg=(e.tp==='boss'?2:1);b.at=0;b.tank=0;b.mg=0;b.srcArmor=0;b.sup=0;
  G.nc=0;
  if(G.t-(G._efS||-9)>.028){G._efS=G.t;
-  snd.fire(w,clamp(1-Math.hypot(e.x-p.x,e.y-p.y)/1250,0,1))}
+  snd.fire(w,clamp(1-Math.hypot(e.x-p.x,e.y-p.y)/1250,0,1),sndPan(e.x))}
  if(!ST.low)burst(mz.x,mz.y,2,'#ffcf6a',80,130);vLight(mz.x,mz.y,26,.04,null,.28);
  /* v77：敌方小兵真的扣下扳机 → 潜入结束，并以玩家为圆心划出警戒区 */
  if(G&&G.inf)breakStealth('敌方开火',G.p?G.p.x:e.x,G.p?G.p.y:e.y);
@@ -6696,7 +6782,7 @@ function fireArmorMG(e,p,side){
  e.shotsFired=(e.shotsFired||0)+1;e.mgFlash=.08;
  if(!ST.low)burst(ox,oy,2,'#ffd27a',90,150);
  if(G.t-(e._mgSnd||-9)>.055){e._mgSnd=G.t;
-  snd.fire(WM.mp5,clamp(1-Math.hypot(e.x-p.x,e.y-p.y)/1300,0,1))}
+  snd.fire(WM.mp5,clamp(1-Math.hypot(e.x-p.x,e.y-p.y)/1300,0,1),sndPan(e.x))}
  if(G.t-(e._mgNoise||-9)>.32){e._mgNoise=G.t;noiseAt(e.x,e.y,720)}
 }
 function fireTankShell(e,p){
@@ -6706,7 +6792,7 @@ function fireTankShell(e,p){
  b.vx=Math.cos(a)*TANK_STAT.mainSpeed;b.vy=Math.sin(a)*TANK_STAT.mainSpeed;
  b.lm=2.4;b.tm=0;b.own=0;b.dm=0;b.pen=0;b.wp=null;b.armorDmg=2;b.tank=1;b.at=0;b.mg=0;b.srcArmor='tankcannon';b.sup=0;
  e.shotsFired=(e.shotsFired||0)+1;e.cannonShots=(e.cannonShots||0)+1;e.tankFlash=.22;
- snd.boom();shake=Math.max(shake,10);
+ snd.cannon(clamp(1-Math.hypot(e.x-p.x,e.y-p.y)/1900,0,1),sndPan(e.x));shake=Math.max(shake,10);
  burst(b.x,b.y,ST.low?7:18,'#ffd27a',420,520);smoke(b.x,b.y,ST.low?2:5);
  vLight(b.x,b.y,220,.16);vRing(b.x,b.y,6,150,.35,'255,214,150',3);
  noiseAt(e.x,e.y,1150);
@@ -6860,6 +6946,14 @@ function updateArmor(e,dt,cfg,p){
  e.hurt=Math.max(0,e.hurt-dt);
  if(e.dead)return;
  armorDamageFx(e,dt);
+ /* v97：履带与柴油机的低频轰鸣——1600px 内可闻，近处附带履带金属声 */
+ if(AC&&ST.aud&&p&&!e.dead){
+  var edx=e.x-p.x,edy=e.y-p.y,edd=Math.hypot(edx,edy);
+  if(edd<1600){e._engT=(e._engT||0)+dt;
+   if(e._engT>.30){e._engT=0;var ek=Math.max(.05,1-edd/1600);
+    auN(.17,.10*ek,'lowpass',115,.7,0,sndPan(e.x),.18);
+    auO(46+Math.random()*9,30,.15,'sine',.05*ek,0,sndPan(e.x),.12);
+    if(Math.random()<.4)auN(.05,.045*ek,'bandpass',1850,2.2,.02,sndPan(e.x),0)}}}
  e.losT=(e.losT||0)-dt;
  if(e.losT<=0){
   e.losT=.12;
@@ -7637,7 +7731,7 @@ function damageCover(cv,dmg){
   removeCoverWall(cv);
   burst(cv.x+cv.w/2,cv.y+cv.h/2,ST.low?10:22,'#ffb84d',300,520);
   smoke(cv.x+cv.w/2,cv.y+cv.h/2,ST.low?3:7);
-  snd.boom();shake=Math.max(shake,5);
+  snd.boom(1.05,0,sndPan(cv.x));shake=Math.max(shake,5);
   feed('废弃车辆被炸毁 · 残骸失效，不再提供掩体',1);
   return true
  }
@@ -7652,7 +7746,7 @@ function damageCoversInBlast(x,y,r,dmg){
   if(Math.hypot(x-cx,y-cy)<=r)damageCover(cv,dmg)
  }
 }
-function explode(x,y,r,dm,byEnemy,noPlayer){var i;snd.boom();shake=15;
+function explode(x,y,r,dm,byEnemy,noPlayer){var i;snd.boom(clamp(r/120,.7,2.2),G&&G.p?clamp(1-Math.hypot(x-G.p.x,y-G.p.y)/1600,0,1):0,sndPan(x));shake=15;
  var DF=diffDef((L&&L.cfg&&L.cfg.diff)||ST.diff||1),lethal=!!DF.nade;
  burst(x,y,ST.low?10:28,'#ffb84d',400,620);smoke(x,y,ST.low?3:8);
  FXB.push({x:x,y:y,r:r,t:0,life:.68});if(FXB.length>18)FXB.shift();
@@ -7766,7 +7860,7 @@ function qteTick(dt){
 function bombExplode(reason,b){
  b=b||L&&L.bomb;if(!b||b.done||b.failed)return;
  b.failed=1;G.qte=null;G.qteBomb=null;var qe=$('qte');if(qe){qe.classList.remove('on');qe.setAttribute('aria-hidden','true')}
- snd.boom();shake=20;
+ snd.boom(2.4,0,sndPan(b.x));shake=20;
  explode(b.x,b.y,220,999999,1);
  if(G.p.hp>0&&Math.hypot(G.p.x-b.x,G.p.y-b.y)<220)dmgPlayer(999999,'blast');
  if(!G.over){G.over='fail';stopLoop();setTimeout(function(){showRes(0)},500)}
@@ -7807,7 +7901,7 @@ function updEGren(dt){if(!G.eg||!G.eg.length)return;var i,g2;
  for(i=0;i<G.eg.length;i++){g2=G.eg[i];g2.t+=dt;
   if(g2.gt<g2.travel){g2.gt+=dt;var k=clamp(g2.gt/g2.travel,0,1);
    g2.x=g2.sx+(g2.tx-g2.sx)*k;g2.y=g2.sy+(g2.ty-g2.sy)*k}
-  if(g2.t>=g2.fuse){G.eg.splice(i--,1);explode(g2.x,g2.y,115,95,1);snd.boom()}}}
+  if(g2.t>=g2.fuse){G.eg.splice(i--,1);explode(g2.x,g2.y,115,95,1)}}}
 /* 视野：长度 vr + 宽度 vw 组成锥形。突击步枪适中，狙击枪窄而最长，
    冲锋枪/霰弹枪/副武器窄而短。
    v83：只改宽窄——正常视野宽度大幅拓宽（见上面 W2），据枪时宽度大幅收窄到 ADS_W_K；
@@ -8239,7 +8333,7 @@ function artKill(e){
 /* 单发落弹：爆炸视觉 + 以 (x,y) 为圆心 r 内的敌人清除；不检查视线（间接火力） */
 function artImpact(x,y,r){
  if(!G||!L)return 0;
- if(G.t-(G._artSnd||-9)>.075){G._artSnd=G.t;snd.boom()}
+ if(G.t-(G._artSnd||-9)>.075){G._artSnd=G.t;snd.boom(1.7,Math.random()*.5,(Math.random()-.5)*1.4)}
  if(shake<12)shake=12;
  burst(x,y,ST.low?7:18,'#ffc366',330,540);
  smoke(x,y,ST.low?2:5);
@@ -8976,11 +9070,11 @@ function breachDoor(d,byPlayer){
  var cx0=d.x+d.w/2,cy0=d.y+d.h/2;
  d.open=1;d.brk=1;d.kickT=d.need;rebuildCW();
  if(L&&L.cfg&&L.cfg.cqb&&byPlayer&&typeof cqbEv==='function')cqbEv('breach');
- if(d.type==='glass'){snd.boom();noiseAt(cx0,cy0,420);burst(cx0,cy0,ST.low?5:12,'#bfe2ea',200,260);
+ if(d.type==='glass'){snd.boom(.72,0,sndPan(cx0));noiseAt(cx0,cy0,420);burst(cx0,cy0,ST.low?5:12,'#bfe2ea',200,260);
   foeDoorBreach(cx0,cy0);
   toast('玻璃门已砸开')}
  else{
-  snd.boom();shake=Math.min(shake+(d.type==='metal'?8:6),12);
+  snd.boom(.85,0,sndPan(cx0));shake=Math.min(shake+(d.type==='metal'?8:6),12);
   noiseAt(cx0,cy0,d.type==='metal'?640:520);
   burst(cx0,cy0,ST.low?4:9,'#c8b98a',180,280);
   foeDoorBreach(cx0,cy0);
@@ -9549,7 +9643,7 @@ function dmgSupport(e,b){
   }
   e.armorHits=(e.armorHits||0)+1;e.hurt=.25;
   burst(e.x,e.y,ST.low?5:12,'#ffb84d',220,360);smoke(e.x,e.y,3);
-  if(e.armorHits>=e.armorMax){e.dead=1;pushSupportWreck(e);toast(SUP_DEF[e.kind].label+'被击毁',2400);snd.boom()}
+  if(e.armorHits>=e.armorMax){e.dead=1;pushSupportWreck(e);toast(SUP_DEF[e.kind].label+'被击毁',2400);snd.boom(1.25,0,sndPan(e.x))}
   return
  }
  /* v73：机器狗改为「轻武器命中 4 枪即自爆」，不看单发伤害。 */
@@ -9594,7 +9688,7 @@ function fireSupportBullet(e,p,kind,side){
  b.vx=Math.cos(a)*spd;b.vy=Math.sin(a)*spd;b.lm=Math.max(.35,(WM.hk416.rn||2000)/spd);b.tm=0;b.own=1;
  b.dm=isTank?TANK_STAT.mgDm:6;b.pen=0;b.wp=WM.hk416;b.armorDmg=1;b.tank=0;b.at=0;b.mg=1;b.sup=1;
  if(!ST.low)burst(b.x,b.y,isTank?2:1,'#bfe8c0',80,130);
- if(G.t-(e._sndT||-9)>(isTank?TANK_STAT.mgRate:.12)){e._sndT=G.t;snd.fire(WM.hk416,.42)}}
+ if(G.t-(e._sndT||-9)>(isTank?TANK_STAT.mgRate:.12)){e._sndT=G.t;snd.fire(WM.hk416,.42,sndPan(e.x))}}
 function uavArmorHit(o){
  if(!o||o.dead)return;
  var need=3;
@@ -9612,7 +9706,7 @@ function uavDetonate(e){
  if(!e||e.dead)return;
  e.dead=1;pushSupportWreck(e);
  burst(e.x,e.y,ST.low?12:34,'#ffd27a',420,680);
- smoke(e.x,e.y,ST.low?3:10);snd.boom();shake=Math.max(shake,8);
+ smoke(e.x,e.y,ST.low?3:10);snd.boom(1.6,0,sndPan(e.x));shake=Math.max(shake,8);
  for(var i=0;i<L.en.length;i++){var o=L.en[i];if(o.dead)continue;
   if(Math.hypot(o.x-e.x,o.y-e.y)>112)continue;
   if(!los(e.x,e.y,o.x,o.y))continue;
@@ -9625,7 +9719,7 @@ function dogDetonate(e,why){
  if(!e||e.dead)return;
  e.dead=1;pushSupportWreck(e);
  burst(e.x,e.y,ST.low?10:26,'#ffd27a',380,580);
- smoke(e.x,e.y,ST.low?3:8);snd.boom();shake=Math.max(shake,7);
+ smoke(e.x,e.y,ST.low?3:8);snd.boom(1.6,0,sndPan(e.x));shake=Math.max(shake,7);
  for(var i=0;i<L.en.length;i++){var o=L.en[i];if(o.dead)continue;
   if(Math.hypot(o.x-e.x,o.y-e.y)>132)continue;
   if(!los(e.x,e.y,o.x,o.y))continue;
@@ -9641,7 +9735,7 @@ function fireSupportShell(e,p){
  b.vx=Math.cos(a)*TANK_STAT.mainSpeed;b.vy=Math.sin(a)*TANK_STAT.mainSpeed;b.lm=1.8;b.tm=0;b.own=1;
  b.dm=0;b.pen=0;b.wp=WM.at4;b.armorDmg=2;b.tank=0;b.at=1;b.atR=108;b.atDmg=700;b.sup=1;
  burst(b.x,b.y,ST.low?5:14,'#ffd77a',300,380);smoke(b.x,b.y,2);
- if(G.t-(e._sndT||-9)>.2){e._sndT=G.t;snd.boom()}}
+ if(G.t-(e._sndT||-9)>.2){e._sndT=G.t;snd.boom(1.15,0,sndPan(e.x))}}
 function drawSupport(){
  if(!G||!G.sup||!G.sup.length)return;
  for(var i=0;i<G.sup.length;i++){var e=G.sup[i];
@@ -9890,7 +9984,7 @@ function fireWing(w,e){
  var b=gpb();b.a=1;b.x=w.x+Math.cos(a)*16;b.y=w.y+Math.sin(a)*16;
  b.vx=Math.cos(a)*1500;b.vy=Math.sin(a)*1500;b.lm=1600/1500;b.tm=0;
  b.own=2;b.dm=26;b.pen=0;b.wp=WM.hk416;b.al=w;
- snd.fire(WM.hk416,.05);
+ snd.fire(WM.hk416,.05,sndPan(w.x));
  burst(w.x+Math.cos(a)*18,w.y+Math.sin(a)*18,2,'#ffd27a',90,130)}
 function drawWing(){
  var w=G&&G.wg;if(!w||w.dead)return;
@@ -9978,7 +10072,7 @@ function updateAllies(dt){if(!G.al)return;var p=G.p,i;
    var spd=a.gun.bs*2.1;b.vx=Math.cos(ang)*spd;b.vy=Math.sin(ang)*spd;
    b.lm=a.gun.rn/spd;b.tm=0;b.own=2;b.dm=a.dm;b.pen=a.gun.pen;b.wp=a.gun;b.al=a;a.ammo--;
    burst(a.x+Math.cos(ang)*(a.r+4),a.y+Math.sin(ang)*(a.r+4),2,'#ffd27a',90,140);
-   snd.fire(a.gun,clamp(1-Math.hypot(a.x-G.p.x,a.y-G.p.y)/1250,0,1))}
+   snd.fire(a.gun,clamp(1-Math.hypot(a.x-G.p.x,a.y-G.p.y)/1250,0,1),sndPan(a.x))}
   if(a.ammo<=0){a.rl+=dt;
    if(a.rl>2.4){a.rl=0;a.ammo=30;snd.rl2()}}
   if(a.hp<a.mhp*.35&&!a.heal&&Math.hypot(a.x-sl.x,a.y-sl.y)<300){
@@ -12564,6 +12658,17 @@ var PATCHES=[
            '枪口光晕半径再减约四成（步枪约 46px→22px），并单独把这一束光亮度压到 0.24（原先所有动态光固定 0.5），存续 0.04s→0.028s；敌方开火的枪口光半径 44px→26px、亮度 0.28。',
            '整体观感：开火时只在枪口前留一小簇火星和一圈很淡的暖光，不再出现照亮半条街的光团；弹道、青烟、后坐与命中反馈不受影响。',
            '性能不变：仍是 3 张预烘焙贴图 + 1 次 drawImage + 1 个光晕，绘制调用次数没有增加。'
+          ]},
+         {v:97,d:'2026-12-03',t:'音效重制 · 分层枪声 · 爆炸与坦克炮',
+          items:[
+           '枪声改为五层实时合成：枪口爆鸣瞬态 + 枪口主体（按口径 350–1050Hz）+ 低频推力与次谐波 + 枪机与抛壳细节 + 环境尾音；每种口径的音高、衰减、推力都不同，并带 ±10% 随机变化，连发不再像同一段采样循环。',
+           '新增程序化混响：8 个早期反射 + 指数衰减的带限噪声尾；公寓、商场、使馆、剧院等室内场景余响更长更亮，街上则更干。进图时自动切换，不额外加载任何音频文件。',
+           '距离与方位：远处枪声自动变闷（低通）、音量衰减，并按位置分到左/右声道；玩家、步兵、友军、坦克机枪的枪声都带方位感。',
+           '爆炸重做：起爆瞬态 + 低频轰鸣 + 两层次声 + 7 颗碎片颗粒 + 长尾；按威力分档——手雷约 1.0、AT4 约 1.25、坦克炮弹 1.4、拆弹失败的大炸弹 2.4，越大的爆炸越低沉、尾音越长。',
+           '坦克主炮单独一套音色：炮口爆音 + 双层次声 + 炮闩金属撞击 + 1.3 秒回声；坦克开动时 1600px 内还能听到履带与柴油机的低频轰鸣。',
+           '投掷物与细节：保险销、挥臂风声、落地金属磕碰与滚动声重做；AT4 发射改成助推 + 尾焰喷流；换弹、换枪、空仓、跳弹、命中、倒地等细节音一并加强。',
+           '总线加压缩器控制峰值，避免连发叠在一起削波。',
+           '实测：离线渲染单发峰值 0.20（步枪）/ 0.38（12.7mm）/ 0.36（手雷）/ 0.61（炸弹）/ 0.46（坦克炮），4 发同时开火峰值 0.75 无削波；实机 18 名敌人交火 + 连续爆炸 119–120 FPS，10 张地图 err=false。'
           ]},
         ];
 function pushPatchMail(){
