@@ -10493,20 +10493,19 @@ function drawThrowModel(g,x,y,t,rot){
   g.fillStyle='#c9c2a3';g.fillRect(-1.5,-8,3,2.2);
  }
  g.restore()}
-/* v94：枪焰 2.0——预烘焙 3 帧精灵 + 枪口光 + 青烟，禁止逐帧建渐变 */
+/* v95：枪焰收小一档——尺寸约 -35%、亮度降低、枪口光半径减半，仍然三帧不逐帧建渐变 */
 function drawFlame(x,y,ang,cls,age,mw){
- if(age<0||age>.11)return;if(!VFX.fl)vfxInit();
- var size=cls==='pistol'?22:(cls==='shotgun'?40:(cls==='sniper'?46:(cls==='launcher'?50:32)));
- if(cls==='launcher')size=54;
- var fr=age<.035?0:(age<.072?1:2),sc=size/40;
+ if(age<0||age>.095)return;if(!VFX.fl)vfxInit();
+ var size=cls==='pistol'?13:(cls==='shotgun'?25:(cls==='sniper'?29:(cls==='launcher'?36:21)));
+ var fr=age<.03?0:(age<.058?1:2),sc=size/40;
  ctx.save();ctx.translate(x,y);ctx.rotate(ang);
  ctx.globalCompositeOperation='lighter';
- ctx.globalAlpha=fr===2?.4:.95;
+ ctx.globalAlpha=fr===2?.16:(fr===1?.5:.78);
  ctx.drawImage(VFX.fl[fr],mw-20*sc,-32*sc,96*sc,64*sc);
  ctx.restore();
- vLight(x+Math.cos(ang)*(mw+4),y+Math.sin(ang)*(mw+4),58+size*1.2,.05);
- if(age<.03&&!ST.low&&pcount()<fxN()){
-  var sp=smoke(x+Math.cos(ang)*(mw+10),y+Math.sin(ang)*(mw+10),1)}
+ vLight(x+Math.cos(ang)*(mw+3),y+Math.sin(ang)*(mw+3),24+size*1.05,.04);
+ if(age<.026&&!ST.low&&pcount()<fxN()){
+  var sp=smoke(x+Math.cos(ang)*(mw+8),y+Math.sin(ang)*(mw+8),1)}
 }
 /* v94：爆炸火球 3 帧 + 叠加混合；数据在 explode() 里入列 */
 function drawBlasts(){if(!FXB.length)return;if(!VFX.fire)vfxInit();
@@ -12553,6 +12552,12 @@ var PATCHES=[
           '性能：光照多边形/手电光束缓存、后处理层一次性烘焙、光晕与贴花改预烘焙贴图、关闭从未绘制的迷雾计算；按屏幕刷新率自适应（60Hz 目标 60、120Hz 目标 120），只降内部渲染比例 100%→50%，不自动关特效。',
           '实测（120Hz 环境 + GPU 加速）：1080p、24 名敌人并持续爆炸时连续 12 秒稳定 119–120 FPS、渲染比例 100%；60Hz 屏幕按刷新率锁 60。极端压力（79 名敌人 + 2 倍像素密度）会触发自适应降渲染比例，优先保帧率、不关闭特效。QTE-02 开局坦克 (2800,300) 距出生点 3205px，增援坦克依次落在 900px 以上的远端道路点（2742 / 2523px）；10 张地图加载 err=false。'
          ]},
+         {v:95,d:'2026-12-03',t:'枪焰收小一档',
+          items:[
+           '枪焰 2.0 视觉效果收小一档：整体尺寸约 -35%（步枪 32→21、手枪 22→13、霰弹 40→25、狙击 46→29、发射器 54→36），三帧亮度同步下调，持续时间 0.11s→0.095s，开枪时不再是一团盖住半屏的大火球。',
+           '枪口动态光半径减半（步枪约 96px→46px）、亮度降低、存续 0.05s→0.04s；青烟量与出烟时机基本不变，开火反馈仍然清楚。',
+           '性能不变：依旧是 3 张预烘焙贴图 + 1 次 drawImage + 1 个光晕，未新增每帧开销。'
+          ]},
         ];
 function pushPatchMail(){
  var pv=ST.pv|0,p=null,i;
