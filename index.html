@@ -1209,15 +1209,70 @@ table.rt td:last-child{text-align:right;font-weight:600}
 .tutKey{display:inline-block;min-width:18px;padding:0 5px;margin:0 2px;border:1px solid #2a3946;border-radius:3px;
  color:#c3d4de;background:#141d25;font-size:10.5px;text-align:center}
 #kmList{display:grid;gap:0 18px;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr))}
-/* v100 改枪台 */
-#sGun .wrap{max-width:1240px}
-.gunTop{display:flex;align-items:flex-end;gap:12px;flex-wrap:wrap}
-.gunTop h1{margin:0}
-.gunTag{font-size:11px;color:#8ba0ae;letter-spacing:.12em;border:1px solid #22303a;border-radius:999px;padding:3px 10px;margin-bottom:6px}
-.gunGrid{display:grid;grid-template-columns:210px minmax(300px,1fr) 270px;gap:14px;margin-top:14px;align-items:start}
-@media(max-width:980px){.gunGrid{grid-template-columns:1fr}}
+/* v104 军械库：枪械列表 / 侧视预览 / 改装槽位 / 属性结算 全并进一屏 */
+#sArs .wrap{max-width:1420px}
+.armTop{display:flex;align-items:flex-end;gap:16px;flex-wrap:wrap;margin:0 0 2px}
+.armTitle .eyebrow{margin-bottom:0}
+.armTitle h1{margin:2px 0 0;font-size:clamp(26px,3vw,34px);line-height:1.1}
+.armLoad{display:flex;gap:8px;flex-wrap:wrap}
+.loadChip{display:flex;align-items:center;gap:8px;min-width:0;max-width:280px;padding:7px 11px;border:1px solid #22303a;border-radius:5px;background:rgba(12,18,23,.8)}
+.loadChip span{font-size:9.5px;letter-spacing:.16em;color:#7f939f;white-space:nowrap}
+.loadChip b{font-size:12.5px;font-weight:600;color:#e7d9b4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.armActs{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
+.armLead{margin:8px 0 0;font-size:11.5px}
+.armGrid{display:grid;grid-template-columns:286px minmax(0,1fr) 282px;gap:12px;align-items:start;margin-top:12px}
+.armListPanel{padding:0;overflow:hidden;display:flex;flex-direction:column;min-width:0}
+.armListTop{padding:10px 10px 0}
+.armListTop h3{display:flex;align-items:baseline;gap:8px;justify-content:space-between;margin:0}
+.armListTop h3 em{font-style:normal;font-size:9.5px;color:#6f8494;letter-spacing:.02em}
+.armCats{gap:4px;margin:7px 0 0}
+.armCats .btn.sm{min-height:26px;padding:0 8px;font-size:10.5px;letter-spacing:.02em}
+.armRows{display:flex;flex-direction:column;gap:5px;padding:8px;max-height:474px;overflow:auto;overscroll-behavior:contain}
+.armRows .wrow{width:100%;border-radius:4px;background:rgba(16,24,31,.85);padding:7px 9px;gap:8px}
+.armRows .wrow .g{font-size:14px}
+.armRows .wrow .n{font-size:12px}
+.armRows .wrow .m{font-size:9.5px}
+.armRows .wrow.cur{border-color:#e2a93e;background:linear-gradient(90deg,rgba(226,169,62,.16),rgba(226,169,62,.03))}
+.armRows .wrow.lk{opacity:.42}
+.armRows .wrow .mcnt{flex:0 0 auto;font-size:9px;color:#cbb073;border:1px solid #3d3320;border-radius:3px;padding:1px 4px;white-space:nowrap}
+.armRows .wrow .tag{flex:0 0 auto}
+.armMid{min-width:0;align-self:stretch;display:flex}
+.armView{width:100%;display:flex;flex-direction:column}
+.armView #gunCv{flex:0 0 auto}
+.armView .armNotes{margin-top:auto}
+.armView{padding:10px 12px 12px}
+.armViewHead{display:flex;align-items:flex-start;gap:10px;flex-wrap:wrap}
+.armViewHead .armName{flex:1;min-width:0}
+.armViewHead .dname{font-size:clamp(17px,2.2vw,21px)}
+.armViewHead .dsub{margin:2px 0 0;font-size:10.5px}
+.armViewHead .gunTag{margin:0 0 2px auto}
+#gunCv{width:100%;display:block;margin-top:8px;border:1px solid #1b2831;border-radius:5px;background:radial-gradient(circle at 50% 48%,#101a21,#060b0f)}
+.armIntro{margin:8px 0 6px;font-size:11.5px;line-height:1.7;color:#9db0bd;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.armCfg{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:6px}
+.armCfgTip{margin-left:auto;font-size:10px;color:#61798a;letter-spacing:.04em}
+.armView .magBox{margin-top:10px;padding-top:8px}
+.armNotes{margin-top:10px;padding-top:9px;border-top:1px solid #1a242c}
+.armNotes div{font-size:10px;line-height:1.75;color:#7f939f}
+.armNotes div.armFx{color:#cbb073}
+.armSide .note{font-size:10px;line-height:1.6;margin:6px 0 0}
+.armSide .note.armFx{color:#cbb073}
+.armSide .gunSlot{margin-top:6px}
+.armParts{margin-top:12px}
+.armParts h3{display:flex;align-items:baseline;gap:8px}
+.armPartsHint{font-style:normal;font-weight:400;font-size:9.5px;color:#61798a;letter-spacing:.02em}
+.armLower{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+.armLower .note{font-size:10px}
+.armDet{margin-top:12px;padding:0}
+.armDet summary{list-style:none;cursor:pointer;padding:11px 12px;display:flex;align-items:center;gap:10px}
+.armDet summary::-webkit-details-marker{display:none}
+.armDet summary span{font-size:11px;letter-spacing:.18em;color:#8ba0ae}
+.armDet summary em{margin-left:auto;font-style:normal;font-size:9.5px;color:#61798a}
+.armDet summary:after{content:'\25BE';color:#8ba0ae;font-size:11px}
+.armDet[open] summary:after{content:'\25B4'}
+.armDet table.sp{margin:12px}
 .gunPanel{background:rgba(12,18,23,.72);border:1px solid #22303a;border-radius:6px;padding:10px}
 .gunPanel h3{margin:0 0 8px;font-size:11px;letter-spacing:.18em;color:#8ba0ae}
+.gunTag{font-size:11px;color:#8ba0ae;letter-spacing:.12em;border:1px solid #22303a;border-radius:999px;padding:3px 10px;margin-bottom:6px}
 .gunSlot{display:flex;justify-content:space-between;gap:8px;padding:7px 9px;border:1px solid #22303a;border-radius:5px;margin-bottom:6px;cursor:pointer;transition:border-color .12s,background .12s}
 .gunSlot:hover{border-color:#3a4d5a}
 .gunSlot.on{border-color:#e2a93e;background:rgba(226,169,62,.08)}
@@ -1225,7 +1280,6 @@ table.rt td:last-child{text-align:right;font-weight:600}
 .gunSlot i{display:block;font-style:normal;font-size:10px;color:#7f939f;margin-top:2px}
 .gunSlot span{font-size:10.5px;color:#c8d6df;max-width:104px;text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;align-self:center}
 .gunSlot.dim{opacity:.4;cursor:not-allowed}
-#gunCv{width:100%;display:block;border:1px solid #1b2831;border-radius:5px;background:radial-gradient(circle at 50% 45%,#101a21,#070c10)}
 .gunStats{display:grid;gap:7px}
 .gst{display:grid;grid-template-columns:58px 1fr 46px;align-items:center;gap:8px;font-size:10.5px;color:#8ba0ae}
 .gst b{font-weight:400;color:#c8d6df}
@@ -1234,7 +1288,6 @@ table.rt td:last-child{text-align:right;font-weight:600}
 .gst .gbar i.up{background:linear-gradient(90deg,#8a6a2f,#e2a93e)}
 .gst .gbar i.dn{background:linear-gradient(90deg,#7a3a34,#d8503f)}
 .gst .dl{font-size:10px;text-align:right;color:#7f939f}
-.gunParts{margin-top:4px}
 .gunPartGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px}
 .gpart{border:1px solid #22303a;border-radius:5px;padding:9px 10px;cursor:pointer;background:rgba(12,18,23,.5);transition:border-color .12s,background .12s}
 .gpart:hover{border-color:#3a4d5a;background:rgba(20,30,38,.7)}
@@ -1244,6 +1297,13 @@ table.rt td:last-child{text-align:right;font-weight:600}
 .gpart em{display:inline-block;font-style:normal;font-size:9.5px;color:#e2a93e;border:1px solid #4a3a1d;border-radius:3px;padding:0 5px;margin-top:5px}
 .gpart.lk{opacity:.45;cursor:not-allowed}
 .gpart .eq{float:right;font-size:9.5px;color:#93ac6d}
+@media(max-width:1240px){.armGrid{grid-template-columns:260px minmax(0,1fr) 256px}}
+@media(max-width:1080px){.armGrid{grid-template-columns:minmax(0,1fr) 270px}.armListPanel{grid-column:1/-1}.armRows{max-height:238px}.armSide{grid-column:auto}}
+@media(max-width:860px){.armGrid{grid-template-columns:1fr}.armListPanel,.armSide{grid-column:1/-1}.armLower{grid-template-columns:1fr}.armRows{max-height:300px}}
+@media(max-width:560px){.armActs{width:100%;margin-left:0}.armCfgTip{display:none}
+ .armViewHead{display:block}
+ .armViewHead .gunTag{display:inline-block;max-width:100%;margin:6px 0 0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ .armViewHead .dsub{white-space:normal}}
 </style>
 </head>
 <body>
@@ -1681,94 +1741,94 @@ table.rt td:last-child{text-align:right;font-weight:600}
   </div>
 </section>
 
-<!-- SECTION: markup-arsenal -->
-<section class="screen" id="sArs"><div class="wrap">
-  <div class="eyebrow">Armory · Loadout</div>
-  <h1>军械库</h1>
-  <p class="lead">选择 1 把主武器 + 1 把副武器。参数表为现实公开数据，色条为该枪在本作中的战术定位。</p>
-  <div class="hr"></div>
-  <div class="arsenal">
-    <div>
-      <div class="tabs" id="tabs">
-        <button class="btn sm on" data-c="rifle">突击步枪</button>
-        <button class="btn sm" data-c="smg">冲锋枪</button>
-        <button class="btn sm" data-c="shotgun">霰弹枪</button>
-        <button class="btn sm" data-c="sniper">狙击／反器材</button>
-        <button class="btn sm" data-c="pistol">副武器</button>
-      </div>
-      <div id="wpList"></div>
-      <div class="note">固定装备：战术医疗包 ×1。战场补给箱可现场补充枪械弹药、投掷物与医疗；火箭筒/AT4 弹药不在补给箱内，只能靠地图专用拾取点或 QTE 空投。各地图另有防弹插板补充箱，靠近按 F 可把插板补满。</div>
-      <h3 style="margin-top:14px">战术装备</h3><div id="gdList"></div>
-      <h3 style="margin-top:12px">枪械改装</h3>
-      <div class="note" style="margin-bottom:8px">按槽位装配件（枪口 · 瞄具 · 护木 · 前握把 · 枪托 · 弹匣 · 战术灯），每把枪单独保存；改装会实时改变后坐、散布、抬枪速度、容量与重量。</div>
-      <button class="btn p" id="bGunOpen">打开改枪台</button>
-      <h3 style="margin-top:12px">作战服</h3><div id="ofList"></div>
+<!-- SECTION: markup-arsenal v104 军械库：选枪 / 预览 / 改装 / 配装 一屏完成 -->
+<section class="screen" id="sArs"><div class="wrap armWrap">
+  <div class="armTop">
+    <div class="armTitle">
+      <div class="eyebrow">ARMORY · LOADOUT</div>
+      <h1>军械库</h1>
     </div>
-    <div class="detail">
-      <div class="dname" id="dN">—</div><div class="dsub" id="dS">—</div>
-      <p class="intro" id="dI">—</p>
-      <div class="gauge"><b>单发伤害</b><span class="gbar"><i id="gD"></i></span></div>
-      <div class="gauge"><b>火力持续</b><span class="gbar"><i id="gR"></i></span></div>
-      <div class="gauge"><b>精度射程</b><span class="gbar"><i id="gA"></i></span></div>
-      <div class="gauge"><b>后坐控制</b><span class="gbar"><i id="gK"></i></span></div>
-      <div class="gauge"><b>携行灵活</b><span class="gbar"><i id="gM"></i></span></div>
-      <h3>现实参数（公开资料）</h3>
-      <table class="sp"><tbody>
-        <tr><td>制造商</td><td id="p1">—</td></tr>
-        <tr><td>口径</td><td id="p2">—</td></tr>
-        <tr><td>自动方式／理论射速</td><td id="p3">—</td></tr>
-        <tr><td>供弹具</td><td id="p4">—</td></tr>
-        <tr><td>枪管长度</td><td id="p5">—</td></tr>
-        <tr><td>枪口初速</td><td id="p6">—</td></tr>
-        <tr><td>有效射程</td><td id="p7">—</td></tr>
-        <tr><td>重量／全枪长</td><td id="p8">—</td></tr>
-        <tr><td>游戏内射击模式</td><td id="p9">—</td></tr>
-      </tbody></table>
-      <div class="magBox"><h3>弹匣配置 <span class="h3sub" id="magStd">—</span></h3>
-        <div class="magList" id="magList"></div>
-        <div class="note" id="magTip" style="margin:6px 0 0"></div></div>
-      <div class="slot">
-        <button class="btn" id="bSetP">配为主武器<b id="cP">—</b></button>
-        <button class="btn" id="bSetS">配为副武器<b id="cS">—</b></button>
-      </div>
-      <div class="bar">
-        <button class="btn" id="bBack1">返回任务列表</button>
-      </div>
+    <div class="armLoad">
+      <div class="loadChip"><span>主武器</span><b id="cP">—</b></div>
+      <div class="loadChip"><span>副武器</span><b id="cS">—</b></div>
+    </div>
+    <div class="armActs">
+      <button class="btn sm" id="bGunReset">卸下全部改件</button>
+      <button class="btn sm" id="bBack1">返回任务列表</button>
     </div>
   </div>
-</div></section>
+  <p class="lead armLead">左侧选枪，中间看枪与配装，右侧调改装：枪口、瞄具、护木、握把、枪托、弹匣、战术灯都能改，属性随改件实时结算。配置进任务即生效。</p>
 
-<!-- SECTION: markup-gunsmith -->
-<section class="screen" id="sGun"><div class="wrap">
-  <div class="gunTop">
-    <div class="eyebrow" style="width:100%">Gunsmith · 改枪台</div>
-    <h1 id="gunNm">改枪台</h1>
-    <span class="gunTag" id="gunTag">—</span>
-    <span style="flex:1"></span>
-    <button class="btn sm" id="bGunReset">全部卸下</button>
-    <button class="btn sm" id="bGunBack">返回军械库</button>
-  </div>
-  <p class="lead" style="margin-top:6px">按槽位装配件，右侧实时显示改装后的属性。改件按枪械单独保存，同一把枪在不同配装里共用一套改装。</p>
-  <div class="gunGrid">
-    <div class="gunPanel">
-      <h3>槽位</h3>
-      <div id="gunSlots"></div>
-      <div class="note" style="margin-top:8px">护木等级决定前握把与战术灯能否安装。</div>
+  <div class="armGrid">
+    <div class="gunPanel armListPanel">
+      <div class="armListTop">
+        <h3>枪械库 <em id="wCount">—</em></h3>
+        <div class="tabs armCats" id="tabs">
+          <button class="btn sm on" data-c="rifle">步枪</button>
+          <button class="btn sm" data-c="smg">冲锋枪</button>
+          <button class="btn sm" data-c="shotgun">霰弹</button>
+          <button class="btn sm" data-c="sniper">狙击</button>
+          <button class="btn sm" data-c="pistol">副武器</button>
+        </div>
+      </div>
+      <div id="wpList" class="armRows"></div>
     </div>
-    <div>
-      <canvas id="gunCv" height="300"></canvas>
-      <div class="note" id="gunFx" style="margin-top:8px">—</div>
+
+    <div class="armMid">
+      <div class="gunPanel armView">
+        <div class="armViewHead">
+          <div class="armName">
+            <div class="dname" id="dN">—</div>
+            <div class="dsub" id="dS">—</div>
+          </div>
+          <span class="gunTag" id="gunTag">—</span>
+        </div>
+        <canvas id="gunCv" height="260"></canvas>
+        <p class="intro armIntro" id="dI">—</p>
+        <div class="armCfg">
+          <button class="btn p" id="bSetP">配为主武器</button>
+          <button class="btn" id="bSetS">配为副武器</button>
+          <span class="armCfgTip">同屏改装 · 实时生效</span>
+        </div>
+        <div class="magBox"><h3>弹匣配置 <span class="h3sub" id="magStd">—</span></h3>
+          <div class="magList" id="magList"></div>
+          <div class="note" id="magTip" style="margin:6px 0 0"></div></div>
+        <div class="armNotes"><div id="gunWt">—</div><div class="armFx" id="gunFx">—</div></div>
+      </div>
     </div>
-    <div class="gunPanel">
-      <h3>属性</h3>
+
+    <div class="gunPanel armSide">
+      <h3>属性 · 改装实时结算</h3>
       <div class="gunStats" id="gunStats"></div>
-      <div class="note" style="margin-top:10px" id="gunWt">—</div>
+      <h3 style="margin-top:12px">改装槽位</h3>
+      <div id="gunSlots"></div>
     </div>
   </div>
-  <div class="gunParts">
-    <h3 style="font-size:12px;letter-spacing:.16em;color:#8ba0ae;margin:16px 0 8px">配件 · <span id="gunSlotNm">枪口</span></h3>
+
+  <div class="gunPanel armParts">
+    <h3>配件 · <span id="gunSlotNm">枪口</span> <em class="armPartsHint">点槽位换部位，点配件直接装 / 卸</em></h3>
     <div class="gunPartGrid" id="gunParts"></div>
   </div>
+
+  <div class="armLower">
+    <div class="gunPanel"><h3>战术装备</h3><div id="gdList"></div></div>
+    <div class="gunPanel"><h3>作战服</h3><div id="ofList"></div></div>
+  </div>
+
+  <details class="gunPanel armDet">
+    <summary><span>现实参数（公开资料）</span><em>展开 / 收起</em></summary>
+    <table class="sp"><tbody>
+      <tr><td>制造商</td><td id="p1">—</td></tr>
+      <tr><td>口径</td><td id="p2">—</td></tr>
+      <tr><td>自动方式／理论射速</td><td id="p3">—</td></tr>
+      <tr><td>供弹具</td><td id="p4">—</td></tr>
+      <tr><td>枪管长度</td><td id="p5">—</td></tr>
+      <tr><td>枪口初速</td><td id="p6">—</td></tr>
+      <tr><td>有效射程</td><td id="p7">—</td></tr>
+      <tr><td>重量／全枪长</td><td id="p8">—</td></tr>
+      <tr><td>游戏内射击模式</td><td id="p9">—</td></tr>
+    </tbody></table>
+  </details>
 </div></section>
 
 <!-- SECTION: markup-board -->
@@ -11957,7 +12017,7 @@ function playIntro(cb){
 function goMenu(){
  resetCombatFx();
  show('sMenu');setScr('menu');renderLv()}
-function show(id){['sBoot','sMenu','sArs','sGun','sRangeLoad','sBoard','sMail','sSet','sBrief','sRes','sPause','sHelp','sKeys','sAsk','sName','sTutDone'].forEach(function(s){var e=$(s);if(e)e.classList.remove('on')});
+function show(id){['sBoot','sMenu','sArs','sRangeLoad','sBoard','sMail','sSet','sBrief','sRes','sPause','sHelp','sKeys','sAsk','sName','sTutDone'].forEach(function(s){var e=$(s);if(e)e.classList.remove('on')});
  if(id)$(id).classList.add('on')}
 function openKm(){ST.kmFrom=ST.scr;show('sKeys');setScr('keys');renderKm();updHint()}
 function closeKm(){if(typeof editMode!=='undefined'&&editMode&&typeof TP_draft!=='undefined'&&TP_draft){tpRevert();}
@@ -13000,6 +13060,15 @@ var PATCHES=[
            '枪口/枪管细节：制退器开槽更细、补偿器侧向泄气孔、消音器散热环与前端盖，导气箍与准星座按枪型分别绘制。',
            '材质层次：每块部件在原有「顶部高光→中部钢灰→底部深色」渐变上再加一层描边与底边阴影，金属件与聚合物件用不同色阶，木质件单独走木纹棕。',
            '实测：全库 36 把枪逐把渲染无报错，10 张地图 err=false；绘制量只在打开改枪台时发生，对局帧率不受影响。'
+          ]},
+         {v:104,d:'2026-12-04',t:'军械库重做 · 改枪台并入主界面',
+          items:[
+           '军械库整屏重做，旧的「枪械列表 + 参数表 + 打开改枪台」两段式界面全部废弃：现在左栏选枪、中栏看枪与配装、右栏调改装，配件、属性、弹匣、战术装备、作战服、现实参数都在同一屏完成。',
+           '改枪台不再是单独一页：原来藏在「打开改枪台」按钮后面的预览画布、改装槽位、属性条、配件网格全部搬到军械库主界面，点任意一把枪立刻切换枪模与改装项。',
+           '枪械列表升级：每把枪显示「已装几件改件」，锁定的枪按军衔标出所需等级，当前选中项金色高亮；分类页签与列表联动。',
+           '实时结算：每装 / 卸一件改件，中间枪模、右侧属性条与「改装效果」文字即时更新，枪口装置会直接改变枪口外形。',
+           '布局自适应：宽屏三栏，平板两栏，手机单栏；现实参数收进可展开的折叠区，不再把页面撑长。',
+           '实测：全库 20 把可选枪在军械库内逐把切换渲染无报错；改装后进入任务，弹匣容量、换弹时间、后坐 / 散布 / 枪声系数均按改件生效。'
           ]},
         ];
 function pushPatchMail(){
@@ -14496,28 +14565,39 @@ function renderHero(){if(!$('heroList'))return;var q=heroQuota();
     r.appendChild(uq)}}
   list.appendChild(r)});
  wrap.appendChild(list);l.appendChild(wrap)}
-function renderArs(){var lst=$('wpList');lst.innerHTML='';
- WP.filter(function(o){return o.cls===CCLS}).forEach(function(o){
-  var r=mk('button','wrow'+((o.id===ST.load[0]||o.id===ST.load[1])?' sel':''));
+function modCount(o){
+ if(!o||!o.id)return 0;var m=wmods(o),n=0,k;
+ for(k in m)if((m[k]|0)>0)n++;
+ return n}
+function renderArs(){var lst=$('wpList');if(!lst)return;
+ var arr=WP.filter(function(o){return o.cls===CCLS});
+ lst.innerHTML='';
+ arr.forEach(function(o){
+  var isP=o.id===ST.load[0],isS=o.id===ST.load[1],cur=o.id===ST.sel,un=gunOk(o.id),nm=modCount(o);
+  var r=mk('button','wrow'+(isP||isS?' sel':'')+(cur?' cur':'')+(un?'':' lk'));
   var g=mk('span','g');g.textContent=o.g;r.appendChild(g);
   var t=mk('span','t');var n=mk('div','n');n.textContent=o.n;
   var m=mk('div','m');m.textContent=o.mk.split('（')[0];
   t.appendChild(n);t.appendChild(m);r.appendChild(t);
-  if(!gunOk(o.id)){r.style.opacity=.45}
-  var tg=mk('span','tag');tg.textContent=o.id===ST.load[0]?'主':(o.id===ST.load[1]?'副':(gunOk(o.id)?'':'需'+rankName(TIER_XP[o.tk])));
+  if(nm){var mc=mk('span','mcnt');mc.textContent=nm+' 件';r.appendChild(mc)}
+  var tg=mk('span','tag');tg.textContent=isP?'主':(isS?'副':(gunOk(o.id)?'':'需'+rankName(TIER_XP[o.tk])));
   r.appendChild(tg);
-  r.addEventListener('click',function(){ST.sel=o.id;renderArs();snd.ui()});
+  r.addEventListener('click',function(){snd.ui();ST.sel=o.id;renderArs()});
   lst.appendChild(r)});
- showDtl()}
+ if($('wCount'))$('wCount').textContent=arr.length+' 把 · 已解锁 '+arr.filter(function(o){return gunOk(o.id)}).length;
+ var tb=$('tabs');
+ if(tb)Array.prototype.forEach.call(tb.children,function(b){b.classList.toggle('on',b.getAttribute('data-c')===CCLS)});
+ showDtl();
+}
 function showDtl(){var o=WM[ST.sel];if(!o)return;
  $('dN').textContent=o.n+' · '+o.cn;$('dS').textContent=o.mk;
  $('dI').textContent=o.it+(o.cls==='pistol'?' 【副武器 · 消音特性】手枪开火不制造枪声：不会惊动附近守军，潜入阶段开枪也不会结束潜入；只有被命中的那个人会单独警觉。':'')+(gunOk(o.id)?'':' 【解锁条件：晋升 '+rankName(TIER_XP[o.tk])+'（需经验 '+TIER_XP[o.tk]+'，当前 '+ST.xp+'，还差 '+Math.max(0,TIER_XP[o.tk]-ST.xp)+'）】');
- $('gD').style.width=clamp(o.dmg*(o.pl||1)/1.95,0,100)+'%';
- $('gR').style.width=clamp((o.rpm-20)/900*100,0,100)+'%';
- $('gA').style.width=clamp((1-o.sp/.16)*55+o.rn/5200*45,0,100)+'%';
- /* v75：后坐控制条 —— 条越满代表后坐力数值越低 */
- $('gK').style.width=clamp(100-((o.rc||1)-.40)/(3.00-.40)*100,0,100)+'%';
- $('gM').style.width=clamp(52+(o.mb+.14)*130,0,100)+'%';
+ /* v104：旧五条评分条已由右侧改装属性条取代，保留兜底避免旧页面元素缺失时报错 */
+ if($('gD'))$('gD').style.width=clamp(o.dmg*(o.pl||1)/1.95,0,100)+'%';
+ if($('gR'))$('gR').style.width=clamp((o.rpm-20)/900*100,0,100)+'%';
+ if($('gA'))$('gA').style.width=clamp((1-o.sp/.16)*55+o.rn/5200*45,0,100)+'%';
+ if($('gK'))$('gK').style.width=clamp(100-((o.rc||1)-.40)/(3.00-.40)*100,0,100)+'%';
+ if($('gM'))$('gM').style.width=clamp(52+(o.mb+.14)*130,0,100)+'%';
  $('p1').textContent=o.mk;$('p2').textContent=o.cal;$('p3').textContent=o.rt;$('p4').textContent=o.mg;
  $('p5').textContent=o.br;$('p6').textContent=o.mz;$('p7').textContent=o.rg;$('p8').textContent=o.wt;
  var fms=modesOf(o);
@@ -14541,7 +14621,8 @@ function showDtl(){var o=WM[ST.sel];if(!o)return;
  if($('magTip'))$('magTip').textContent='当前 '+mm.cap+' 发 · 换弹 '+mm.rl.toFixed(2)+' 秒 · 机动修正 '+
   (mm.mb>=0?'+':'')+(mm.mb*100).toFixed(0)+'%'+
   (/^(cn|p9cn|p762|cn)/.test(magTypeOf(o))?' · 国产枪族专用，不通用北约 STANAG 弹匣':'');
- try{renderAtt()}catch(e){}}
+ try{renderAtt()}catch(e){}
+  try{renderGun()}catch(e){}}
 function renderGear(){var gl=$('gdList');if(gl){gl.innerHTML='';
  GD.forEach(function(g){if(g.id==='optic'||g.id==='muzzle'||g.id==='grip'||g.id==='light')return;var st=ST.gd[g.id]|0;
   var row=mk('div','kmrow');
@@ -14624,15 +14705,19 @@ function cycleSlot(i){
  var b=beltList().slice(),order=['','frag','stun'],cur=b[i]||'';
  b[i]=order[(order.indexOf(cur)+1)%order.length];
  ST.belt=b;save()}
-function openArs(){show('sArs');setScr('ars');CCLS=(WM[ST.sel]||WM.hk416).cls;renderGear();
- Array.prototype.forEach.call($('tabs').children,function(b){
-  b.classList.toggle('on',b.getAttribute('data-c')===CCLS)});
+function openArs(){
+ show('sArs');setScr('ars');
+ if(!WM[ST.sel])ST.sel=ST.load[0]||'hk416';
+ CCLS=(WM[ST.sel]||WM.hk416).cls;
+ GSLOT='muz';
+ renderGear();
  renderArs()}
 
 /* SECTION: gunsmith v100 暗区突围式改枪台 */
 var GSLOT='muz';
 function gsel(){return WM[ST.sel]||WM.hk416}
-function openGun(){show('sGun');setScr('gun');GSLOT='muz';renderGun()}
+/* v104：改枪台并入军械库主界面，旧入口统一转到军械库 */
+function openGun(){openArs()}
 function closeGun(){openArs()}
 function gunClsName(c){return c==='sniper'?'狙击':c==='smg'?'冲锋枪':c==='shotgun'?'霰弹枪':c==='pistol'?'手枪':c==='launcher'?'发射器':'突击步枪'}
 function gstats(w,fx){
@@ -15119,13 +15204,11 @@ bind('bTutArs',function(){openArs()});
   clearTimeout(tid);dis();
   toast('已跳过新兵训练 · 需要复习时可在「设置 → 重新训练」补做',3400);tutFinish()})})();
 bind('bArs',openArs);
-bind('bGunOpen',function(){openGun()});
-bind('bGunBack',function(){closeGun()});
 bind('bGunReset',function(){
  var w=gsel();if(!w)return;ST.gw=ST.gw||{};
  ST.gw[w.id]={muz:0,optic:0,hg:0,grip:0,stock:0,mag:0,light:0};
- save();renderGun();toast('已卸下全部改件 · '+w.n,2000)});
-W.addEventListener('resize',function(){if(ST.scr==='gun')drawGunSide(gsel())});
+ save();renderArs();toast('已卸下全部改件 · '+w.n,2000)});
+W.addEventListener('resize',function(){if(ST.scr==='ars')drawGunSide(gsel())});
 bind('bHero',openHero);
 bind('bOpNorm',function(){setOp('norm');toast('出战队员：你自己 · 配装在军械库',1800);openArs()});
 bind('bDfToggle',function(){var c=$('dfCard');if(!c)return;
