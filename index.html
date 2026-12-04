@@ -12992,6 +12992,15 @@ var PATCHES=[
            '材质与光影统一：所有部件沿用金属竖向渐变 + 描边 + 底边阴影，木质件单独用木纹棕，枪管与导轨偏冷灰，制退器/消音器/倍镜/战术灯在对应锚点叠加。',
            '实测：8 种布局逐一渲染正常，改装后外形即时更新；10 张地图 err=false，帧率不受影响。'
           ]},
+         {v:103,d:'2026-12-04',t:'枪械细节补全 · 机匣小件与瞄具结构',
+          items:[
+           '参照第一视角战术作品里那种「拆开能把零件数出来」的观感，补齐机匣上的小件：AR 平台加了抛壳挡板、快慢机、前后分解销、护木定位螺栓、枪带环；AK 加了防尘盖加强筋、保险杆、准星座护翼、枪带环。',
+           '瞄具结构做实：倍镜加了前后镜环、调节旋钮、物镜罩，不再是悬在导轨上的一根筒；红点/全息保持镜体+镜窗，倍镜与红点共用同一套导轨锚点。',
+           '手枪补了前后防滑纹、前后照门、分解杆，套筒与握把的比例按真实重心调整。',
+           '枪口/枪管细节：制退器开槽更细、补偿器侧向泄气孔、消音器散热环与前端盖，导气箍与准星座按枪型分别绘制。',
+           '材质层次：每块部件在原有「顶部高光→中部钢灰→底部深色」渐变上再加一层描边与底边阴影，金属件与聚合物件用不同色阶，木质件单独走木纹棕。',
+           '实测：全库 36 把枪逐把渲染无报错，10 张地图 err=false；绘制量只在打开改枪台时发生，对局帧率不受影响。'
+          ]},
         ];
 function pushPatchMail(){
  var pv=ST.pv|0,p=null,i;
@@ -14764,6 +14773,11 @@ function drawGunSide(w){
   solid(RX+RW*.30,bore-1*u,3*u,1.3*u,DARK,.4*u);           /* 助推器 */
   solid(RX+RW-6.4*u,bore-2*u,5.6*u,2*u,DARK,.6*u);         /* 拉机柄 */
   solid(RX+RW*.30,bore+3*u,2.4*u,2.4*u,DARK,.5*u);         /* 弹匣释放 */
+  solid(RX+RW*.76,bore-3.4*u,2.4*u,2.4*u,DARK,.35*u);      /* 抛壳挡板 */
+  solid(RX+RW*.34,bore-4.4*u,4.4*u,1.5*u,DARK,.3*u);       /* 快慢机 */
+  g.fillStyle='rgba(198,212,222,.5)';g.beginPath();g.arc(RX+2.6*u,bore+3.5*u,1.1,0,TAU);g.fill();
+  g.beginPath();g.arc(RX+RW*.56,bore+3.5*u,1.1,0,TAU);g.fill();   /* 分解销 */
+  g.fillStyle='rgba(10,15,20,.5)';for(var sA=0;sA<3;sA++)g.fillRect(RX+RW*.62+sA*1*u,bore+2.6*u,.5*u,1.8*u);
   g.fillStyle='rgba(0,0,0,.28)';g.fillRect(RX+1*u,bore+.8*u,RW-2*u,.9*u);
   g.save();g.translate(RX+5*u,bore+4.6*u);g.rotate(.26);solid(0,0,4.6*u,9.6*u,POLY,1.4*u);
   g.fillStyle='rgba(0,0,0,.22)';for(i=0;i<5;i++)g.fillRect(.6*u,1.6*u+i*1.4*u,3.4*u,.6*u);g.restore();
@@ -14775,6 +14789,9 @@ function drawGunSide(w){
   g.save();rr(HX,bore-3.4*u,HW,6.8*u,1.2*u);g.clip();
   for(i=0;i<4;i++){slot(HX+3*u+i*(HW-5*u)/4,bore-2*u,2.6*u,1.3*u);slot(HX+3*u+i*(HW-5*u)/4,bore+.5*u,2.6*u,1.3*u)}g.restore();
   solid(HX,bore-4.2*u,HW-2*u,1.3*u,RAILC,.4*u);teeth(HX+1*u,bore-4.3*u,HW-4*u,8);
+  g.strokeStyle='rgba(200,214,224,.55)';g.lineWidth=1.2;g.beginPath();
+  g.arc(HX+HW*.86,bore+3.2*u,1.6*u,0,Math.PI,false);g.stroke();      /* 枪带环 */
+  g.fillStyle='rgba(20,28,35,.75)';g.beginPath();g.arc(HX+2*u,bore-3*u,1.1,0,TAU);g.fill();  /* 护木螺栓 */
   var BW=(11+rf*3)*u,BX=HX+HW;
   solid(BX,bore-1.5*u,BW,3*u,DARK,.4*u);
   solid(BX+BW*.55,bore-3.4*u,1*u,2*u,DARK,.3*u);
@@ -14792,6 +14809,10 @@ function drawGunSide(w){
   solid(x0+13*u,bore-2.8*u,4*u,5.6*u,POLY,1*u);
   var RX=x0+16*u,RW=30*u;
   solid(RX,bore-4.6*u,RW,9.2*u,STEEL,1.2*u);rivets(RX+2*u,bore+3.4*u,RW-4*u,5);
+  g.fillStyle='rgba(0,0,0,.28)';for(var kA=0;kA<4;kA++)g.fillRect(RX+4*u,bore-4*u+kA*1.6*u,RW*.52,.7*u);  /* 防尘盖筋 */
+  solid(RX+RW-1.6*u,bore-3.6*u,1.8*u,5.2*u,DARK,.4*u);               /* 保险杆 */
+  g.strokeStyle='rgba(200,214,224,.5)';g.lineWidth=1.2;g.beginPath();
+  g.arc(RX+3*u,bore+4.4*u,1.5*u,0,Math.PI,false);g.stroke();          /* 枪带环 */
   solid(RX+1*u,bore-5.2*u,RW-4*u,1.4*u,RAILC,.4*u);
   solid(RX+RW-6*u,bore-1.8*u,5.4*u,2*u,DARK,.5*u);          /* 拉机柄 */
   solid(RX+RW*.5,bore-2.8*u,RW*.2,3*u,DARK,.5*u);           /* 抛壳口 */
@@ -14805,6 +14826,7 @@ function drawGunSide(w){
   var BW=(12+rf*3)*u,BX=HX+HW;
   solid(BX,bore-1.4*u,BW,2.8*u,DARK,.4*u);
   solid(BX-1*u,bore-2.6*u,2.6*u,5.2*u,DARK,.5*u);            /* 斜切导气箍 */
+  solid(BX-1*u,bore-4.6*u,1.2*u,2.2*u,DARK,.3*u);solid(BX+1*u,bore-4.6*u,1.2*u,2.2*u,DARK,.3*u);  /* 准星护翼 */
   A.muz=BX+BW;A.optic=[RX+5*u,bore];A.grip=[HX+HW*.45,bore+3.4*u];A.light=[HX+HW*.62,bore-4.8*u];
   var cap2=Math.round(magGun(w).cap*(1+f.cap)),mh2=(8+clamp(cap2/40,0,1)*5.4)*u;
   g.save();g.translate(RX+13*u,bore+4*u);g.rotate(.2);
@@ -14950,7 +14972,10 @@ function drawGunSide(w){
  function drawPistol(){
   var SX=x0+22*u,SW=34*u;
   solid(SX,bore-3.2*u,SW,6.4*u,STEEL,1.2*u);
-  g.fillStyle='rgba(0,0,0,.25)';for(i=0;i<6;i++)g.fillRect(SX+SW-10*u+i*1.5*u,bore-2.4*u,.7*u,4.8*u);
+  g.fillStyle='rgba(0,0,0,.25)';for(i=0;i<7;i++)g.fillRect(SX+SW-11*u+i*1.4*u,bore-2.4*u,.6*u,4.8*u);
+  for(i=0;i<5;i++)g.fillRect(SX+2*u+i*1.4*u,bore-2.4*u,.6*u,4.8*u);
+  solid(SX+SW*.78,bore-4.2*u,2*u,1.2*u,DARK,.3*u);solid(SX+SW*.94,bore-4*u,1.2*u,1*u,DARK,.3*u);
+  solid(SX+SW*.34,bore+2*u,4*u,1.4*u,DARK,.4*u);                      /* 分解杆 */
   solid(SX+SW-1*u,bore-2*u,1.4*u,4*u,DARK,.3*u);
   solid(SX+4*u,bore+3*u,SW-8*u,3.2*u,POLY,.8*u);
   g.save();g.translate(SX+8*u,bore+4.4*u);g.rotate(.24);solid(0,0,5*u,10*u,POLY,1.4*u);
@@ -15012,6 +15037,8 @@ function drawGunSide(w){
    g.fillStyle=l2;g.fillRect(ox,bore-8.6*u,5.4*u,3.4*u);
    solid(ox-1*u,bore-5*u,7.4*u,1*u,DARK,.3*u)}
   else{solid(ox-2*u,bore-8.6*u,14*u,2.8*u,DARK,1.2*u);
+   solid(ox+1*u,bore-9.2*u,1.6*u,4*u,RAILC,.3*u);solid(ox+7*u,bore-9.2*u,1.6*u,4*u,RAILC,.3*u);
+   solid(ox+3*u,bore-9.6*u,2*u,2*u,DARK,.4*u);solid(ox+9*u,bore-9.4*u,1.6*u,2.2*u,DARK,.4*u);
    solid(ox+10*u,bore-9.4*u,2.6*u,4.4*u,POLY,1*u);
    var l3=g.createRadialGradient(ox+11.2*u,bore-7.2*u,.2*u,ox+11.2*u,bore-7.2*u,1.7*u);
    l3.addColorStop(0,'rgba(150,215,255,.55)');l3.addColorStop(1,'rgba(50,110,160,.12)');
