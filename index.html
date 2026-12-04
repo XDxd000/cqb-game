@@ -12973,6 +12973,15 @@ var PATCHES=[
            '护理解锁与旧存档：原有按平台的消焰器/瞄具选项停用，改为按枪械装配；首次进入改枪台自动生成默认改装（全原厂），不改动老玩家的军衔与枪械解锁。',
            '实测：HK416A5 装三线制退器 + 扩容弹匣 + 全息后 attFx 返回 rec 0.80 / spr 0.94 / cap +50% / view 0.89，进入对局武器容量 20→30、换弹 1.95→2.15s、重量 +0.30kg；10 张地图 err=false，119–120 FPS。'
           ]},
+         {v:101,d:'2026-12-04',t:'枪械预览写实化 · 金属质感与细节',
+          items:[
+           '改枪台的枪械图像重画：不再是几块纯色矩形，改为按枪管轴线建模的侧视结构——上/下机匣分缝、缓冲管、贴腮板与托底、扳机与护圈、抛壳口、拉机柄、助推器、弹匣释放钮、导气箍、准星座。',
+           '金属质感：每块部件走「顶部高光 → 中部钢灰 → 底部深色」的竖向渐变，加描边与底边阴影；导轨有齿、护木有 M-LOK 散热孔、弹匣有加强筋，整体按机械制图的观感来画。',
+           '按枪型分别建模：步枪/冲锋枪/狙击枪长度与护木比例不同；霰弹枪改为管式弹仓 + 泵动护木、没有盒式弹匣；手枪是套筒 + 握把；狙击枪带长枪管与贴腮板。',
+           '改件会改变外形：消音器是带散热环的长管、制退器是三片鳍、倍镜有镜筒与物镜反光、红点有红色光点、战术灯/激光有发光点、垂直握把与斜角握把形状不同、三种枪托（实心/骨架/精密）外形不同。',
+           '画布尺寸按容器自适应并做 2× 超采样，窗口缩放时自动重画；底部署名行改为左右分栏，不再和口径文字重叠。',
+           '实测：步枪/冲锋枪/霰弹枪/狙击枪/手枪/发射器六类都能正常绘制，改装后外形即时变化；10 张地图 err=false，帧率不受影响（仅在改枪台绘制一次）。'
+          ]},
         ];
 function pushPatchMail(){
  var pv=ST.pv|0,p=null,i;
@@ -14673,81 +14682,163 @@ function renderGun(){
  renderGunStats(w);
  renderGunParts(w);
 }
-/* 侧视枪械剪影：以「枪管轴线」为基准，按枪型长度缩放；改件改变可见外形 */
+/* 侧视枪械：带金属渐变、倒角高光、导轨/散热孔等细节的写实剪影 */
 function drawGunSide(w){
  var cv=$('gunCv');if(!cv)return;
  var r=cv.getBoundingClientRect(),dpr=Math.min(2,W.devicePixelRatio||1);
- var CW=Math.max(300,Math.round(r.width||520)),CH=Math.round(CW*.36);
+ var CW=Math.max(300,Math.round(r.width||520)),CH=Math.round(CW*.30);
  cv.width=Math.round(CW*dpr);cv.height=Math.round(CH*dpr);cv.style.height=CH+'px';
  var g=cv.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,CW,CH);
  var f=mfx(w),cls=w.cls||'rifle',
-  L=cls==='sniper'?CW*.74:cls==='smg'?CW*.56:cls==='pistol'?CW*.38:cls==='launcher'?CW*.78:CW*.66,
-  x0=CW*.5-L/2,y0=CH*.48,u=L/100;
- var m=wmods(w),mz=m.muz|0,op=m.optic|0,hg=m.hg|0,gp=m.grip|0,st=m.stock|0,lt=m.light|0,
-  body='#6d7c88',dark='#3a4650',rail='#242e36',acc='#c9a24a',hi='#8b9aa6';
- function rr(x,y,ww,hh,rad){var q=Math.min(rad==null?2:rad,Math.abs(hh)/2,Math.abs(ww)/2);g.beginPath();
+  L=cls==='sniper'?CW*.84:cls==='smg'?CW*.66:cls==='pistol'?CW*.48:cls==='launcher'?CW*.86:CW*.76,
+  x0=CW*.5-L/2,y0=CH*.50,u=L/100;
+ var m=wmods(w),mz=m.muz|0,op=m.optic|0,hg=m.hg|0,gp=m.grip|0,st=m.stock|0,lt=m.light|0;
+ var OUT='rgba(7,11,15,.85)';
+ function grad(y,hh,stops){var q=g.createLinearGradient(0,y,0,y+hh),k;for(k=0;k<stops.length;k++)q.addColorStop(stops[k][0],stops[k][1]);return q}
+ var STEEL=[[0,'#9fb0bd'],[.18,'#8496a4'],[.55,'#5c6a76'],[1,'#333d46']],
+  DARK=[[0,'#5d6a75'],[.5,'#39434c'],[1,'#1e262d']],
+  POLY=[[0,'#4d5963'],[.6,'#39434c'],[1,'#222b32']],
+  RAILC=[[0,'#3d4852'],[1,'#171e24']],
+  ACC=[[0,'#d9b25e'],[.6,'#b8892f'],[1,'#6d4d14']];
+ function rr(x,y,ww,hh,rad){var q=Math.min(rad==null?1.2:rad,Math.abs(hh)/2,Math.abs(ww)/2);g.beginPath();
   g.moveTo(x+q,y);g.lineTo(x+ww-q,y);g.quadraticCurveTo(x+ww,y,x+ww,y+q);g.lineTo(x+ww,y+hh-q);
   g.quadraticCurveTo(x+ww,y+hh,x+ww-q,y+hh);g.lineTo(x+q,y+hh);g.quadraticCurveTo(x,y+hh,x,y+hh-q);
   g.lineTo(x,y+q);g.quadraticCurveTo(x,y,x+q,y);g.closePath()}
- function box(x,y,ww,hh,col,rad){g.fillStyle=col;rr(x,y,ww,hh,rad);g.fill()}
- function line(x1,y1,x2,y2,col,wid){g.strokeStyle=col;g.lineWidth=wid||1.5;g.beginPath();g.moveTo(x1,y1);g.lineTo(x2,y2);g.stroke()}
+ function solid(x,y,ww,hh,stops,rad,ol){
+  g.fillStyle=grad(y,hh,stops);rr(x,y,ww,hh,rad==null?1.2:rad);g.fill();
+  if(ol!==false){g.strokeStyle=OUT;g.lineWidth=1;g.stroke()}
+  g.save();g.clip();g.fillStyle='rgba(255,255,255,.13)';g.fillRect(x,y,ww,Math.max(1,hh*.16));
+  g.fillStyle='rgba(0,0,0,.18)';g.fillRect(x,y+hh*.82,ww,hh*.18);g.restore()}
+ function slot(x,y,ww,hh){g.fillStyle='rgba(6,10,14,.92)';rr(x,y,ww,hh,hh/2);g.fill();
+  g.strokeStyle='rgba(160,180,195,.14)';g.lineWidth=.6;rr(x,y,ww,hh,hh/2);g.stroke()}
+ function teeth(x,y,ww,n,col){var t=ww/n,i2;for(i2=0;i2<n;i2++){g.fillStyle=col;g.fillRect(x+i2*t+t*.15,y,t*.7,1.6)}}
+ /* 背景：地面阴影 + 基准线 */
+ var sh=g.createRadialGradient(x0+L*.5,y0+CH*.20,4,x0+L*.5,y0+CH*.20,L*.62);
+ sh.addColorStop(0,'rgba(0,0,0,.42)');sh.addColorStop(1,'rgba(0,0,0,0)');
+ g.save();g.scale(1,.32);g.fillStyle=sh;g.beginPath();g.arc(x0+L*.5,(y0+CH*.20)/.32,L*.5,0,TAU);g.fill();g.restore();
  var bore=y0;
- /* —— 枪托 —— */
+ /* ===== 枪托 ===== */
  if(cls!=='pistol'&&cls!=='launcher'){
-  if(st===0){box(x0,bore-3.4*u,17*u,6*u,dark,2);box(x0+2*u,bore-2.6*u,10*u,1.1*u,hi,1)}
-  else if(st===1){box(x0+1*u,bore-2.6*u,6*u,5.2*u,dark,2);line(x0+7*u,bore-2*u,x0+15*u,bore-1*u,dark,2);line(x0+7*u,bore+2*u,x0+15*u,bore+1*u,dark,2);
-   box(x0+14*u,bore-2.4*u,4*u,4.8*u,dark,2)}
-  else if(st===2){box(x0,bore-4*u,18*u,8*u,dark,2);box(x0+3*u,bore-2.6*u,10*u,1.2*u,hi,1)}
-  else{box(x0,bore-4.6*u,19*u,9*u,'#55636d',2);box(x0+2*u,bore-3.6*u,6*u,7.2*u,acc,1.5)}
- }else box(x0+2*u,bore+2*u,7*u,6*u,dark,2);
- /* —— 机匣 —— */
- var RX=x0+17*u,RW=27*u;
- box(RX,bore-5*u,RW,10*u,body,2);
- box(RX+1*u,bore-5.4*u,RW-6*u,1.6*u,rail,1);
- box(RX+RW-7*u,bore-2.6*u,5*u,2.2*u,dark,1);
- if(cls!=='pistol')box(RX+2*u,bore+2.2*u,8*u,2.4*u,dark,1);
- /* —— 护木 —— */
- var HX=RX+RW,HW=(cls==='smg'?12:cls==='sniper'?24:20)*u;
- if(cls!=='pistol'){box(HX,bore-3.4*u,HW,6.8*u,hg>=3?'#5d6b76':hg>=2?'#57646f':body,2);
-  if(hg>=2)for(var k2=0;k2<5;k2++)box(HX+1.5*u+k2*(HW-3*u)/4,bore-2.4*u,.9*u,4.4*u,'#1d262d',.6)}
- /* —— 枪管与枪口 —— */
- var BX=HX+(cls==='pistol'?0:HW),BW=(cls==='pistol'?10:cls==='sniper'?16:9)*u;
- box(BX,bore-1.3*u,BW,2.6*u,dark,1);
- var MX=BX+BW;
- if(mz===0){box(MX,bore-1.8*u,1.6*u,3.6*u,dark,.6)}
- else if(mz===1){box(MX,bore-2.2*u,4.4*u,4.4*u,body,1.2);for(var s1=0;s1<3;s1++)box(MX+1*u+s1*1.2*u,bore-2.2*u,.5*u,4.4*u,'#1a232a',0)}
- else if(mz===2){box(MX,bore-2.4*u,5.4*u,4.8*u,body,1.2);box(MX+1.2*u,bore-1.2*u,2.6*u,1.2*u,'#1a232a',0);box(MX+1.2*u,bore+.2*u,2.6*u,1.2*u,'#1a232a',0)}
- else if(mz===3){box(MX,bore-2.8*u,6.6*u,5.6*u,body,1.4);for(var s3=0;s3<3;s3++)box(MX+1.2*u+s3*1.7*u,bore-2.8*u,.7*u,5.6*u,'#1a232a',0)}
- else if(mz===4){box(MX-1*u,bore-2.6*u,(cls==='pistol'?10:16)*u,5.2*u,'#4d5a64',3);box(MX-1*u+((cls==='pistol'?10:16)*u)-1.2*u,bore-2.2*u,.9*u,4.4*u,'#1a232a',0)}
- /* —— 握把与弹匣 —— */
- if(cls==='pistol'){g.save();g.translate(RX+6*u,bore+4*u);g.rotate(.22);box(0,0,5.4*u,11*u,'#3f4c56',2);
-  g.fillStyle='#2f3a43';rr(1*u,3*u,3.4*u,6*u,1.5);g.fill();g.restore()}
- else{
-  g.save();g.translate(RX+4*u,bore+4.6*u);g.rotate(.26);box(0,0,4.6*u,10*u,'#3f4c56',2);g.restore();
-  var cap=Math.round(magGun(w).cap*(1+f.cap)),mhh=(8+clamp(cap/40,0,1)*7)*u;
-  g.save();g.translate(RX+9*u,bore+4.4*u);g.rotate(.10);box(0,0,5.6*u,mhh,m.mag|0?'#5d6b76':'#4a5761',2);
-  g.fillStyle='rgba(20,28,34,.55)';rr(.8*u,.8*u,4*u,mhh-1.6*u,1.5);g.fill();g.restore()}
- /* —— 前握把 / 战术灯 —— */
+  if(st===0){solid(x0+2.4*u,bore-3.6*u,17*u,7.4*u,POLY,2*u);solid(x0+.4*u,bore-4.4*u,2.2*u,8.8*u,DARK,.6*u);teeth(x0+3*u,bore-3.2*u,12*u,7,'rgba(0,0,0,.25)')}
+  else if(st===1){
+   solid(x0+2*u,bore-2.8*u,7*u,5.6*u,DARK,1.4*u);
+   g.strokeStyle=grad(bore-2*u,4*u,[[0,'#8b9aa6'],[1,'#39434c']]);g.lineWidth=2.2*u;
+   g.beginPath();g.moveTo(x0+8*u,bore-2*u);g.lineTo(x0+15*u,bore-.6*u);g.stroke();
+   g.beginPath();g.moveTo(x0+8*u,bore+2*u);g.lineTo(x0+15*u,bore+.6*u);g.stroke();
+   solid(x0+14*u,bore-2.6*u,4.4*u,5.2*u,POLY,1.2*u)}
+  else if(st===2){solid(x0+1*u,bore-4.4*u,19*u,9*u,POLY,2*u);
+   g.fillStyle='rgba(0,0,0,.28)';g.fillRect(x0+4*u,bore-3.4*u,11*u,1.2*u);
+   teeth(x0+3*u,bore+2.6*u,13*u,8,'rgba(0,0,0,.3)')}
+  else{solid(x0+1*u,bore-4.8*u,20*u,9.6*u,STEEL,2*u);
+   solid(x0+3*u,bore-3.8*u,6*u,7.6*u,ACC,1.4*u);
+   slot(x0+11*u,bore-2.6*u,6*u,2*u)}
+  if(cls==='sniper')solid(x0+7*u,bore-7.2*u,10*u,3*u,DARK,1*u);   /* 贴腮板 */
+ }else solid(x0+3*u,bore+2*u,7*u,6.4*u,POLY,1.4*u);
+ /* ===== 机匣 ===== */
+ var RX=x0+(cls==='smg'?17:20)*u,RW=(cls==='smg'?23:cls==='pistol'?26:30)*u;
+ solid(RX,bore-5.2*u,RW,10.4*u,STEEL,1.6*u);
+ solid(RX+1.2*u,bore-5.8*u,RW-5*u,1.8*u,RAILC,.6*u);
+ teeth(RX+1.6*u,bore-5.9*u,RW-7*u,10,'rgba(150,168,180,.35)');
+ /* 抛壳口 / 拉机柄 / 助推器 */
+ solid(RX+RW*.52,bore-3.2*u,RW*.26,3.6*u,DARK,.6*u);
+ g.fillStyle='rgba(0,0,0,.45)';rr(RX+RW*.54,bore-3*u,RW*.22,3*u,.4*u);g.fill();
+ solid(RX+RW-7*u,bore-2.2*u,6*u,2.2*u,DARK,.8*u);
+ solid(RX+RW*.30,bore-1.2*u,3*u,1.4*u,DARK,.4*u);
+ g.fillStyle='rgba(0,0,0,.30)';g.fillRect(RX+1*u,bore+.8*u,RW-2*u,.9*u);   /* 上下机匣分缝 */
+ /* 弹匣释放钮 */
+ solid(RX+RW*.30,bore+3.2*u,2.4*u,2.4*u,DARK,.5*u);
+ /* ===== 握把 ===== */
+ g.save();g.translate(RX+5*u,bore+4.6*u);g.rotate(.26);
+ solid(0,0,4.8*u,10*u,POLY,1.6*u);
+ g.fillStyle='rgba(0,0,0,.22)';for(var gi=0;gi<5;gi++)g.fillRect(.6*u,1.6*u+gi*1.5*u,3.6*u,.7*u);
+ g.restore();
+ /* 扳机与护圈 */
  if(cls!=='pistol'&&cls!=='launcher'){
-  if(gp===1)box(HX+HW*.42,bore+3.2*u,3*u,8*u,'#3f4c56',1.6);
-  else if(gp===2){g.save();g.translate(HX+HW*.42,bore+3.2*u);g.rotate(.55);box(0,0,2.8*u,7*u,'#3f4c56',1.6);g.restore()}
-  else if(gp===3){box(HX+HW*.36,bore+2.6*u,7.4*u,2*u,'#3f4c56',1);box(HX+HW*.78,bore+2.6*u,1.1*u,7*u,'#3f4c56',1)}
-  if(lt){box(HX+HW*.52,bore-5.4*u,4.6*u,2.2*u,'#2a343c',1.2);
-   g.fillStyle='rgba(255,214,140,'+(lt>=2?.85:.55)+')';g.beginPath();g.arc(HX+HW*.52+4.6*u,bore-4.3*u,1.1*u,0,TAU);g.fill()}
+  g.strokeStyle='rgba(16,23,29,.92)';g.lineWidth=1.6*u;
+  g.beginPath();g.moveTo(RX+8*u,bore+4.1*u);g.quadraticCurveTo(RX+9.6*u,bore+6.7*u,RX+13.6*u,bore+4.5*u);g.stroke();
+  solid(RX+9.4*u,bore+4.1*u,1.1*u,2.6*u,DARK,.3*u);
  }
- /* —— 瞄具 —— */
- var OX=RX+8*u;
- if(op===0){box(OX,bore-6.4*u,.9*u,1.6*u,hi,.4);box(OX+9*u,bore-6.2*u,1.1*u,1.4*u,hi,.4)}
- else if(op===1){box(OX,bore-7.2*u,5.2*u,2.6*u,'#2b363e',1.2);g.fillStyle='#c4453a';g.beginPath();g.arc(OX+2.6*u,bore-5.9*u,.8*u,0,TAU);g.fill()}
- else if(op===2){box(OX-1*u,bore-8.8*u,7*u,4.4*u,'#2b363e',1.4);g.fillStyle='rgba(120,200,255,.22)';g.fillRect(OX-.2*u,bore-8.4*u,6.4*u,3.6*u)}
- else{box(OX-2*u,bore-8.4*u,14*u,2.8*u,'#2b363e',1.4);box(OX+10*u,bore-8.9*u,2.4*u,3.8*u,'#38454f',1.2);
-  g.fillStyle='rgba(140,210,255,.30)';g.beginPath();g.arc(OX+11.2*u,bore-7*u,1.4*u,0,TAU);g.fill()}
- /* —— 底座与说明 —— */
+ /* ===== 弹匣 ===== */
+ if(cls!=='launcher'&&cls!=='shotgun'){
+  var cap=Math.round(magGun(w).cap*(1+f.cap)),mhh=(7.6+clamp(cap/40,0,1)*5.4)*u,
+   banana=(platOf(w)==='ak'),mx2=RX+11.4*u,my2=bore+4.2*u;
+  g.save();g.translate(mx2,my2);g.rotate(banana?.22:.09);
+  g.beginPath();g.moveTo(0,0);g.lineTo(4.8*u,0);g.lineTo(4.8*u,mhh*.8);
+  if(banana)g.quadraticCurveTo(6*u,mhh,4.6*u,mhh);else g.lineTo(4.8*u,mhh);
+  g.lineTo(0,mhh);g.closePath();
+  g.fillStyle=grad(my2,my2+mhh,[[0,'#46545f'],[.6,'#303c45'],[1,'#182027']]);g.fill();g.strokeStyle=OUT;g.lineWidth=1;g.stroke();
+  g.fillStyle='rgba(0,0,0,.22)';for(var mi=0;mi<4;mi++)g.fillRect(.7*u,mhh*.2+mi*mhh*.18,3.6*u,.6*u);
+  g.restore()}
+ /* ===== 护木 ===== */
+ var HX=RX+RW,HW=(cls==='smg'?13:cls==='sniper'?27:cls==='shotgun'?21:22)*u;
+ if(cls!=='pistol'){
+  solid(HX,bore-3.6*u,HW,7.2*u,hg>=2?STEEL:POLY,1.4*u);
+  g.save();rr(HX,bore-3.6*u,HW,7.2*u,1.4*u);g.clip();
+  for(var sl2=0;sl2<4;sl2++)slot(HX+3*u+sl2*(HW-5*u)/4,bore-1.9*u,2.4*u,1.4*u);
+  for(var sl3=0;sl3<4;sl3++)slot(HX+3*u+sl3*(HW-5*u)/4,bore+.6*u,2.4*u,1.4*u);
+  g.restore();
+  solid(HX,bore-4.4*u,HW-2*u,1.4*u,RAILC,.4*u);
+  teeth(HX+1*u,bore-4.5*u,HW-4*u,8,'rgba(150,168,180,.32)')}
+ /* ===== 枪管与枪口 ===== */
+ var BX=HX+(cls==='pistol'?0:HW),BW=(cls==='pistol'?9:cls==='sniper'?18:12)*u;
+ solid(BX,bore-1.5*u,BW,3*u,DARK,.4*u);
+ solid(BX+BW*.55,bore-3.4*u,1.1*u,2.1*u,DARK,.3*u);   /* 准星座 */
+ if(cls==='shotgun'){var tubeW=(BX+BW)-(HX+2*u);solid(HX+2*u,bore+2.1*u,tubeW,2.2*u,DARK,.6*u);
+  solid(BX+BW-.8*u,bore+1.9*u,1.6*u,2.6*u,POLY,.5*u)}
+ solid(BX+BW*.35,bore-2.4*u,2*u,2.4*u,DARK,.3*u);   /* 导气箍 */
+ var MX=BX+BW;
+ if(mz===0)solid(MX,bore-1.9*u,2*u,3.8*u,DARK,.4*u);
+ else if(mz===1){solid(MX,bore-2.4*u,4.6*u,4.8*u,STEEL,1*u);
+  for(var s1=0;s1<4;s1++){g.fillStyle='rgba(0,0,0,.55)';g.fillRect(MX+1*u+s1*1.1*u,bore-2.4*u,.6*u,4.8*u)}}
+ else if(mz===2){solid(MX,bore-2.6*u,5.6*u,5.2*u,STEEL,1.2*u);
+  g.fillStyle='rgba(0,0,0,.5)';rr(MX+1.2*u,bore-1.5*u,2.8*u,1.2*u,.4*u);g.fill();
+  rr(MX+1.2*u,bore+.3*u,2.8*u,1.2*u,.4*u);g.fill()}
+ else if(mz===3){solid(MX,bore-3*u,7*u,6*u,STEEL,1.2*u);
+  for(var s3=0;s3<3;s3++){g.fillStyle='rgba(0,0,0,.55)';g.fillRect(MX+1.4*u+s3*1.8*u,bore-3*u,.8*u,6*u)}
+  g.fillStyle='rgba(255,255,255,.16)';g.fillRect(MX,bore-3*u,7*u,.7*u)}
+ else{solid(MX-1*u,bore-2.8*u,(cls==='pistol'?10:17)*u,5.6*u,STEEL,1.6*u);
+  g.fillStyle='rgba(0,0,0,.35)';for(var s4=0;s4<5;s4++){rr(MX-1*u+2*u+s4*2.6*u,bore-2.4*u,1.2*u,4.8*u,1);g.fill()}}
+ /* ===== 前握把 / 战术灯 ===== */
+ if(cls!=='pistol'&&cls!=='launcher'){
+  if(gp===1){solid(HX+HW*.42,bore+3.4*u,3.2*u,8*u,POLY,1.2*u);
+   g.fillStyle='rgba(0,0,0,.25)';g.fillRect(HX+HW*.42+.6*u,bore+4*u,2*u,6*u)}
+  else if(gp===2){g.save();g.translate(HX+HW*.42,bore+3.4*u);g.rotate(.6);solid(0,0,3*u,7*u,POLY,1.2*u);g.restore()}
+  else if(gp===3){solid(HX+HW*.34,bore+2.8*u,8*u,2.2*u,POLY,1*u);
+   solid(HX+HW*.80,bore+2.8*u,1.3*u,7.4*u,POLY,.6*u)}
+  if(lt){solid(HX+HW*.55,bore-5.8*u,5*u,2.4*u,DARK,.8*u);
+   var lg2=g.createRadialGradient(HX+HW*.55+4.6*u,bore-4.6*u,0,HX+HW*.55+4.6*u,bore-4.6*u,1.6*u);
+   lg2.addColorStop(0,'rgba(255,224,160,'+(lt>=2?.95:.7)+')');lg2.addColorStop(1,'rgba(255,190,90,0)');
+   g.fillStyle=lg2;g.beginPath();g.arc(HX+HW*.55+4.6*u,bore-4.6*u,1.7*u,0,TAU);g.fill()}
+ }
+ /* ===== 瞄具 ===== */
+ var OX=RX+7*u;
+ if(op===0){
+  solid(OX,bore-7*u,1*u,2*u,DARK,.3*u);solid(OX+9*u,bore-6.6*u,1.4*u,1.6*u,DARK,.3*u);
+  g.fillStyle='rgba(0,0,0,.55)';g.fillRect(OX+.1*u,bore-7*u,.8*u,.8*u)}
+ else if(op===1){solid(OX,bore-8*u,5.6*u,3*u,DARK,1*u);
+  var l1=g.createRadialGradient(OX+2.8*u,bore-6.4*u,.3*u,OX+2.8*u,bore-6.4*u,1.6*u);
+  l1.addColorStop(0,'rgba(255,90,70,.95)');l1.addColorStop(1,'rgba(200,40,30,.05)');
+  g.fillStyle=l1;g.beginPath();g.arc(OX+2.8*u,bore-6.4*u,1.6*u,0,TAU);g.fill();
+  solid(OX-1*u,bore-5.2*u,7*u,1*u,DARK,.3*u)}
+ else if(op===2){solid(OX-1.2*u,bore-9.6*u,7.6*u,4.6*u,DARK,1.2*u);
+  var l2=g.createLinearGradient(OX,bore-9*u,OX+6*u,bore-5*u);
+  l2.addColorStop(0,'rgba(150,215,255,.42)');l2.addColorStop(1,'rgba(40,90,130,.18)');
+  g.fillStyle=l2;g.fillRect(OX-.2*u,bore-9.1*u,6*u,3.6*u);
+  solid(OX-1.2*u,bore-5.2*u,7.6*u,1.2*u,DARK,.3*u)}
+ else{solid(OX-2*u,bore-9*u,15*u,3.2*u,DARK,1.4*u);
+  solid(OX+11*u,bore-9.8*u,2.8*u,4.6*u,POLY,1.2*u);
+  var l3=g.createRadialGradient(OX+12.4*u,bore-7.6*u,.2*u,OX+12.4*u,bore-7.6*u,1.8*u);
+  l3.addColorStop(0,'rgba(150,215,255,.55)');l3.addColorStop(1,'rgba(50,110,160,.12)');
+  g.fillStyle=l3;g.beginPath();g.arc(OX+12.4*u,bore-7.6*u,1.9*u,0,TAU);g.fill();
+  solid(OX+3*u,bore-9.6*u,3*u,1.6*u,DARK,.5*u)}
+ /* ===== 说明 ===== */
  g.fillStyle='rgba(140,170,185,.10)';g.fillRect(x0-6,y0+CH*.30,L+12,1);
- g.fillStyle='#6f8494';g.font='11px sans-serif';
+ g.textAlign='left';g.fillStyle='#8ea3b2';g.font='11px sans-serif';
  g.fillText(w.n+'  ·  '+gunClsName(cls),x0,y0+CH*.40);
- g.fillStyle='#7e93a2';g.font='10px sans-serif';
- g.fillText('全重 '+(3.4+f.mb).toFixed(2)+' kg   ·   可改 '+mdef(w).length+' 个槽位',x0+L*.56,y0+CH*.40);
+ g.textAlign='right';g.fillStyle='#6f8494';g.font='10px sans-serif';
+ g.fillText('全重 '+(3.4+f.mb).toFixed(2)+' kg · 可改 '+mdef(w).length+' 槽',x0+L,y0+CH*.40);
+ var calTxt=String(w.cal||'').replace(/（[^）]*）/g,'').replace(/\s+/g,' ').slice(0,30);
+ g.textAlign='left';g.fillStyle='#5d7181';g.fillText(calTxt,x0,y0+CH*.40+13);
 }
 /* SECTION: bind */
 function bind(id,fn){var el=$(id);if(!el)return;
