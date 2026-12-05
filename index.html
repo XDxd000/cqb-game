@@ -14596,8 +14596,7 @@ function showDtl(){var o=WM[ST.sel];if(!o)return;
    b.addEventListener('click',function(e){e.preventDefault();snd.ui();
     ST.mag=ST.mag||{};ST.mag[o.id]=i;save();showDtl()});
    ml.appendChild(b)})}
- if($('magTip'))$('magTip').textContent='当前 '+mm.cap+' 发 · 换弹 '+mm.rl.toFixed(2)+' 秒 · 重量修正 '+
-  (mm.mb>=0?'+':'')+(mm.mb*100).toFixed(0)+'%'+
+ if($('magTip'))$('magTip').textContent='当前 '+mm.cap+' 发 · 换弹 '+mm.rl.toFixed(2)+' 秒'+
   (/^(cn|p9cn|p762|cn)/.test(magTypeOf(o))?' · 国产枪族专用，不通用北约 STANAG 弹匣':'');
  try{renderAtt()}catch(e){}
   try{renderGun()}catch(e){}}
