@@ -69,6 +69,7 @@ p{color:var(--dim);font-size:13.5px;line-height:1.75}
 .wrow .t{min-width:0;flex:1}
 .wrow .n{font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .wrow .m{font-size:10.5px;color:#7c919f;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wrow .m2{font-size:9.5px;color:#c9ad6a;letter-spacing:.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .wrow .tag{font-size:10px;color:var(--olive);white-space:nowrap}
 .detail{background:linear-gradient(180deg,var(--panel),var(--panel2));border:1px solid var(--line);border-radius:4px;
  padding:clamp(12px,2.2vw,18px);min-width:0}
@@ -1758,7 +1759,7 @@ table.rt td:last-child{text-align:right;font-weight:600}
       <button class="btn sm" id="bBack1">返回任务列表</button>
     </div>
   </div>
-  <p class="lead armLead">左侧选枪，中间看枪与配装，右侧调改装：枪口（五种）、瞄具（红点 / 2 倍 / 4 倍）、前握把（五种）与弹匣（四档）；手枪只能改装弹匣，不能加枪口。属性随改件实时结算，配置进任务即生效。</p>
+  <p class="lead armLead">左侧选枪，中间看枪与配装，右侧调改装：枪口（六种，含原厂）、瞄具（红点 / 2 倍 / 4 倍）、前握把（五种）与弹匣（四档）。手枪只能装弹匣；AX50 / CS-LR4 这类狙击枪不能加枪口（QBU-191 按精确射手步枪处理，保留枪口）。左侧列表直接显示每把枪的伤害与射速，改装后实时变化。</p>
 
   <div class="armGrid">
     <div class="gunPanel armListPanel">
@@ -2294,8 +2295,8 @@ w({id:'scarh',n:'FN SCAR-H（Mk 17）',cls:'rifle',cn:'战斗步枪（全威力�
  cal:'7.62×51mm NATO（M118 Match 可用）',rt:'短行程活塞导气，约 500–550 发/分',
  mg:'20 发直-弯复合弹匣',br:'400／508 mm（16／20 in）',mz:'约 790 m/s（M118，近似值）',
  rg:'约 800 m（点目标，公开区间）',wt:'空枪约 3.5 kg（16 in 型）',
- it:'SCAR 枪族的 7.62 重型型，美军 SOCOM 列装为 Mk 17。全威力弹在中距离仍保持较强穿透力，单发制止力显著高于 5.56 枪族；本作中它后坐与开火减速偏重，靠单发伤害取胜。',
- dmg:52,rpm:500,cap:20,rl:2.6,sp:.030,bs:1500,rn:3000,au:1,kk:1.6,mb:-.08,pen:0,pl:1}),
+ it:'SCAR 枪族的 7.62 重型型，美军 SOCOM 列装为 Mk 17。全威力弹在中距离仍保持较强穿透力，单发伤害高于 5.56 枪族；本作中它后坐与开火减速偏重、移动散布略高于其它步枪，单发打不死普通兵，需要两枪。',
+ dmg:38,rpm:500,cap:20,rl:2.6,sp:.030,bs:1500,rn:3000,au:1,kk:1.6,mb:-.08,pen:0,pl:1}),
 w({id:'spear',n:'SIG MCX Spear（XM7）',cls:'rifle',cn:'下一代班用步枪',g:'▣',
  mk:'SIG Sauer（美国·新罕布什尔州  纽因顿）',
  cal:'6.8×51mm (.277 Fury) 混合钢头弹',rt:'短行程活塞半自动／连发，约 550 发/分，膛压约 80,000 psi',
@@ -2476,7 +2477,7 @@ var MP={
   {n:'三叉型消焰器',d:'后坐控制小幅提升 · 移速微弱降低 · 敌方感知小幅降低',ef:{rec:.94,move:.99,detect:.94},rq:1},
   {n:'补偿器',d:'后坐控制中幅提升 · 移速微弱降低 · 移动散布微弱降低',ef:{rec:.88,move:.99,msp:.97},rq:2},
   {n:'大型制退器',d:'后坐控制大幅提升 · 移速小幅降低 · 移动散布小幅降低 · 敌方感知小幅提升',ef:{rec:.80,move:.97,msp:.97,detect:1.08},rq:4},
-  {n:'延长枪管',d:'伤害小幅提升 · 后坐控制微弱提升 · 移速小幅降低 · 移动散布微弱降低',ef:{rec:.97,move:.98,msp:.98,dmg:1.05},rq:3},
+  {n:'延长枪管',d:'伤害小幅提升 · 后坐控制微弱提升 · 移速降低 · 移动散布微弱降低',ef:{rec:.97,move:.96,msp:.98,dmg:1.05},rq:3},
   {n:'枪口助退器',d:'射速 +50 发/分 · 后坐控制小幅降低 · 移动散布小幅增加 · 移速略微降低',ef:{rec:1.06,move:.98,msp:1.05,rpm:50},rq:5}],
  optic:[{n:'机械瞄具',d:'基础视野',ef:{},rq:0},
   {n:'红点瞄具',d:'视野 +2% · 移速 −1%',ef:{view:1.02,move:.99},rq:1},
@@ -2494,11 +2495,12 @@ var MP={
   {n:'快拔扩容',d:'容量 +30% · 换弹 −10%',ef:{cap:.3,rl:.90},rq:5}]
 };
 function mslot(k){for(var i=0;i<MSLOT.length;i++)if(MSLOT[i].k===k)return MSLOT[i];return null}
-function mdef(w){/* v109：手枪只能装弹匣（不能加枪口）；其它枪保留枪口/瞄具/前握把/弹匣 */
+function mdef(w){/* v110：手枪只能装弹匣；狙击枪（QBU-191 按精确射手步枪例外）不能装枪口；发射器只留瞄具 */
  var out=[],i,k;
  if(!w)return out;
  for(i=0;i<MSLOT.length;i++){k=MSLOT[i].k;
   if(w.cls==='pistol'&&k!=='mag')continue;
+  if(w.cls==='sniper'&&w.id!=='qbu191'&&k==='muz')continue;
   if(w.cls==='launcher'&&(k==='muz'||k==='grip'||k==='mag'))continue;
   out.push(k)}
  return out}
@@ -2642,8 +2644,8 @@ w({id:'qbu191',n:'QBU-191 精确射手步枪',cls:'sniper',cn:'国产精确射�
  cal:'5.8×42mm 新型弹',rt:'短行程活塞，半自动',
  mg:'10／20 发弹匣',br:'精确射手型加重长枪管（公开数据为区间值）',mz:'公开数据未详',
  rg:'约 800 m 级（公开口径）',wt:'约 4.2 kg（区间值）',
- it:'191 式枪族中的精确射手型，10／20 发弹匣兼顾火力密度与精度；单发伤害高于全部突击步枪，但低于专业狙击枪，手持机动性在狙击枪中最好。本作解锁后可对无甲／轻甲目标概率一击制敌。',
- dmg:54,rpm:250,cap:20,rl:2.6,sp:.012,bs:1700,rn:3000,au:0,kk:1.35,mb:-.08,pen:2,pl:1,tk:4,ins:.22}),
+ it:'191 式枪族中的精确射手型，10／20 发弹匣兼顾火力密度与精度；单发伤害高于全部突击步枪，但低于专业狙击枪，手持机动性在狙击枪中最好。裸枪对普通兵差一点点打不死，装上延长枪管（伤害 +5%）后刚好一枪放倒除重甲兵外的各类步兵。',
+ dmg:54,rpm:250,cap:20,rl:2.6,sp:.012,bs:1700,rn:3000,au:0,kk:1.35,mb:-.08,pen:2,pl:1,tk:4}),
 w({id:'cslr4',n:'CS/LR4 高精度狙击步枪',cls:'sniper',cn:'国产高精狙',g:'◈',
  mk:'中国兵器装备集团（外贸型号，公开资料）',
  cal:'7.62×51mm NATO',rt:'旋转后拉枪机',
@@ -2692,6 +2694,9 @@ var ERGO_BASE={pistol:1.20,smg:1.05,shotgun:.95,rifle:.90,sniper:.55,launcher:.7
   if(o.cls==='launcher'){o.vr=1900;o.adsK=.30}
   if(o.cls==='shotgun'){o.vr=Math.round(o.vr*.9)}
  }})();
+/* v110：单独覆盖移动散布——QBU-191 略低于另外两把狙击枪（AX50 / CS-LR4），
+   MK17 略高于其它步枪。数值直接参与射击时的移动散布计算与军械库显示。 */
+(function(){var O={qbu191:4.02,scarh:2.94};for(var id in O)if(WM[id])WM[id].moveK=O[id]})();
 /* SECTION: recoil v75 后坐力机制
    rc 是每把枪的「后坐力数值」，HK416A5 = 1.00 为基准。它不直接改单发散布，
    而是同时驱动两件事，两者合起来就是这把枪的后坐力手感：
@@ -6649,10 +6654,10 @@ function hitEnemy(e,dm,head,wp,src,quiet){if(e.dead)return;
  if(!e.alert&&!L.cfg.exam&&!L.cfg.tgt){e.alert=1;e.rt=foeReact(e,.9);e.st='alert';
   if(!quiet){G.alerted=1;snd.alert();feed('敌方发现你 · 交火开始',0)}
   else if(playerHit)feed('消音命中 · 目标单独警觉',0)}
- /* QBU-191 是精确射手步枪：保留狙击枪的穿透与视野，但不再套用“狙击枪一发必杀”。 */
- var qbuOne=wp&&wp.id==='qbu191';
+ /* v110：QBU-191 是精确射手步枪——保留穿透与视野，但不套用「狙击枪一发必杀」，
+    也不再人为把伤害压到剩 1 血：裸枪伤害差一点，装延长枪管后刚好能一枪打死普通兵。 */
+ var qbuDmr=wp&&wp.id==='qbu191';
  var cslrHeavy=wp&&wp.id==='cslr4'&&e.tp==='heavy';
- if(qbuOne&&!big&&e.hp>=e.mh*.99&&dm>=e.hp)dm=Math.max(1,e.hp-1);
  /* v80：现实难度下「所有轻武器对任何兵种一发致命」。
     坦克在上面已经按装甲免疫处理（轻武器只有 12% 伤害且提示使用 AT4），
     这里不再给 QBU-191 / CS-LR4 打重甲兵留任何免死例外。 */
@@ -6664,7 +6669,7 @@ function hitEnemy(e,dm,head,wp,src,quiet){if(e.dead)return;
    if(playerHit)toast(e.ohkH===1?'重甲兵被打穿插板 · 还剩两枪':'重甲兵重伤 · 补最后一枪',2200);
   }else{e.hp=0;e.hurt=.2}
  }
- else if(wp&&wp.cls==='sniper'&&!qbuOne&&!cslrHeavy){e.hp=0;e.hurt=.2}
+ else if(wp&&wp.cls==='sniper'&&!qbuDmr&&!cslrHeavy){e.hp=0;e.hurt=.2}
  else if(!big&&ins&&arv<=1&&Math.random()<ins){dm=Math.max(dm,e.hp+1);
   e.hp-=dm;e.hurt=.2}
  else if(!big&&ins&&arv===3&&head&&wp&&(wp.ap||0)>=.7&&Math.random()<ins*.4){e.hp=0}
@@ -13093,7 +13098,7 @@ var PATCHES=[
            '初始移速机动改为按枪型：冲锋枪 +5%、副武器 +7%、狙击枪 −8%，步枪 0%；单独覆盖 MK17（SCAR-H）−3%、QBU-191 −5%。',
            '实测：军械库手枪仅 1 个弹匣槽、步枪 3 个槽；训练场配装页 2 行；暗图与训练场均无枪灯光束，光锥在墙后截断；三把删除枪不再出现在任何列表。'
           ]},
-         {v:109,d:'2026-12-05',t:'新增枪口系统 · 五种枪口',
+          {v:109,d:'2026-12-05',t:'新增枪口系统 · 五种枪口',
           items:[
            '新增「枪口」改装槽（所有主武器可用，副武器不能加枪口）：原厂 / 三叉型消焰器 / 补偿器 / 大型制退器 / 延长枪管 / 枪口助退器，配件网格按军衔逐级解锁。',
            '三叉型消焰器：后坐控制小幅提升（−6%）、移速微弱降低（−1%）、敌方感知小幅降低（−6%）。',
@@ -13103,6 +13108,16 @@ var PATCHES=[
            '枪口助退器：射速 +50 发/分、后坐控制小幅降低（+6%）、移动散布小幅增加（+5%）、移速略微降低（−2%）。',
            '枪口外形会画在枪模上：三叉、侧向泄气孔、大型挡板、加长管、助退器各不相同；敌方感知通过枪口隐蔽系数直接作用于敌人的发现距离。',
            '实测：步枪 3→4 个改装槽（枪口/瞄具/前握把/弹匣），手枪仍只有弹匣；助退器把 HK416 射速 800→850 发/分、延长枪管伤害 28→29.4；五种枪口外形各不相同。'
+          ]},
+         {v:110,d:'2026-12-05',t:'枪械数值 · 射速伤害可见 · 狙击枪口限制',
+          items:[
+           '改枪台左侧枪械列表每行新增「伤害 / 射速」：按当前改件实时结算，装了延长枪管或枪口助退器会直接显示「基础→改装」的变化。',
+           '狙击枪不能再装枪口：AX50、CS/LR4 的枪口槽关闭（QBU-191 属于精确射手步枪，保留枪口槽，否则延长枪管的调整无法成立）；旧存档里残留的狙击枪口不再生效、也不再画在枪模上。',
+           '实测延长枪管伤害词条生效：HK416A5 单发 28 → 29.4（×1.05，保留两位小数）；枪口助退器射速词条生效：800 → 850 发/分，开火间隔 0.075 秒 → 0.0706 秒。',
+           'MK17（SCAR-H）伤害 52 → 38：默认「新兵」难度下普通兵 39.2 血，MK17 单发实伤 34.0、装延长枪管 35.7，都打不死普通兵；冲锋兵 36.4 血同样打不死。',
+           'QBU-191 单发仍为 54：普通兵 39.2 血，裸枪实伤 38.9（差 0.3 打不死）；装延长枪管 ×1.05 后实伤 40.8，刚好一枪击毙，冲锋兵 / 狙击兵 / 征召兵同样一枪，重甲兵 124.6 血除外。同时移除原先的「概率一击制敌」与「强制留 1 血」，结果稳定可复现。',
+           '移动散布单独覆盖：QBU-191 ×4.20 → ×4.02（比 AX50 / CS-LR4 的 ×4.20 低约 4%）；MK17 ×2.80 → ×2.94（比其它步枪的 ×2.80 高 5%）。',
+           '延长枪管移速修正由 −2% 加深到 −4%（0.98 → 0.96），装上后明显更沉。'
           ]},
         ];
 function pushPatchMail(){
@@ -14612,7 +14627,8 @@ function renderArs(){var lst=$('wpList');if(!lst)return;
   var g=mk('span','g');g.textContent=o.g;r.appendChild(g);
   var t=mk('span','t');var n=mk('div','n');n.textContent=o.n;
   var m=mk('div','m');m.textContent=o.mk.split('（')[0];
-  t.appendChild(n);t.appendChild(m);r.appendChild(t);
+  var m2=mk('div','m2');m2.textContent=gunDmgRpmText(o);
+  t.appendChild(n);t.appendChild(m);t.appendChild(m2);r.appendChild(t);
   if(nm){var mc=mk('span','mcnt');mc.textContent=nm+' 件';r.appendChild(mc)}
   var tg=mk('span','tag');tg.textContent=isP?'主':(isS?'副':(gunOk(o.id)?'':'需'+rankName(TIER_XP[o.tk])));
   r.appendChild(tg);
@@ -14742,6 +14758,13 @@ function gsel(){return WM[ST.sel]||WM.hk416}
 function openGun(){openArs()}
 function closeGun(){openArs()}
 function gunClsName(c){return c==='sniper'?'狙击':c==='smg'?'冲锋枪':c==='shotgun'?'霰弹枪':c==='pistol'?'手枪':c==='launcher'?'发射器':'突击步枪'}
+function numTxt(v){var q=Math.round(v*10)/10;return (q%1===0?String(q):q.toFixed(1))}
+/* v110：改枪台里每把枪都要能直接看到伤害与射速；装延长枪管 / 助退器后显示 基础→改装 的变化 */
+function gunDmgRpmText(o){
+ var mg=modGun(o),pl=o.pl||1,d0=o.dmg,d1=mg.dmg,r0=o.rpm,r1=mg.rpm,
+  ds=numTxt(d0)+(d0===d1?'':('→'+numTxt(d1)))+(pl>1?('×'+pl):''),
+  rs=(r0===r1?String(r0):(r0+'→'+r1))+' 发/分';
+ return '伤害 '+ds+' · 射速 '+rs}
 function gstats(w,fx){
  var mg=magGun(w);
  return {rec:1/((w.rc||1)*fx.rec),
@@ -14768,7 +14791,7 @@ function renderGunStats(w){
    '<span class="dl">'+dl+'</span></div>'}
  $('gunStats').innerHTML=h;
  var nn=modCount(w),mobPct=Math.round((c.mob-1)*100);
- $('gunWt').textContent='已装 '+nn+' 个改件 · 移速 '+(mobPct>=0?'+':'')+mobPct+'%（握把 / 瞄具修正）';
+ $('gunWt').textContent=gunDmgRpmText(w)+' · 已装 '+nn+' 个改件 · 移速 '+(mobPct>=0?'+':'')+mobPct+'%（枪口 / 握把 / 瞄具修正）';
  $('gunFx').textContent=gunFxText(w,f);
 }
 function gunFxText(w,f){
@@ -14850,7 +14873,7 @@ function drawGunSide(w){
   rf=clamp(bmm/380,.62,1.5),
   bf=lay==='pistol'?.58:lay==='launcher'?.88:lay==='pdw'?.64:lay==='bull'?.74:lay==='smg'?.64:lay==='shot'?.80:(lay==='semi'||lay==='bolt'||lay==='dmr')?.86:.78,
   L=CW*bf*(.94+.06*rf),x0=CW*.5-L/2,y0=CH*.50,u=L/100;
- var m=wmods(w),mz=m.muz|0,op=m.optic|0,hgLv=0,gp=m.grip|0,st=0,
+ var m=wmods(w),mz=(mdef(w).indexOf('muz')>=0?(m.muz|0):0),op=m.optic|0,hgLv=0,gp=m.grip|0,st=0,
   wood=/qbz95|56式|ak/i.test(w.id)?1:0;
  var OUT='rgba(7,11,15,.88)';
  function grad(y,h,s){var q=g.createLinearGradient(0,y,0,y+h),k;for(k=0;k<s.length;k++)q.addColorStop(s[k][0],s[k][1]);return q}
