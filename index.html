@@ -2409,7 +2409,7 @@ function magSet(o){return MAGS[magTypeOf(o)]||MAGS.stanag}
 function magIdx(o){var t=magSet(o);var i=(ST.mag&&ST.mag[o.id])|0;
  return clamp(i,0,t.opts.length-1)}
 function magCur(o){return magSet(o).opts[magIdx(o)]}
-/* 生成带当前弹匣参数的枪械副本（容量/换弹/机动按弹匣修正） */
+/* 生成带当前弹匣参数的枪械副本（容量/换弹/重量按弹匣修正） */
 function magGun(o){
  var t=magSet(o),m=t.opts[magIdx(o)];if(!m)return o;
  var c={},k;for(k in o)c[k]=o[k];
@@ -5407,7 +5407,7 @@ g.restore();
  /* 训练场：读取独立配装页的三槽位（与任务配装互不影响） */
  if(c.range){var rgl=rgLoadOf();guns=[pickGun(rgl[0],'hk416'),pickGun(rgl[1],'hk416'),pickGun(rgl[2],'g19')]}
  else if(c.recruit)guns=[WM.qbz191||WM.hk416,WM.g19];
- /* 弹匣：按当前选择的弹匣替换容量/换弹/机动 */
+ /* 弹匣：按当前选择的弹匣替换容量/换弹/重量 */
  guns=guns.map(function(o){return modGun(magGun(o))});
  var om=opMods();
  var DFb=diffDef(c.diff||ST.diff||1),
@@ -6078,8 +6078,8 @@ function rcHeatDecay(w){return 1.55/Math.max(.55,((w&&w.rc)||1)*.85)}
 function rcMoveSlow(w){return clamp(.12+.26*((w&&w.rc)||1),.08,.62)}
 function rcMoveTime(w){return .28+.24*((w&&w.rc)||1)}
 /* ---- v82 实体后坐力（选项 B）----
-   每发把「枪口上跳」累加成一段角度偏移 p.rec（弧度），子弹按 p.aa + p.rec 飞出去；
-   rc 越高每发跳得越大、上限越高、回落越慢。据枪 ×0.55，制退器/消焰器与专长同时折减。 */
+   每发叠加随机方向抖动与随热量变宽的散布锥，不再累加单向偏移；
+   rc 越高、热量涨得越快，散布上限越大；据枪、制退器与专长同时压低这两项。 */
 var REC_MAX=.16,REC_RECOVER=.62;
 function recKickOf(w,fm){
  var rc=(w&&w.rc)||1,k=.0115*Math.pow(rc,1.35)*(attFx().recoil||1);
