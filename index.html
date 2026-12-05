@@ -4441,6 +4441,40 @@ function sniperDrawSnd(pan){
  auN(.10,.21,'bandpass',1200,1.6,.06,pn,.12);
  auO(950,520,.12,'triangle',.105,.06,pn,.10);
 }
+/* v120：步枪换弹（合成占位）——按真实换弹节奏拆成两段：
+   开始：退匣按钮 + 弹匣滑出 + 弹匣脱手/接住；
+   完成：弹匣插入 + 拍实 + 拉栓/枪机回位。 */
+function rifleReloadOutSnd(pan){
+ if(!AC||!ST.aud)return;
+ var pn=pan||0;
+ /* 弹匣释放按钮 + 卡笋弹簧 */
+ auN(.008,.22,'highpass',3200,1.0,0,pn,.04);
+ auO(1800,900,.03,'square',.06,0,pn,.03);
+ auN(.020,.12,'bandpass',1600,2.0,.012,pn,.05);
+ /* 弹匣从井里滑出：摩擦 + 轻微金属刮擦 */
+ auN(.18,.11,'bandpass',700,1.2,.035,pn,.08);
+ auN(.12,.06,'lowpass',500,.8,.06,pn,.06);
+ /* 弹匣脱手 / 被接住 */
+ auO(160,70,.10,'sine',.16,.22,pn,.08);
+ auN(.05,.10,'bandpass',900,1.4,.24,pn,.06);
+ auN(.06,.07,'bandpass',2200,2.2,.30,pn,.05);
+}
+function rifleReloadInSnd(pan){
+ if(!AC||!ST.aud)return;
+ var pn=pan||0;
+ /* 弹匣插入弹匣井 */
+ auN(.030,.26,'bandpass',1200,2.0,0,pn,.08);
+ auO(150,65,.09,'sine',.18,0,pn,.08);
+ /* 掌根拍实 */
+ auN(.015,.30,'highpass',2400,1.0,.10,pn,.06);
+ auO(120,55,.07,'sine',.20,.10,pn,.07);
+ /* 拉栓 / 枪机回位 */
+ auN(.012,.28,'bandpass',2800,2.4,.20,pn,.06);
+ auO(1900,1100,.025,'triangle',.07,.20,pn,.05);
+ auN(.05,.12,'bandpass',1500,1.8,.23,pn,.07);
+ /* 余振 */
+ auN(.08,.06,'lowpass',800,.7,.28,pn,.05);
+}
 var snd={
  /* 单发枪声：w=武器对象（可空），jd=0..1 的距离感，pan=相对玩家的声像 */
  fire:function(w,jd,pan,g0){
@@ -4479,6 +4513,9 @@ var snd={
   auO(2600,1750,.035,'sine',.035,.004)},
  /* 倒地 */
  dead:function(){auN(.24,.14,'lowpass',560,.9);auO(150,58,.32,'sine',.08);auN(.12,.06,'bandpass',1100,1.2,.10)},
+ /* v120：步枪换弹两段（合成） */
+ rlR1:function(pan){rifleReloadOutSnd(pan||0)},
+ rlR2:function(pan){rifleReloadInSnd(pan||0)},
  /* 弹匣脱出：按钮 + 弹匣滑落 */
  rl1:function(){auN(.008,.12,'highpass',3100,1);auN(.055,.09,'bandpass',880,1.2,.03);
   auO(420,240,.05,'square',.05,.02);auN(.09,.05,'bandpass',2400,2,.09)},
@@ -6191,7 +6228,9 @@ function tryReload(){var p=G.p;if(!p||p.rl>0||p.shell)return;var g=cur();
  p.burstN=0;
  if(g.am>=g.w.cap||g.res<=0)return;
  if(isShellGun(g.w)){p.shell=1;p.shellT=0;snd.rl1();updGun();tutEv('reload');return}
- p.rl=g.w.rl*(p.relK||1);snd.rl1();tutEv('reload')}
+ p.rl=g.w.rl*(p.relK||1);
+ if(g.w.cls==='rifle')snd.rlR1();else snd.rl1();
+ tutEv('reload')}
 /* v19 射击精度：
    - 站定 + 完全据枪 = 最准；
    - 移动时按武器 moveK 放大散布，狙击枪最怕边跑边打；
@@ -9446,7 +9485,9 @@ function updatePlayer(dt){var p=G.p,i;
  p.aimT=Math.max(0,p.aimT-dt);
  if(p.rl>0){var mul=p.aimT>0?1.8:1;p.rl-=dt*mul;
   if(p.rl<=0){var g=cur(),need=g.w.cap-g.am,take=Math.min(need,g.res);
-   g.am+=take;g.res-=take;snd.rl2();updGun()}}
+   g.am+=take;g.res-=take;
+   if(g.w.cls==='rifle')snd.rlR2();else snd.rl2();
+   updGun()}}
  /* v81：霰弹枪逐发装填——每 0.5 秒进一发，装满或没备弹就停 */
  if(p.shell){
   var gs=cur();
@@ -13326,6 +13367,13 @@ var PATCHES=[
            '狙击枪切出改用专门的合成切枪声：装具/衣物摩擦 + 枪身重量闷响 + 拉栓解锁/后拉/回位三下金属咔哒 + 金属余振，约 0.45 秒。',
            '只在切到狙击枪（AX50 / QBU-191 / CS-LR4）时播放；步枪仍用视频采样，手枪 / 冲锋枪 / 霰弹枪仍用原来的短换枪声。',
            '这次提供的狙击枪视频 0~3 秒音轨近乎静音（峰值 0.010），暂无可用采样；先用合成版占位，之后提供有声音的视频可直接替换。'
+          ]},
+         {v:120,d:'2026-12-05',t:'步枪换弹音效 · 合成占位',
+          items:[
+           '步枪换弹改用两段式合成音：开始换弹时是退匣按钮 + 弹匣滑出 + 弹匣脱手/接住；换弹完成时是弹匣插入 + 掌根拍实 + 拉栓/枪机回位 + 余振。',
+           '两段分别挂在换弹开始与换弹完成的真实时刻，不按固定 2 秒硬切，所以 HK416、AK-12、SCAR-H、QBZ-191 的换弹时长不同也能对上。',
+           '只在步枪类武器换弹时使用；手枪 / 冲锋枪 / 狙击枪 / 霰弹枪仍用原来的短换弹声。',
+           '这次提供的步枪换弹视频 0~2 秒音轨近乎静音（峰值 0.026），暂无可用采样；先用合成版占位，之后提供有声音的视频可替换。'
           ]},
         ];
 function pushPatchMail(){
