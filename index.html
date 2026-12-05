@@ -4329,29 +4329,30 @@ function gunSuppressed(d,pan){
  auN(.010,.20*vol,'highpass',2800,1.2,t0+.014,pn,0);
  auN(.022,.12*vol,'bandpass',3400,2.2,t0+.052,pn,0);
  auN(.06,.08*vol,'lowpass',1100,.6,t0+.02,pn,.25)}
-/* v113：碎甲——陶瓷插板被击穿的爆裂 + 碎片飞溅 + 一声闷响。
-   与游戏其它音效一样全部实时合成，不引入外部采样。 */
+/* v114：碎甲——重新按「战区碎甲」的听感设计：
+   又短又亮的陶瓷爆裂（两下脆裂） + 极短的低中频重量 + 陶片余音与碎片颗粒。
+   去掉了上一版偏长的低频闷响，整体压到 120ms 左右。 */
 function armorCrackSnd(v,pan){
  if(!AC||!ST.aud)return;
- v=Math.max(.4,v||1);pan=pan||0;
+ v=Math.max(.3,v||1);pan=pan||0;
  var pn=pan,i,dt,f;
- /* 1) 最先炸开的那一下：高频脆裂，极短 */
- auN(.010,.58*v,'highpass',3000,.9,0,pn,.10);
- auN(.026,.48*v,'bandpass',1700,2.4,.002,pn,.20);
- /* 2) 插板本体被顶穿的闷响（短，不拖） */
- auO(158,50,.10,'sine',.26*v,0,pn,.12);
- auO(92,38,.13,'sine',.12*v,.004,pn,.10);
- /* 3) 陶瓷片崩开的金属/陶片颤音 */
- auO(2400,1500,.045,'triangle',.085*v,.004,pn,.06);
- auO(3100,2100,.028,'sine',.055*v,.010,pn,.05);
- /* 4) 碎片飞溅：六七粒高频颗粒，随机延迟与声像 */
+ /* 1) 插板受力的一声短促“咔” */
+ auN(.004,.20*v,'bandpass',900,2.2,0,pn,.02);
+ /* 2) 主爆裂：又短又亮的两下 */
+ auN(.007,.95*v,'highpass',2400,.8,0,pn,.10);
+ auN(.020,.60*v,'bandpass',1750,2.2,.0025,pn,.16);
+ /* 3) 板体被顶穿的低中频，只给一点重量，不拖尾 */
+ auO(230,105,.045,'triangle',.22*v,.001,pn,.06);
+ /* 4) 陶片崩开的清脆余音 */
+ auO(3400,2100,.055,'sine',.075*v,.003,pn,.05);
+ /* 5) 碎片飞溅：六七粒高频颗粒，短、散、带声像 */
  for(i=0;i<6;i++){
-  dt=.018+Math.random()*.16;
-  f=2000+Math.random()*3400;
-  auN(.010+Math.random()*.022,.085*v*(.45+Math.random()*.75),'bandpass',f,3.0,.0005+dt,pn+(Math.random()-.5)*.6,.05);
+  dt=.006+Math.random()*.075;
+  f=3000+Math.random()*5000;
+  auN(.006+Math.random()*.014,.10*v*(.5+Math.random()*.8),'bandpass',f,3.2,.003+dt,pn+(Math.random()-.5)*.6,.04);
  }
- /* 5) 一点短尾，室内更明显 */
- auN(IND?.28:.16,.06*v,'lowpass',720,.7,.02,pn,.12);
+ /* 6) 极短尾音，室内略长 */
+ auN(IND?.16:.10,.05*v,'lowpass',900,.6,.012,pn,.10);
 }
 /* v99：支援音效——无线电确认、炮弹来袭哨音、喷气机掠过、烟幕罐泄压 */
 function radioSnd(){
@@ -6697,7 +6698,7 @@ function hitEnemy(e,dm,head,wp,src,quiet){if(e.dead)return;
      狙击枪（含精确射手步枪的 sniper 分类）除外，仍是一枪致命。其他兵种不变。 */
   if(e.tp==='heavy'&&wp&&wp.cls!=='sniper'&&(e.ohkH=(e.ohkH||0)+1)<3){
    e.hp=Math.max(1,e.mh*(e.ohkH===1?.66:.33));e.hurt=.2;
-   if(playerHit&&e.ohkH===1)snd.crk(.95,sndPan(e.x));
+   if(playerHit&&e.ohkH===1)snd.crk(1.0,sndPan(e.x));
    if(playerHit)toast(e.ohkH===1?'重甲兵被打穿插板 · 还剩两枪':'重甲兵重伤 · 补最后一枪',2200);
   }else{e.hp=0;e.hurt=.2}
  }
@@ -6877,7 +6878,7 @@ function dmgPlayer(v,kind,armorDmg){if(!G||!G.p)return;var p=G.p;if(p.hp<=0)retu
  if(DF.ohk){
   if(kind!=='blast'&&kind!=='tankCannon'&&kind!=='gas'&&(p.plateHits||0)>0){
    p.plateHits--;
-   if(p.plateHits<=0)snd.crk(1.15,0);
+   if(p.plateHits<=0)snd.crk(1.2,0);
    hurtFx();shake=Math.min(13,shake+6);
    if(p.plateHits>0)toast('插板挡下一击 · 护甲剩 '+p.plateHits+' 格',2400);
    else toast('插板被打穿 · 下一发就是致命',2800);
@@ -6908,7 +6909,7 @@ function dmgPlayer(v,kind,armorDmg){if(!G||!G.p)return;var p=G.p;if(p.hp<=0)retu
   p.plateHits=Math.max(0,before-armorDmg);
   if(spill>0)p.hp=Math.max(0,p.hp-spill);
   if(p.plateHits<=0&&before>0){
-   snd.crk(1.05,0);
+   snd.crk(1.1,0);
    toast('插板失效 · 体力剩 '+p.hp+'/'+p.mhp+' 格',3200)}
  }else{
   p.hp=Math.max(0,p.hp-armorDmg);
@@ -13176,6 +13177,12 @@ var PATCHES=[
            '新增「碎甲」音效：陶瓷插板被击穿时先是一声高频脆裂，紧接着插板本体的闷响、陶瓷片的颤音与六七粒碎片飞溅的颗粒声，室内会多一层短尾。',
            '触发点：玩家插板被打穿（现实难度格甲耗尽、普通难度插板失效）、现实难度重甲兵的插板被打穿时各响一次。',
            '音效沿用游戏内实时合成引擎（无外部采样），音量随全局音效设置与室内外混响联动，不增加文件体积。'
+          ]},
+         {v:114,d:'2026-12-05',t:'碎甲音效重做 · 更短更脆',
+          items:[
+           '按战区碎甲的听感重做：整体压到约 120ms，主爆裂改成两下又短又亮的陶瓷脆裂，高频颗粒更突出。',
+           '删掉上一版偏长的 158→50Hz 低频闷响，只保留 45ms 的低中频重量，不再像“闷拳”，更接近插板被顶穿的“咔—嚓”。',
+           '碎片层改到 3–8kHz、六粒随机延迟；触发力度整体上调（玩家插板破 1.1/1.2、重甲插板破 1.0）。'
           ]},
         ];
 function pushPatchMail(){
