@@ -4420,6 +4420,27 @@ function smokePopSnd(pan){
  auO(220,90,.12,'sine',.14,0,pan||0,.15);
  auN(1.5,.16,'lowpass',2600,.6,.05,pan||0,.5);
  auN(2.2,.07,'pink',1200,.5,.12,pan||0,.4)}
+/* v119：狙击枪切枪（合成占位）——比步枪更重：装具摩擦 + 枪身闷响 + 拉栓两声金属咔哒 + 余振 */
+function sniperDrawSnd(pan){
+ if(!AC||!ST.aud)return;
+ var pn=pan||0;
+ /* 装具 / 衣物摩擦 */
+ auN(.24,.255,'bandpass',520,1.1,0,pn,.16);
+ auN(.16,.15,'lowpass',1100,.8,.03,pn,.10);
+ /* 枪身重量落在手上 */
+ auO(125,52,.11,'sine',.51,0,pn,.10);
+ auO(80,38,.16,'sine',.27,.004,pn,.08);
+ /* 拉栓：解锁 + 后拉 + 回位 */
+ auN(.010,.90,'highpass',3200,1.0,.11,pn,.08);
+ auO(2100,1300,.022,'triangle',.165,.11,pn,.05);
+ auN(.020,.72,'bandpass',1800,2.4,.20,pn,.10);
+ auO(1300,780,.028,'triangle',.15,.20,pn,.06);
+ auN(.012,.78,'bandpass',2600,2.2,.31,pn,.08);
+ auO(1700,1000,.03,'triangle',.135,.31,pn,.05);
+ /* 金属余振 */
+ auN(.10,.21,'bandpass',1200,1.6,.06,pn,.12);
+ auO(950,520,.12,'triangle',.105,.06,pn,.10);
+}
 var snd={
  /* 单发枪声：w=武器对象（可空），jd=0..1 的距离感，pan=相对玩家的声像 */
  fire:function(w,jd,pan,g0){
@@ -4492,6 +4513,8 @@ var snd={
    SUPV=s;s.start()
   }catch(e){snd.sec()}
  },
+ /* v119：狙击枪切枪（合成占位） */
+ drawSn:function(pan){sniperDrawSnd(pan||0)},
  /* 换枪 */
  swap:function(){auN(.06,.11,'bandpass',1200,1.1);auO(520,760,.05,'triangle',.07);
   auN(.10,.06,'lowpass',700,.8,.02)},
@@ -6154,7 +6177,8 @@ function swGun(i){var p=G.p;if(!p||i===p.wi||p.sw>0||i<0||i>=p.guns.length)retur
  var wasRl=p.rl>0||p.shell,wasKd=p.kd>0;p.wi=i;p.sw=0;p.rl=0;p.shell=0;p.shellT=0;p.kd=0;p.wasH=0;p.rec=0;
  p.gren=0;p.cook=0;p.cooking=0;p.burstN=0;p.heat=0;p.adsT=0;p.fireMoveT=0;
  p.fm=modeOf(p.guns[i].w);
- if(p.guns[i].w.cls==='rifle')snd.draw();else snd.swap();
+ var nw=p.guns[i].w;
+ if(nw.cls==='rifle')snd.draw();else if(nw.cls==='sniper')snd.drawSn();else snd.swap();
  updGun();tutEv('swap');
  if(wasRl)toast('换弹中切枪 · 换弹已打断',2200);
  else if(wasKd)toast('切枪完成 · 可立即射击',1200)}
@@ -13296,6 +13320,12 @@ var PATCHES=[
            '原段峰值 0.274、RMS 0.029，比上一段切枪采样还低约 8dB；做了 60Hz 高通去掉低频轰鸣，峰值归一到 0.8，保留完整 1 秒。',
            '打开补给箱（弹药 / 医疗 / 插板 / 全补 / 投掷）时播放；拆弹币、地图武器拾取仍用原来的提示音。',
            '采样解码完成前或解码失败时自动退回原提示音。'
+          ]},
+         {v:119,d:'2026-12-05',t:'狙击枪切枪音效 · 合成占位',
+          items:[
+           '狙击枪切出改用专门的合成切枪声：装具/衣物摩擦 + 枪身重量闷响 + 拉栓解锁/后拉/回位三下金属咔哒 + 金属余振，约 0.45 秒。',
+           '只在切到狙击枪（AX50 / QBU-191 / CS-LR4）时播放；步枪仍用视频采样，手枪 / 冲锋枪 / 霰弹枪仍用原来的短换枪声。',
+           '这次提供的狙击枪视频 0~3 秒音轨近乎静音（峰值 0.010），暂无可用采样；先用合成版占位，之后提供有声音的视频可直接替换。'
           ]},
         ];
 function pushPatchMail(){
