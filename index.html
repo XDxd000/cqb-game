@@ -4512,6 +4512,34 @@ function sniperReloadInSnd(pan){
  auO(120,50,.09,'sine',.22*k,.48,pn,.08);
  auN(.12,.08*k,'bandpass',1200,1.5,.52,pn,.08);
 }
+/* v123：手枪换弹（合成占位）——比步枪轻、快：
+   开始：退匣按钮 + 弹匣脱出 + 轻塑料/金属晃动；
+   完成：上匣 + 拍实 + 套筒释放/上膛，收得干净。 */
+function pistolReloadOutSnd(pan){
+ if(!AC||!ST.aud)return;
+ var pn=pan||0,k=2.2;
+ /* 退匣按钮 + 卡笋 */
+ auN(.006,.28*k,'highpass',3400,1.0,0,pn,.04);
+ auO(2000,1200,.022,'square',.06*k,0,pn,.03);
+ auN(.020,.14*k,'bandpass',1800,2.0,.010,pn,.05);
+ /* 弹匣脱出，轻 */
+ auN(.10,.10*k,'bandpass',900,1.3,.022,pn,.07);
+ auO(220,120,.06,'sine',.10*k,.10,pn,.06);
+ auN(.05,.06*k,'bandpass',2400,2.2,.14,pn,.05);
+}
+function pistolReloadInSnd(pan){
+ if(!AC||!ST.aud)return;
+ var pn=pan||0,k=2.2;
+ /* 上匣 */
+ auN(.015,.28*k,'bandpass',1400,2.2,0,pn,.07);
+ auO(240,130,.05,'sine',.12*k,0,pn,.06);
+ /* 拍实 */
+ auN(.010,.30*k,'highpass',3000,1.0,.08,pn,.05);
+ /* 套筒释放 / 上膛 */
+ auN(.014,.26*k,'bandpass',2600,2.4,.14,pn,.05);
+ auO(1800,1100,.025,'triangle',.07*k,.14,pn,.04);
+ auN(.05,.08*k,'bandpass',1600,1.8,.18,pn,.06);
+}
 var snd={
  /* 单发枪声：w=武器对象（可空），jd=0..1 的距离感，pan=相对玩家的声像 */
  fire:function(w,jd,pan,g0){
@@ -4556,6 +4584,9 @@ var snd={
  /* v122：狙击枪换弹两段（合成） */
  rlS1:function(pan){sniperReloadOutSnd(pan||0)},
  rlS2:function(pan){sniperReloadInSnd(pan||0)},
+ /* v123：手枪换弹两段（合成） */
+ rlP1:function(pan){pistolReloadOutSnd(pan||0)},
+ rlP2:function(pan){pistolReloadInSnd(pan||0)},
  /* 弹匣脱出：按钮 + 弹匣滑落 */
  rl1:function(){auN(.008,.12,'highpass',3100,1);auN(.055,.09,'bandpass',880,1.2,.03);
   auO(420,240,.05,'square',.05,.02);auN(.09,.05,'bandpass',2400,2,.09)},
@@ -6269,7 +6300,7 @@ function tryReload(){var p=G.p;if(!p||p.rl>0||p.shell)return;var g=cur();
  if(g.am>=g.w.cap||g.res<=0)return;
  if(isShellGun(g.w)){p.shell=1;p.shellT=0;snd.rl1();updGun();tutEv('reload');return}
  p.rl=g.w.rl*(p.relK||1);
- if(g.w.cls==='rifle')snd.rlR1();else if(g.w.cls==='sniper')snd.rlS1();else snd.rl1();
+ if(g.w.cls==='rifle')snd.rlR1();else if(g.w.cls==='sniper')snd.rlS1();else if(g.w.cls==='pistol')snd.rlP1();else snd.rl1();
  tutEv('reload')}
 /* v19 射击精度：
    - 站定 + 完全据枪 = 最准；
@@ -9526,7 +9557,7 @@ function updatePlayer(dt){var p=G.p,i;
  if(p.rl>0){var mul=p.aimT>0?1.8:1;p.rl-=dt*mul;
   if(p.rl<=0){var g=cur(),need=g.w.cap-g.am,take=Math.min(need,g.res);
    g.am+=take;g.res-=take;
-   if(g.w.cls==='rifle')snd.rlR2();else if(g.w.cls==='sniper')snd.rlS2();else snd.rl2();
+   if(g.w.cls==='rifle')snd.rlR2();else if(g.w.cls==='sniper')snd.rlS2();else if(g.w.cls==='pistol')snd.rlP2();else snd.rl2();
    updGun()}}
  /* v81：霰弹枪逐发装填——每 0.5 秒进一发，装满或没备弹就停 */
  if(p.shell){
@@ -13427,6 +13458,13 @@ var PATCHES=[
            '只在狙击枪（AX50 / QBU-191 / CS-LR4）换弹时使用；步枪、手枪、冲锋枪、霰弹枪仍用各自的声音。',
            '音量按 v121 的占位标准，两段峰值约 0.5 / 0.9（主音量前），进游戏后能清楚听到拉栓。',
            '这次提供的狙击换弹视频 0~2 秒音轨近乎静音（峰值 0.023），暂无可用采样；先用合成版占位，之后提供有声音的视频可替换。'
+          ]},
+         {v:123,d:'2026-12-05',t:'手枪换弹音效 · 合成占位',
+          items:[
+           '手枪换弹改用两段式合成音：开始是退匣按钮 + 弹匣脱出 + 轻塑料/金属晃动；完成是上匣 + 拍实 + 套筒释放/上膛。整体比步枪换弹更轻更快。',
+           '只在手枪换弹时使用；步枪、狙击枪、冲锋枪、霰弹枪仍用各自的声音。',
+           '音量按 v121 的占位标准，两段峰值约 0.35 / 0.45（主音量前），进游戏后能听清但不会盖过枪声。',
+           '这次提供的手枪换弹视频 0~2 秒音轨近乎静音（峰值 0.012），暂无可用采样；先用合成版占位，之后提供有声音的视频可替换。'
           ]},
         ];
 function pushPatchMail(){
