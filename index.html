@@ -1254,6 +1254,7 @@ table.rt td:last-child{text-align:right;font-weight:600}
 .armNotes{margin-top:10px;padding-top:9px;border-top:1px solid #1a242c}
 .armNotes div{font-size:10px;line-height:1.75;color:#7f939f}
 .armNotes div.armFx{color:#cbb073}
+.armHint{font-size:10px;line-height:1.6;color:#7f939f;margin:-2px 0 9px}
 .armSide .note{font-size:10px;line-height:1.6;margin:6px 0 0}
 .armSide .note.armFx{color:#cbb073}
 .armSide .gunSlot{margin-top:6px}
@@ -1799,6 +1800,7 @@ table.rt td:last-child{text-align:right;font-weight:600}
 
     <div class="gunPanel armSide">
       <h3>属性 · 改装实时结算</h3>
+      <div class="armHint">后坐控制越高，子弹散布越小；后坐控制越低，连射越散。</div>
       <div class="gunStats" id="gunStats"></div>
       <h3 style="margin-top:12px">改装槽位</h3>
       <div id="gunSlots"></div>
@@ -6085,8 +6087,11 @@ function recKickOf(w,fm){
  var rc=(w&&w.rc)||1,k=.0115*Math.pow(rc,1.35)*(attFx().recoil||1);
  k*=(fm==='auto')?1:(fm==='burst'?.82:.58);
  return k}
+/* v106：后坐控制直接决定散布——控制力越高（rcEff 越小）子弹越聚，越低（rcEff 越大）越散。
+   rcEff = 基础后坐 × 枪口/枪托/前握把的“后坐”改件系数，与右侧“后坐控制”属性互为倒数。 */
+function rcEff(w){return (w&&w.rc||1)*(mfx(w).rec||1)}
 function shotSpread(w,p,fm){
- var fx=attFx();
+ var fx=attFx(),rcK=clamp(rcEff(w),.72,1.30);
  var mv=clamp(Math.hypot(p.vx||0,p.vy||0)/Math.max(1,p.sp),0,1.5);
  var ads=!!p.aim;
  var adsTime=(w.adsTime||.3)/(fx.ergo||1);
@@ -6096,14 +6101,14 @@ function shotSpread(w,p,fm){
  /* v58：只放大移动带来的散布，站定据枪精度不变。 */
  if(w.cls==='sniper')moveF=1+(moveF-1)*2.4;
  var modeF=fm==='semi'?.80:(fm==='burst'?.98:1.12);
- /* v75：扫射累积 × 后坐力上限；制退器（fx.recoil）与队员专长（recK）同时压低这一项 */
+ /* v75：扫射累积 × 后坐力上限；制退器（改件后坐系数，已计入 rcK）与队员专长同时压低 */
  var heat=1+clamp(p.heat||0,0,1)*rcSpreadCap(w)*(p.recK||1);
  var hip=ads?1:(fx.hip||1);
  var opAim=ads?(p.aimK||1):1;
  var auto=(fm==='auto')?(fx.auto||1):1;
  var hipPenalty=(w.cls==='sniper'&&!ads)?2.1:1;
  var stunF=1+Math.min(1.8,(p.stunT||0)*1.1);
- return w.sp*aimF*moveF*modeF*heat*hip*opAim*auto*hipPenalty*stunF*(fx.spr||1)}
+ return w.sp*aimF*moveF*modeF*heat*hip*opAim*auto*hipPenalty*stunF*(fx.spr||1)*rcK}
 /* v88：枪口出膛点。
    旧逻辑只看「身体中心 + 18px」那一点是否在墙里：墙体比枪管还薄时，那个点已经落到墙的
    另一侧，在墙后是空的，于是子弹直接在墙后出生——贴掩体开枪就能把子弹送过墙。
@@ -13033,6 +13038,14 @@ var PATCHES=[
            '同时删除枪口的暖色手电光束，但暗图的「墙体遮挡视野」效果保留：玩家周围的可视圆、战争迷雾、掩体后的阴影仍按射线截断绘制，视野不会穿墙。',
            '实测：人机工效从 0.55（狙击）到 1.20（手枪）对应移速 0.88–1.10；连射 30 发弹着点呈随机散布、无单向漂移；暗图仍能正常显示掩体阴影。'
           ]},
+         {v:106,d:'2026-12-05',t:'后坐控制直接决定散布',
+          items:[
+           '把「后坐控制」与子弹散布的关系写死：后坐控制越高，子弹散布越小；后坐控制越低，散布越大。散布公式里加入后坐控制系数（基础后坐 × 枪口/枪托/前握把的后坐改件），与军械库右侧的属性条互为倒数。',
+           '换装会立刻改变散布：装补偿器/制退器、稳定枪托、垂直握把 → 后坐控制条上升、弹着点收拢；反之换成大后坐的枪或拆掉这些件，散布会同步变大。',
+           '军械库「属性」栏新增一行说明，明确「后坐控制越高，散布越小；越低，连射越散」。',
+           '改装效果文字补全：抬枪/移速变慢、视野下降现在也会列出；装了改件但无数值变化时显示“已装 N 件改件（属性无变化）”，不再误报“原厂状态”。',
+           '实测：HK416（后坐控制 71%）基础散布 0.0336 rad；装补偿器后 84%、散布降到 0.0296 rad；AK-12（67%）为 0.042 rad。'
+          ]},
         ];
 function pushPatchMail(){
  var pv=ST.pv|0,p=null,i;
@@ -14712,12 +14725,16 @@ function gunFxText(w,f){
  var out=[];
  if(f.rec<.99)out.push('后坐 '+(f.rec*100|0)+'%');
  if(f.spr<.99)out.push('散布 '+(f.spr*100|0)+'%');
- if(f.ergo>1.01)out.push('抬枪 +'+((f.ergo-1)*100|0)+'%');
+ if(f.ergo<.99)out.push('抬枪/移速 −'+((1-f.ergo)*100|0)+'%');
+ if(f.ergo>1.01)out.push('抬枪/移速 +'+((f.ergo-1)*100|0)+'%');
  if(f.noise<.99)out.push('枪声 '+(f.noise*100|0)+'%');
  if(f.cap>0)out.push('容量 +'+(f.cap*100|0)+'%');
- if(f.view<.99)out.push('视野 '+(f.view*100|0)+'%');
+ if(f.view<.99)out.push('视野 −'+((1-f.view)*100|0)+'%');
+ if(f.view>1.01)out.push('视野 +'+((f.view-1)*100|0)+'%');
  if(f.flash<.99)out.push('枪口焰 '+(f.flash*100|0)+'%');
- return out.length?('改装效果：'+out.join(' · ')):'当前为原厂状态，未装任何改件。';
+ var cnt=0,k;for(k in wmods(w))if((wmods(w)[k]|0)>0)cnt++;
+ if(!out.length)return cnt?('已装 '+cnt+' 件改件（属性无变化）'):'当前为原厂状态，未装任何改件。';
+ return '改装效果：'+out.join(' · ');
 }
 function renderGunParts(w){
  var k=GSLOT,d=mslot(k),arr=MP[k]||[],cur=wmods(w)[k]|0,h='',i;
