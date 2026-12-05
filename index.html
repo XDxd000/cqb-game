@@ -4329,6 +4329,30 @@ function gunSuppressed(d,pan){
  auN(.010,.20*vol,'highpass',2800,1.2,t0+.014,pn,0);
  auN(.022,.12*vol,'bandpass',3400,2.2,t0+.052,pn,0);
  auN(.06,.08*vol,'lowpass',1100,.6,t0+.02,pn,.25)}
+/* v113：碎甲——陶瓷插板被击穿的爆裂 + 碎片飞溅 + 一声闷响。
+   与游戏其它音效一样全部实时合成，不引入外部采样。 */
+function armorCrackSnd(v,pan){
+ if(!AC||!ST.aud)return;
+ v=Math.max(.4,v||1);pan=pan||0;
+ var pn=pan,i,dt,f;
+ /* 1) 最先炸开的那一下：高频脆裂，极短 */
+ auN(.010,.58*v,'highpass',3000,.9,0,pn,.10);
+ auN(.026,.48*v,'bandpass',1700,2.4,.002,pn,.20);
+ /* 2) 插板本体被顶穿的闷响（短，不拖） */
+ auO(158,50,.10,'sine',.26*v,0,pn,.12);
+ auO(92,38,.13,'sine',.12*v,.004,pn,.10);
+ /* 3) 陶瓷片崩开的金属/陶片颤音 */
+ auO(2400,1500,.045,'triangle',.085*v,.004,pn,.06);
+ auO(3100,2100,.028,'sine',.055*v,.010,pn,.05);
+ /* 4) 碎片飞溅：六七粒高频颗粒，随机延迟与声像 */
+ for(i=0;i<6;i++){
+  dt=.018+Math.random()*.16;
+  f=2000+Math.random()*3400;
+  auN(.010+Math.random()*.022,.085*v*(.45+Math.random()*.75),'bandpass',f,3.0,.0005+dt,pn+(Math.random()-.5)*.6,.05);
+ }
+ /* 5) 一点短尾，室内更明显 */
+ auN(IND?.28:.16,.06*v,'lowpass',720,.7,.02,pn,.12);
+}
 /* v99：支援音效——无线电确认、炮弹来袭哨音、喷气机掠过、烟幕罐泄压 */
 function radioSnd(){
  if(!AC||!ST.aud)return;
@@ -4368,6 +4392,8 @@ var snd={
  smokePop:function(pan){smokePopSnd(pan||0)},
  /* 命中：湿闷的着弹声（皮肉/护甲） */
  hit:function(){auN(.035,.18,'bandpass',820,1.1);auN(.10,.09,'lowpass',520,.8,.004);auO(210,95,.08,'sine',.12)},
+ /* v113：碎甲（插板被打穿）——v 控制力度，pan 为声像 */
+ crk:function(v,pan){armorCrackSnd(v,pan)},
  /* 金属跳弹 */
  ping:function(){auN(.03,.11,'bandpass',3200,2.2);auO(1900,1100,.05,'triangle',.055);
   auO(2600,1750,.035,'sine',.035,.004)},
@@ -6671,6 +6697,7 @@ function hitEnemy(e,dm,head,wp,src,quiet){if(e.dead)return;
      狙击枪（含精确射手步枪的 sniper 分类）除外，仍是一枪致命。其他兵种不变。 */
   if(e.tp==='heavy'&&wp&&wp.cls!=='sniper'&&(e.ohkH=(e.ohkH||0)+1)<3){
    e.hp=Math.max(1,e.mh*(e.ohkH===1?.66:.33));e.hurt=.2;
+   if(playerHit&&e.ohkH===1)snd.crk(.95,sndPan(e.x));
    if(playerHit)toast(e.ohkH===1?'重甲兵被打穿插板 · 还剩两枪':'重甲兵重伤 · 补最后一枪',2200);
   }else{e.hp=0;e.hurt=.2}
  }
@@ -6850,6 +6877,7 @@ function dmgPlayer(v,kind,armorDmg){if(!G||!G.p)return;var p=G.p;if(p.hp<=0)retu
  if(DF.ohk){
   if(kind!=='blast'&&kind!=='tankCannon'&&kind!=='gas'&&(p.plateHits||0)>0){
    p.plateHits--;
+   if(p.plateHits<=0)snd.crk(1.15,0);
    hurtFx();shake=Math.min(13,shake+6);
    if(p.plateHits>0)toast('插板挡下一击 · 护甲剩 '+p.plateHits+' 格',2400);
    else toast('插板被打穿 · 下一发就是致命',2800);
@@ -6879,8 +6907,9 @@ function dmgPlayer(v,kind,armorDmg){if(!G||!G.p)return;var p=G.p;if(p.hp<=0)retu
   var before=p.plateHits,spill=Math.max(0,armorDmg-before);
   p.plateHits=Math.max(0,before-armorDmg);
   if(spill>0)p.hp=Math.max(0,p.hp-spill);
-  if(p.plateHits<=0&&before>0)
-   toast('插板失效 · 体力剩 '+p.hp+'/'+p.mhp+' 格',3200);
+  if(p.plateHits<=0&&before>0){
+   snd.crk(1.05,0);
+   toast('插板失效 · 体力剩 '+p.hp+'/'+p.mhp+' 格',3200)}
  }else{
   p.hp=Math.max(0,p.hp-armorDmg);
  }
@@ -13141,6 +13170,12 @@ var PATCHES=[
            '规则回到旧版：容量、换弹时间、重量全部由所选弹匣决定；默认取该枪族第一档（HK416 20 发、SCAR-H 10 发、QBU-191 10 发、MP5 15 发、M870 6 发），旧存档里已经选过的弹匣继续生效。',
            '上一版右侧单独的「弹匣配置」区块已合并进弹匣槽位——同一份数据只保留一个入口，改枪台格式不变。',
            'SCAR-H 对重甲兵的中幅加强改为按弹匣容量折算：10 发匣 4 发击倒、20 发匣 7 发击倒（原公式为 5 / 10 发），不会再因换弹匣而失效。'
+          ]},
+         {v:113,d:'2026-12-05',t:'新增碎甲音效',
+          items:[
+           '新增「碎甲」音效：陶瓷插板被击穿时先是一声高频脆裂，紧接着插板本体的闷响、陶瓷片的颤音与六七粒碎片飞溅的颗粒声，室内会多一层短尾。',
+           '触发点：玩家插板被打穿（现实难度格甲耗尽、普通难度插板失效）、现实难度重甲兵的插板被打穿时各响一次。',
+           '音效沿用游戏内实时合成引擎（无外部采样），音量随全局音效设置与室内外混响联动，不增加文件体积。'
           ]},
         ];
 function pushPatchMail(){
