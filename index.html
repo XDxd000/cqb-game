@@ -1757,7 +1757,7 @@ table.rt td:last-child{text-align:right;font-weight:600}
       <button class="btn sm" id="bBack1">返回任务列表</button>
     </div>
   </div>
-  <p class="lead armLead">左侧选枪，中间看枪与配装，右侧调改装：枪口、瞄具、护木、握把、枪托、弹匣、战术灯都能改，属性随改件实时结算。配置进任务即生效。</p>
+  <p class="lead armLead">左侧选枪，中间看枪与配装，右侧调改装：枪口、瞄具、护木、握把、枪托、弹匣都能改，属性随改件实时结算。配置进任务即生效。</p>
 
   <div class="armGrid">
     <div class="gunPanel armListPanel">
@@ -2474,18 +2474,17 @@ function attOf(k){
 /* SECTION: data-mods  v100 暗区突围式改枪台：按「枪械」记录每个槽位的改件 */
 var MSLOT=[{k:'muz',n:'枪口',h:'制退 · 消焰 · 消音'},
  {k:'optic',n:'瞄具',h:'红点 · 全息 · 倍镜'},
- {k:'hg',n:'护木',h:'决定握把与战术灯位'},
+ {k:'hg',n:'护木',h:'决定握把位'},
  {k:'grip',n:'前握把',h:'压枪 · 抬枪速度'},
- {k:'stock',n:'枪托',h:'稳定性 · 机动'},
- {k:'mag',n:'弹匣',h:'容量 · 换弹速度'},
- {k:'light',n:'战术灯',h:'照明与激光指示'}];
+ {k:'stock',n:'枪托',h:'稳定性 · 人机工效'},
+ {k:'mag',n:'弹匣',h:'容量 · 换弹速度'}];
 /* 每个槽位的配件：rq=解锁军衔，cls=适用枪型，hg=需要护木等级 */
 var MP={
  muz:[{n:'原厂枪口',d:'无修正',ef:{},rq:0},
   {n:'消焰器',d:'后坐 −6% · 枪口焰 −60%',ef:{rec:.94,flash:.40},rq:0},
   {n:'补偿器',d:'后坐 −12% · 散布 −4% · 枪口焰 +25%',ef:{rec:.88,spr:.96,flash:1.25},rq:2},
   {n:'三线制退器',d:'后坐 −20% · 散布 −6% · 枪声 +10% · 视野 −3%',ef:{rec:.80,spr:.94,noise:1.12,view:.97,flash:1.30},rq:4},
-  {n:'消音器',d:'枪声 −55% · 后坐 −4% · 射程 −8% · 机动 −3%',ef:{rec:.96,noise:.45,view:.92,mb:.22},rq:5,cls:'!launcher'}],
+  {n:'消音器',d:'枪声 −55% · 后坐 −4% · 射程 −8% · 抬枪慢 6%',ef:{rec:.96,noise:.45,view:.92,ergo:.94,mb:.22},rq:5,cls:'!launcher'}],
  optic:[{n:'机械瞄具',d:'基础视野',ef:{},rq:0},
   {n:'微型红点',d:'据枪 −16% · 视野 −5% · 抬枪快 6%',ef:{ads:.84,view:.95,ergo:1.06},rq:1},
   {n:'全息 EXPS3',d:'据枪 −22% · 视野 −8% · 抬枪慢 8%',ef:{ads:.78,view:.92,ergo:.92},rq:3},
@@ -2493,24 +2492,20 @@ var MP={
   {n:'4× ACOG',d:'据枪 −32% · 视野 +14% · 腰射 +16% · 抬枪慢 28%',ef:{ads:.68,view:1.14,hip:1.16,ergo:.72},rq:6}],
  hg:[{n:'原厂护木',d:'无修正',ef:{},rq:0},
   {n:'轻量护木',d:'抬枪快 8% · 后坐 +4%',ef:{ergo:1.08,rec:1.04,mb:-.15},rq:1},
-  {n:'战术护木',d:'后坐 −6% · 可装握把与灯',ef:{rec:.94,ergo:.97},rq:2,hgLv:1},
-  {n:'重型导轨护木',d:'后坐 −12% · 机动 −4%',ef:{rec:.88,mb:.35},rq:4,hgLv:2}],
+  {n:'战术护木',d:'后坐 −6% · 可装握把',ef:{rec:.94,ergo:.97},rq:2,hgLv:1},
+  {n:'重型导轨护木',d:'后坐 −12% · 抬枪慢 5%',ef:{rec:.88,ergo:.95,mb:.35},rq:4,hgLv:2}],
  grip:[{n:'无握把',d:'—',ef:{},rq:0},
   {n:'垂直握把',d:'后坐 −10% · 抬枪慢 4%',ef:{rec:.90,ergo:.96},rq:1,hg:1},
   {n:'斜角握把',d:'后坐 −5% · 抬枪快 6%',ef:{rec:.95,ergo:1.06},rq:2,hg:1},
-  {n:'战术手挡',d:'后坐 −14% · 机动 −3%',ef:{rec:.86,mb:.25},rq:5,hg:2}],
+  {n:'战术手挡',d:'后坐 −14% · 抬枪慢 6%',ef:{rec:.86,ergo:.94,mb:.25},rq:5,hg:2}],
  stock:[{n:'原厂枪托',d:'无修正',ef:{},rq:0},
   {n:'轻量化枪托',d:'抬枪快 10% · 后坐 +5%',ef:{ergo:1.10,rec:1.05,mb:-.2},rq:1},
   {n:'稳定枪托',d:'后坐 −8% · 抬枪慢 6%',ef:{rec:.92,ergo:.94,mb:.3},rq:3},
   {n:'精密枪托',d:'后坐 −14% · 散布 −8% · 抬枪慢 12%',ef:{rec:.86,spr:.92,ergo:.88,mb:.55},rq:5}],
  mag:[{n:'原厂弹匣',d:'—',ef:{},rq:0},
-  {n:'快拔弹匣',d:'换弹 −15% · 机动 −2%',ef:{rl:.85,mb:.1},rq:1},
-  {n:'扩容弹匣',d:'容量 +50% · 换弹 +10% · 机动 −4%',ef:{cap:.5,rl:1.10,mb:.3},rq:3},
-  {n:'快拔扩容',d:'容量 +30% · 换弹 −10% · 机动 −5%',ef:{cap:.3,rl:.90,mb:.35},rq:6}],
- light:[{n:'无',d:'—',ef:{},rq:0},
-  {n:'战术照明灯',d:'视野 +4% · 暴露风险 +6%',ef:{view:1.04,detect:1.06},rq:0,hg:1},
-  {n:'红外激光',d:'据枪 −8% · 腰射 −6%',ef:{ads:.92,hip:.94},rq:2,hg:1},
-  {n:'激光 + 照明',d:'视野 +3% · 据枪 −6%',ef:{view:1.03,ads:.94},rq:4,hg:2}]};
+  {n:'快拔弹匣',d:'换弹 −15% · 抬枪快 4%',ef:{rl:.85,ergo:1.04,mb:.1},rq:1},
+  {n:'扩容弹匣',d:'容量 +50% · 换弹 +10% · 抬枪慢 6%',ef:{cap:.5,rl:1.10,ergo:.94,mb:.3},rq:3},
+  {n:'快拔扩容',d:'容量 +30% · 换弹 −10% · 抬枪慢 8%',ef:{cap:.3,rl:.90,ergo:.92,mb:.35},rq:6}],};
 function mslot(k){for(var i=0;i<MSLOT.length;i++)if(MSLOT[i].k===k)return MSLOT[i];return null}
 function mdef(w){/* 该枪适用的槽位（无托/发射器略作裁剪） */
  var out=[],i,k;
@@ -2518,7 +2513,6 @@ function mdef(w){/* 该枪适用的槽位（无托/发射器略作裁剪） */
   if(k==='stock'&&w&&(w.cls==='pistol'||w.cls==='launcher'))continue;
   if(k==='hg'&&w&&(w.cls==='pistol'||w.cls==='launcher'))continue;
   if(k==='grip'&&w&&(w.cls==='pistol'||w.cls==='launcher'))continue;
-  if(k==='light'&&w&&w.cls==='launcher')continue;
   if(k==='mag'&&w&&w.cls==='launcher')continue;
   out.push(k)}
  return out}
@@ -2535,10 +2529,10 @@ function mhgLv(w){
  return (p&&p.hgLv)||0}
 function mlist0(w,k){return MP[k]||[]}
 function wmods(w){
- if(!w||!w.id)return {muz:0,optic:0,hg:0,grip:0,stock:0,mag:0,light:0};
+ if(!w||!w.id)return {muz:0,optic:0,hg:0,grip:0,stock:0,mag:0};
  ST.gw=ST.gw||{};
  var m=ST.gw[w.id];
- if(!m){m={muz:0,optic:0,hg:0,grip:0,stock:0,mag:0,light:0};ST.gw[w.id]=m}
+ if(!m){m={muz:0,optic:0,hg:0,grip:0,stock:0,mag:0};ST.gw[w.id]=m}
  return m}
 function mpart(w,k){var m=wmods(w),arr=MP[k]||[],i=m[k]|0;return arr[i]||arr[0]}
 function mset(w,k,i){if(!w)return;wmods(w);ST.gw[w.id][k]=i|0;save()}
@@ -6073,11 +6067,11 @@ function tryReload(){var p=G.p;if(!p||p.rl>0||p.shell)return;var g=cur();
    - 配件、队员专长、射击模式与扫射累积（后坐力）再乘算。 */
 /* ---- v75 后坐力数值的两个出口（v82 加强：rc 差距更明显） ---- */
 /* 满扫射时的散布上限：rc 越高，越打越散得厉害 */
-function rcSpreadCap(w){return .22+.52*((w&&w.rc)||1)}
+function rcSpreadCap(w){return .45+.80*((w&&w.rc)||1)}
 /* 每发累积多少「扫射累积」：rc 越高积得越快，射速越快积得越快，单发/短点射积得慢 */
 function rcHeatGain(w,fm){
  var k=(fm==='auto')?1:(fm==='burst'?.80:.45);
- return .048*Math.pow((w&&w.rc)||1,1.65)*(((w&&w.rpm)||600)/600)*k}
+ return .062*Math.pow((w&&w.rc)||1,1.65)*(((w&&w.rpm)||600)/600)*k}
 /* 停火后每秒回落多少：rc 越高回落越慢（枪越难压住） */
 function rcHeatDecay(w){return 1.55/Math.max(.55,((w&&w.rc)||1)*.85)}
 /* 开火那一下的移速惩罚深度与持续时间：rc 越高扣得越狠、越久 */
@@ -6150,11 +6144,11 @@ function fire(){var p=G.p;if(!p||G.phase!=='live'||G.over||G.qte)return;
  p.fireMoveT=Math.max(p.fireMoveT||0,rcMoveTime(w1)*(p.aim?.80:1));
  if(L&&L.cfg&&L.cfg.cqb&&(p.fm||modeOf(w1))==='semi'&&p.aim)cqbEv('semiShot');
  var base=p.aa,fm=p.fm||modeOf(w1),
-  rk=recKickOf(w1,fm)*(p.aim?.55:1)*(p.recK||1)*(fx.recoil||1),
-  recNow=clamp(p.rec||0,0,REC_MAX*(p.aim?.72:1));
+  rk=recKickOf(w1,fm)*(p.aim?.55:1)*(p.recK||1)*(fx.recoil||1);
  var sp2=shotSpread(w1,p,fm);
  var i,n=w1.pl||1,spd=w1.bs*2.1;
- for(i=0;i<n;i++){var a=base+recNow+(Math.random()-.5)*rk*.6+(Math.random()+Math.random()-1)*sp2,b=gpb();
+ /* v105：连射只放大随机散布（sp2 随扫射累积变宽），不再把整串子弹往同一个方向推 */
+ for(i=0;i<n;i++){var a=base+(Math.random()-.5)*rk*.55+(Math.random()+Math.random()-1)*sp2,b=gpb();
   /* v88：出膛点由 muzzlePt 沿射线钳制，下面的 freeAt 只是最后兜底。
      贴掩体时枪管不会再伸到墙的另一侧，子弹第一步就会撞墙。 */
   var mz=muzzlePt(p.x,p.y,base,18),mx=mz.x,my=mz.y;
@@ -6168,9 +6162,6 @@ function fire(){var p=G.p;if(!p||G.phase!=='live'||G.over||G.qte)return;
    b.pierce=w1.cls==='sniper'?2:0;b.hit=b.pierce?[]:null;
    b.armorDmg=1;b.at=w1.at||0;b.atR=w1.atR||132;b.atDmg=w1.atDmg||420;b.tank=0;b.mg=0;b.srcArmor=0;b.sup=0}
  p.aa=base+(Math.random()-.5)*w1.kk*.012*(fm==='semi'?.7:1)*(p.recK||1)*(fx.recoil||1);
- /* v82：实体后坐力 —— 每发把枪口上跳累加到 p.rec（子弹按 p.aa + p.rec 飞） */
- p.rec=Math.min(REC_MAX*(p.aim?.72:1),recNow+rk*(0.8+Math.random()*.4));
- p.recT=G.t;
  /* v75：扫射累积 —— 每发按后坐力与射速累积，制退器与专长按 recoil 系数折减 */
  p.heat=Math.min(1,(p.heat||0)+rcHeatGain(w1,fm)*(fx.recoil||1)*(p.recK||1));
  shake=Math.min(9,shake+w1.kk*(p.aim?.55:1)*.95*(fx.recoil||1)*(p.recK||1)+rk*34);
@@ -8749,17 +8740,11 @@ function visionPoly(x,y,rad,n){
   d=clamp(d-2,4,rad);
   pts.push([x+Math.cos(ang)*d,y+Math.sin(ang)*d])}
  return pts}
-var VC={x:-999,y:-999,r:0,t:-9,pts:null},
- BC={x:-999,y:-999,a:9,t:-9,len:0,pts:null};
+var VC={x:-999,y:-999,r:0,t:-9,pts:null};
 function visionCached(x,y,rad){var mv=Math.abs(x-VC.x)+Math.abs(y-VC.y);
  if(!VC.pts||mv>12||Math.abs(rad-VC.r)>6||G.t-VC.t>.26){
   VC.pts=visionPoly(x,y,rad,96);VC.x=x;VC.y=y;VC.r=rad;VC.t=G.t}
  return VC.pts}
-function beamCached(x,y,aa,sp,len){var mv=Math.abs(x-BC.x)+Math.abs(y-BC.y),
- da=Math.abs(((aa-BC.a+Math.PI*3)%(Math.PI*2))-Math.PI);
- if(!BC.pts||mv>10||da>.07||Math.abs(len-BC.len)>40||G.t-BC.t>.22){
-  BC.pts=lightRays(x,y,aa,sp,len,12);BC.x=x;BC.y=y;BC.a=aa;BC.len=len;BC.t=G.t}
- return BC.pts}
 function revealVision(g,x,y,rad,ox,oy,s,stops){
  var pts=visionPoly(x,y,rad,96),i,cx=(x-ox)*s,cy=(y-oy)*s,gr;
  g.save();g.beginPath();
@@ -9221,7 +9206,13 @@ function updRein(dt){var c=L.cfg;if(!c.rein||G.phase!=='live'||G.reinLeft<=0||G.
  L.en.push(f);G.reinLeft--;
  $('sRW').classList.remove('hidden');$('sR').textContent=G.reinLeft;
  feed('敌方增援抵达 · 剩余 '+G.reinLeft,0);snd.alert()}
-function mob(p){return cur().w.mb}
+/* v105：机动性改由「人机工效」决定——工效越低，持枪移动越慢；不再按重量另算“轻量机动”。
+   工效同时决定抬枪速度，所以重瞄具/消音器/扩容弹匣会同时拖慢抬枪与移速。 */
+function ergoMob(w){
+ if(!w)return 1;
+ var e=(w.ergo||1)*(mfx(w).ergo||1);
+ return clamp(1+(e-.90)*.34,.85,1.14)}
+function mob(p){return ergoMob(cur().w)-1}
 function updatePlayer(dt){var p=G.p,i;
  if(G.qte){p.vx=p.vy=0;p.run=0;p.aim=0;p.cooking=0;return}
  /* 原有操控：W/A/S/D 沿世界方向移动；鼠标/右摇杆只负责瞄准，
@@ -9279,13 +9270,6 @@ function updatePlayer(dt){var p=G.p,i;
  else p.footD=Math.max(0,(p.footD||0)-dt*40);
  p.kd-=dt;if(p.kd<0)p.kd=0;
  p.heat=Math.max(0,(p.heat||0)-dt*rcHeatDecay(aw));
- /* v82：实体后坐力回落——停火 0.1 秒后开始归位；rc 越高回落越慢，据枪时回得更快 */
- if(p.rec>0){
-  if(G.t-(p.recT||-9)>.10){
-   var rcr=(aw&&aw.rc)||1;
-   p.rec-=dt*(REC_RECOVER/Math.max(.55,rcr*.85))*(p.aim?1.3:1);
-   if(p.rec<0)p.rec=0}
- }
  if(p.rl>0||p.sw>0)p.burstN=0;
  if(p.throwT>0)p.throwT=Math.max(0,p.throwT-dt);
  p.sw-=dt;if(p.sw<0)p.sw=0;
@@ -10771,7 +10755,7 @@ function draw(){if(!G||!L)return;
   ctx.beginPath();ctx.moveTo(G.p.x,G.p.y);
   ctx.lineTo(G.p.x+Math.cos(G.p.aa)*hd,G.p.y+Math.sin(G.p.aa)*hd);ctx.stroke()}
  ctx.restore();
- if(!ST.low&&L.cfg.dk>.05){lighting();drawBeam();drawLamps()}postFX();
+ if(!ST.low&&L.cfg.dk>.05){lighting();drawLamps()}postFX();
  drawALRT();
  /* 投掷物：三种独立模型 + 引信环（不显示落点提示） */
  if(G.p.act){
@@ -11398,31 +11382,6 @@ function drawSub(e){
  ctx.fillStyle='#e6d78a';ctx.font='10px sans-serif';ctx.textAlign='center';
  ctx.fillText('投降 · F',0,e.r+16);
  ctx.textAlign='left';ctx.restore()}
-/* 手电光锥：沿射线采样墙体，遇到障碍就被切断（不再穿墙） */
-function lightRays(px,py,aa,sp,len,n){
- var pts=[],j,ang,d;n=n||26;
- for(j=0;j<=n;j++){ang=aa-sp+(2*sp)*j/n;
-  d=rayHit(px,py,Math.cos(ang)*len,Math.sin(ang)*len);
-  d=Math.max(14,d-8);
-  pts.push([px+Math.cos(ang)*d,py+Math.sin(ang)*d])}
- return pts}
-function drawBeam(){if(!G||!L||!G.p||ST.low||G.phase!=='live'||!(L.cfg.dk>.06))return;
- /* v91：这里已经回到屏幕坐标系（draw() 里 ctx.restore() 之后），
-    必须把世界坐标转成屏幕坐标再画，否则光锥会画到玩家世界坐标对应的另一个位置，
-    看起来就像同时出现了「两个视角 / 两道光锥」。 */
- var p=G.p,z=worldZoom()||1,len=Math.min(G.viewLen||420,760),
-  sp=Math.atan2((G.viewW||150)*.78,Math.max(120,len)),
-  pts=beamCached(p.x,p.y,p.aa,sp,len),i,q,p0=toScreen(p.x,p.y),
-  rr0=Math.max(44,len*z),fl=.87+.13*Math.sin(G.t*23.7);
- ctx.save();ctx.globalCompositeOperation='lighter';
- ctx.beginPath();ctx.moveTo(p0.x,p0.y);
- for(i=0;i<pts.length;i++){q=toScreen(pts[i][0],pts[i][1]);ctx.lineTo(q.x,q.y)}
- ctx.closePath();
- var gr=ctx.createRadialGradient(p0.x,p0.y,10*Math.max(1,z),p0.x,p0.y,rr0);
- gr.addColorStop(0,'rgba(255,224,172,'+(.14*fl).toFixed(3)+')');
- gr.addColorStop(.55,'rgba(255,206,150,'+(.062*fl).toFixed(3)+')');
- gr.addColorStop(1,'rgba(255,190,120,0)');
- ctx.fillStyle=gr;ctx.fill();ctx.restore()}
 function drawLamps(){if(!L||!L.lp||!L.lp.length||ST.low)return;
  if(!VFX.glow)vfxInit();var i,a,sp2,rr,fl;
  ctx.save();ctx.globalCompositeOperation='lighter';
@@ -11480,13 +11439,8 @@ function crosshair(){var g=cur().w,mx,my,sp,p=G.p;
  ctx.beginPath();ctx.moveTo(mx-sp-7,my);ctx.lineTo(mx-sp,my);ctx.moveTo(mx+sp,my);ctx.lineTo(mx+sp+7,my);
  ctx.moveTo(mx,my-sp-7);ctx.lineTo(mx,my-sp);ctx.moveTo(mx,my+sp);ctx.lineTo(mx,my+sp+7);ctx.stroke();
  ctx.fillStyle='rgba(226,169,62,.9)';ctx.fillRect(mx-1,my-1,2,2);
- /* v82：后坐力偏移指示——实心十字是鼠标，琥珀小圈是子弹真正会去的方向 */
- if((p.rec||0)>.004){
-  var rpa=toScreen(p.x+Math.cos(p.aa+p.rec)*dq,p.y+Math.sin(p.aa+p.rec)*dq);
-  ctx.strokeStyle='rgba(226,169,62,.55)';ctx.lineWidth=1.1;
-  ctx.beginPath();ctx.arc(rpa.x,rpa.y,2.4,0,TAU);ctx.stroke();
-  ctx.strokeStyle='rgba(226,169,62,.18)';
-  ctx.beginPath();ctx.moveTo(mx,my);ctx.lineTo(rpa.x,rpa.y);ctx.stroke()}}
+ /* v105：连射不再把子弹往同一个方向推，准星环的扩张就是真实散布范围 */
+}
 
 /* SECTION: hud */
 var HD={hp:-1,plate:'',am:'',w:'',e:'',en:-1,ti:-1,h:'',ob:'',al:'',sc2:-1};
@@ -13070,6 +13024,15 @@ var PATCHES=[
            '布局自适应：宽屏三栏，平板两栏，手机单栏；现实参数收进可展开的折叠区，不再把页面撑长。',
            '实测：全库 20 把可选枪在军械库内逐把切换渲染无报错；改装后进入任务，弹匣容量、换弹时间、后坐 / 散布 / 枪声系数均按改件生效。'
           ]},
+         {v:105,d:'2026-12-05',t:'人机工效决定移速 · 连射改随机散布 · 删除战术灯',
+          items:[
+           '机动性改由「人机工效」决定：工效越低持枪移动越慢；工效同时决定抬枪速度，所以重瞄具、消音器、扩容弹匣会同时拖慢抬枪与移速。原来的「轻量机动」属性与按重量扣移速的算法一并删除，改装件描述里的“机动 −x%”改为“抬枪慢 x%”。',
+           '连射散布重做：取消原来把整串子弹往同一个方向推的累积枪口偏移，改成随扫射时间增大的随机散布——点射依然准，按住扫射时弹着点会明显散开成一片，而不是整齐地偏向一侧。',
+           '连射累积的散布上限与累积速度都调高了：满扫射时比原来更散，连续开火越久越难压住。',
+           '删除战术灯槽位与全部灯光改件：军械库不再有“战术灯”，枪模上也不再挂灯。',
+           '同时删除枪口的暖色手电光束，但暗图的「墙体遮挡视野」效果保留：玩家周围的可视圆、战争迷雾、掩体后的阴影仍按射线截断绘制，视野不会穿墙。',
+           '实测：人机工效从 0.55（狙击）到 1.20（手枪）对应移速 0.88–1.10；连射 30 发弹着点呈随机散布、无单向漂移；暗图仍能正常显示掩体阴影。'
+          ]},
         ];
 function pushPatchMail(){
  var pv=ST.pv|0,p=null,i;
@@ -14618,7 +14581,7 @@ function showDtl(){var o=WM[ST.sel];if(!o)return;
    b.addEventListener('click',function(e){e.preventDefault();snd.ui();
     ST.mag=ST.mag||{};ST.mag[o.id]=i;save();showDtl()});
    ml.appendChild(b)})}
- if($('magTip'))$('magTip').textContent='当前 '+mm.cap+' 发 · 换弹 '+mm.rl.toFixed(2)+' 秒 · 机动修正 '+
+ if($('magTip'))$('magTip').textContent='当前 '+mm.cap+' 发 · 换弹 '+mm.rl.toFixed(2)+' 秒 · 重量修正 '+
   (mm.mb>=0?'+':'')+(mm.mb*100).toFixed(0)+'%'+
   (/^(cn|p9cn|p762|cn)/.test(magTypeOf(o))?' · 国产枪族专用，不通用北约 STANAG 弹匣':'');
  try{renderAtt()}catch(e){}
@@ -14732,17 +14695,17 @@ var BARS=[['rec','后坐控制',function(v){return clamp((v-.25)/1.05,0,1)}],
  ['spr','散布精度',function(v){return clamp((v-2)/40,0,1)}],
  ['ergo','人机工效',function(v){return clamp((v-1.6)/2.6,0,1)}],
  ['view','有效视野',function(v){return clamp(v/1500,0,1)}],
- ['cap','弹匣容量',function(v){return clamp(v/50,0,1)}],
- ['wt','轻量机动',function(v){return clamp(1-(v-3.2)/3.4,0,1)}]];
+ ['cap','弹匣容量',function(v){return clamp(v/50,0,1)}]];
 function renderGunStats(w){
  var f=mfx(w),b=gstats(w,{rec:1,spr:1,ergo:1,ads:1,view:1,hip:1,noise:1,flash:1,move:1,detect:1,cap:0,rl:1,mb:0}),c=gstats(w,f),h='',i;
  for(i=0;i<BARS.length;i++){var k=BARS[i][0],nm=BARS[i][1],fn=BARS[i][2],
   vb=fn(b[k]),vc=fn(c[k]),up=vc>vb+.001,dn=vc<vb-.001;
   h+='<div class="gst"><b>'+nm+'</b><span class="gbar"><i class="'+(up?'up':dn?'dn':'')+'" style="width:'+Math.round(vc*100)+'%"></i></span>'+
-   '<span class="dl">'+(k==='cap'?(Math.round(c[k])+' 发'):(k==='wt'?c[k].toFixed(1)+'kg':(k==='view'?(Math.round(c[k])+'px'):(Math.round(vc*100)+'%'))))+'</span></div>'}
+   '<span class="dl">'+(k==='cap'?(Math.round(c[k])+' 发'):(k==='view'?(Math.round(c[k])+'px'):(Math.round(vc*100)+'%')))+'</span></div>'}
  $('gunStats').innerHTML=h;
  var n=0;for(var kk in wmods(w))if((wmods(w)[kk]|0)>0)n++;
- $('gunWt').textContent='已装 '+n+' 个改件 · 全重约 '+c.wt.toFixed(2)+' kg · 换弹 '+(w.rl*f.rl).toFixed(2)+'s';
+ var mobPct=Math.round((ergoMob(w)-1)*100);
+ $('gunWt').textContent='已装 '+n+' 个改件 · 全重约 '+c.wt.toFixed(2)+' kg · 换弹 '+(w.rl*f.rl).toFixed(2)+'s · 移速 '+(mobPct>=0?'+':'')+mobPct+'%（人机工效）';
  $('gunFx').textContent=gunFxText(w,f);
 }
 function gunFxText(w,f){
@@ -14811,7 +14774,7 @@ function drawGunSide(w){
   rf=clamp(bmm/380,.62,1.5),
   bf=lay==='pistol'?.58:lay==='launcher'?.88:lay==='pdw'?.64:lay==='bull'?.74:lay==='smg'?.64:lay==='shot'?.80:(lay==='semi'||lay==='bolt'||lay==='dmr')?.86:.78,
   L=CW*bf*(.94+.06*rf),x0=CW*.5-L/2,y0=CH*.50,u=L/100;
- var m=wmods(w),mz=m.muz|0,op=m.optic|0,hgLv=m.hg|0,gp=m.grip|0,st=m.stock|0,lt=m.light|0,
+ var m=wmods(w),mz=m.muz|0,op=m.optic|0,hgLv=m.hg|0,gp=m.grip|0,st=m.stock|0,
   wood=/qbz95|56式|ak/i.test(w.id)?1:0;
  var OUT='rgba(7,11,15,.88)';
  function grad(y,h,s){var q=g.createLinearGradient(0,y,0,y+h),k;for(k=0;k<s.length;k++)q.addColorStop(s[k][0],s[k][1]);return q}
@@ -15129,19 +15092,13 @@ function drawGunSide(w){
    l3.addColorStop(0,'rgba(150,215,255,.55)');l3.addColorStop(1,'rgba(50,110,160,.12)');
    g.fillStyle=l3;g.beginPath();g.arc(ox+11.2*u,bore-7.2*u,1.7*u,0,TAU);g.fill()}
  }
- /* ===== 前握把 / 战术灯 ===== */
+ /* ===== 前握把 ===== */
  if(gp&&A.grip){
   var gx=A.grip[0],gy=A.grip[1];
   if(gp===1)solid(gx,gy,3*u,7.4*u,POLY,1.1*u);
   else if(gp===2){g.save();g.translate(gx,gy);g.rotate(.6);solid(0,0,2.8*u,6.6*u,POLY,1.1*u);g.restore()}
   else{solid(gx-1*u,gy,7.4*u,1.9*u,POLY,.8*u);solid(gx+5*u,gy,.9*u,6.8*u,POLY,.5*u)}
  }
- if(lt&&A.light){
-  var lx=A.light[0],ly=A.light[1];
-  solid(lx,ly,4.4*u,2.2*u,DARK,.7*u);
-  var lg2=g.createRadialGradient(lx+4.6*u,ly+1.1*u,0,lx+4.6*u,ly+1.1*u,1.5*u);
-  lg2.addColorStop(0,'rgba(255,224,160,'+(lt>=2?.95:.68)+')');lg2.addColorStop(1,'rgba(255,190,90,0)');
-  g.fillStyle=lg2;g.beginPath();g.arc(lx+4.6*u,ly+1.1*u,1.6*u,0,TAU);g.fill()}
  /* ===== 说明 ===== */
  g.fillStyle='rgba(140,170,185,.10)';g.fillRect(x0-6,y0+CH*.28,L+12,1);
  g.textAlign='left';g.fillStyle='#8ea3b2';g.font='11px sans-serif';
@@ -15206,7 +15163,7 @@ bind('bTutArs',function(){openArs()});
 bind('bArs',openArs);
 bind('bGunReset',function(){
  var w=gsel();if(!w)return;ST.gw=ST.gw||{};
- ST.gw[w.id]={muz:0,optic:0,hg:0,grip:0,stock:0,mag:0,light:0};
+ ST.gw[w.id]={muz:0,optic:0,hg:0,grip:0,stock:0,mag:0};
  save();renderArs();toast('已卸下全部改件 · '+w.n,2000)});
 W.addEventListener('resize',function(){if(ST.scr==='ars')drawGunSide(gsel())});
 bind('bHero',openHero);
