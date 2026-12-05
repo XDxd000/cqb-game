@@ -1758,7 +1758,7 @@ table.rt td:last-child{text-align:right;font-weight:600}
       <button class="btn sm" id="bBack1">返回任务列表</button>
     </div>
   </div>
-  <p class="lead armLead">左侧选枪，中间看枪与配装，右侧调改装：瞄具（红点 / 2 倍 / 4 倍）、前握把（五种）与弹匣（四档）；手枪只能改装弹匣。属性随改件实时结算，配置进任务即生效。</p>
+  <p class="lead armLead">左侧选枪，中间看枪与配装，右侧调改装：枪口（五种）、瞄具（红点 / 2 倍 / 4 倍）、前握把（五种）与弹匣（四档）；手枪只能改装弹匣，不能加枪口。属性随改件实时结算，配置进任务即生效。</p>
 
   <div class="armGrid">
     <div class="gunPanel armListPanel">
@@ -2466,11 +2466,18 @@ function attOf(k){
 /* 当前平台已装改件的合并效果：乘算，1 为无影响。
    注意：这是「当前枪」的效果，切枪后会跟着变；没有对局时按军械库选中枪算。 */
 /* SECTION: data-mods  v100 暗区突围式改枪台：按「枪械」记录每个槽位的改件 */
-var MSLOT=[{k:'optic',n:'瞄具',h:'红点 · 2 倍 · 4 倍'},
+var MSLOT=[{k:'muz',n:'枪口',h:'消焰 · 补偿 · 制退 · 延长 · 助退'},
+ {k:'optic',n:'瞄具',h:'红点 · 2 倍 · 4 倍'},
  {k:'grip',n:'前握把',h:'后坐 · 移速 · 移动散布'},
  {k:'mag',n:'弹匣',h:'容量 · 换弹速度'}];
 /* 每个槽位的配件：rq=解锁军衔。瞄具倍率越高：视野加得越多、移速掉得越多。 */
 var MP={
+ muz:[{n:'原厂枪口',d:'无修正',ef:{},rq:0},
+  {n:'三叉型消焰器',d:'后坐控制小幅提升 · 移速微弱降低 · 敌方感知小幅降低',ef:{rec:.94,move:.99,detect:.94},rq:1},
+  {n:'补偿器',d:'后坐控制中幅提升 · 移速微弱降低 · 移动散布微弱降低',ef:{rec:.88,move:.99,msp:.97},rq:2},
+  {n:'大型制退器',d:'后坐控制大幅提升 · 移速小幅降低 · 移动散布小幅降低 · 敌方感知小幅提升',ef:{rec:.80,move:.97,msp:.97,detect:1.08},rq:4},
+  {n:'延长枪管',d:'伤害小幅提升 · 后坐控制微弱提升 · 移速小幅降低 · 移动散布微弱降低',ef:{rec:.97,move:.98,msp:.98,dmg:1.05},rq:3},
+  {n:'枪口助退器',d:'射速 +50 发/分 · 后坐控制小幅降低 · 移动散布小幅增加 · 移速略微降低',ef:{rec:1.06,move:.98,msp:1.05,rpm:50},rq:5}],
  optic:[{n:'机械瞄具',d:'基础视野',ef:{},rq:0},
   {n:'红点瞄具',d:'视野 +2% · 移速 −1%',ef:{view:1.02,move:.99},rq:1},
   {n:'2 倍镜',d:'视野 +10% · 移速 −6%',ef:{view:1.10,move:.94},rq:3},
@@ -2487,13 +2494,12 @@ var MP={
   {n:'快拔扩容',d:'容量 +30% · 换弹 −10%',ef:{cap:.3,rl:.90},rq:5}]
 };
 function mslot(k){for(var i=0;i<MSLOT.length;i++)if(MSLOT[i].k===k)return MSLOT[i];return null}
-function mdef(w){/* v108：手枪只能装弹匣；其它枪保留瞄具/前握把/弹匣，发射器只留瞄具 */
+function mdef(w){/* v109：手枪只能装弹匣（不能加枪口）；其它枪保留枪口/瞄具/前握把/弹匣 */
  var out=[],i,k;
  if(!w)return out;
  for(i=0;i<MSLOT.length;i++){k=MSLOT[i].k;
   if(w.cls==='pistol'&&k!=='mag')continue;
-  if(k==='grip'&&w.cls==='launcher')continue;
-  if(k==='mag'&&w.cls==='launcher')continue;
+  if(w.cls==='launcher'&&(k==='muz'||k==='grip'||k==='mag'))continue;
   out.push(k)}
  return out}
 function mlist(w,k){
@@ -2509,11 +2515,12 @@ function mhgLv(w){
  return (p&&p.hgLv)||0}
 function mlist0(w,k){return MP[k]||[]}
 function wmods(w){
- if(!w||!w.id)return {optic:0,grip:0,mag:0};
+ if(!w||!w.id)return {muz:0,optic:0,grip:0,mag:0};
  ST.gw=ST.gw||{};
  var m=ST.gw[w.id];
- if(!m){m={optic:0,grip:0,mag:0};ST.gw[w.id]=m}
+ if(!m){m={muz:0,optic:0,grip:0,mag:0};ST.gw[w.id]=m}
  /* v107：旧存档可能带着已删除槽位的序号，这里把两个保留槽位夹到合法范围 */
+ m.muz=clamp(m.muz|0,0,MP.muz.length-1);
  m.optic=clamp(m.optic|0,0,MP.optic.length-1);
  m.grip=clamp(m.grip|0,0,MP.grip.length-1);
  m.mag=clamp(m.mag|0,0,MP.mag.length-1);
@@ -2522,32 +2529,35 @@ function mpart(w,k){var m=wmods(w),arr=MP[k]||[],i=m[k]|0;return arr[i]||arr[0]}
 function mset(w,k,i){if(!w)return;wmods(w);ST.gw[w.id][k]=i|0;save()}
 /* 合并当前枪所有改件效果：乘算系数 + 加算容量/重量 */
 function mfx(w){
- var out={rec:1,spr:1,msp:1,ergo:1,ads:1,view:1,hip:1,noise:1,flash:1,move:1,detect:1,cap:0,rl:1,mb:0,laser:0},ks=mdef(w),i,k,e;
+ var out={rec:1,spr:1,msp:1,ergo:1,ads:1,view:1,hip:1,noise:1,flash:1,move:1,detect:1,cap:0,rl:1,mb:0,laser:0,dmg:1,rpm:0},ks=mdef(w),i,k,e;
  for(i=0;i<ks.length;i++){k=ks[i];
   var p=mpart(w,k);e=p&&p.ef;if(!e)continue;
   for(var q in e){
    if(q==='cap')out.cap+=e.cap;
    else if(q==='mb')out.mb+=e.mb;
+   else if(q==='rpm')out.rpm+=e.rpm;
    else if(q==='laser')out.laser=Math.max(out.laser,e.laser||0);
    else if(out[q]!=null)out[q]*=e[q]}}
  return out}
 /* 把改件写进武器副本：容量/换弹/重量在这里落地 */
 function modGun(o){
  if(!o||!o.id)return o;
- var f=mfx(o);if(f.cap===0&&f.rl===1&&f.mb===0)return o;
+ var f=mfx(o);if(f.cap===0&&f.rl===1&&f.mb===0&&f.dmg===1&&f.rpm===0)return o;
  var c={},k;for(k in o)c[k]=o[k];
  c.cap=Math.max(1,Math.round(o.cap*(1+f.cap)));
  c.rl=Math.max(.4,+(o.rl*f.rl).toFixed(2));
  c.mb=+(o.mb+f.mb).toFixed(3);
+ if(f.dmg!==1)c.dmg=+(o.dmg*f.dmg).toFixed(2);
+ if(f.rpm)c.rpm=Math.round(o.rpm+f.rpm);
  c.mods=f;
  return c}
 function attFx(){
  var w=(G&&G.p&&G.p.guns)?cur().w:WM[ST.sel];
  if(!w)w=WM.hk416;
- var f=mfx(w),out={ads:1,view:1,ergo:1,recoil:1,hip:1,auto:1,noise:1,flash:1,detect:1,move:1,msp:1,laser:0};
+ var f=mfx(w),out={ads:1,view:1,ergo:1,recoil:1,hip:1,auto:1,noise:1,flash:1,detect:1,move:1,msp:1,laser:0,dmg:1,rpm:0};
  out.recoil=f.rec;out.ads=f.ads;out.view=f.view;out.ergo=f.ergo;out.hip=f.hip;
  out.noise=f.noise;out.flash=f.flash;out.move=f.move;out.detect=f.detect;
- out.spr=f.spr;out.mb=f.mb;out.msp=f.msp;out.laser=f.laser;
+ out.spr=f.spr;out.mb=f.mb;out.msp=f.msp;out.laser=f.laser;out.dmg=f.dmg;out.rpm=f.rpm;
  return out}
 /* SECTION: data-meta */
 (function(){var AP={m4a1:[.48,0,0],hk416:[.5,0,0],scarl:[.52,2,0],ak12:[.55,0,0],
@@ -8287,7 +8297,7 @@ function foeView(e){
 function foeCanSee(e,p){
  if(enemyInSmoke(e))return 0;
  var v=foeView(e),near=v.near,
-  len=v.len*(p&&p.hide?p.hide:1),
+  len=v.len*(p&&p.hide?p.hide:1)*(attFx().detect||1),
   aa=(e&&e.tp==='tank')?e.ta:e.a;
  if(e&&e.alert&&FOE_NOTICE[e.tp]&&len<FOE_NOTICE[e.tp].confirm*.98)len=FOE_NOTICE[e.tp].confirm*.98;
  if(!inViewAt(p.x,p.y,e.x,e.y,aa,len,v.wid,near))return 0;
@@ -8312,7 +8322,7 @@ function foeConfirm(e,p){
  if(G&&G.inf&&(G.infT||0)<1.2)return 0;
  var v=foeView(e),
   aa=(e.tp==='tank')?e.ta:e.a,
-  len=v.len*(p.hide?p.hide:1);
+  len=v.len*(p.hide?p.hide:1)*(attFx().detect||1);
  if(!inViewAt(p.x,p.y,e.x,e.y,aa,len,v.wid,v.near))return 0;
  return los(e.x,e.y,p.x,p.y)?1:0}
 function foeAimReady(e,p){
@@ -13083,6 +13093,17 @@ var PATCHES=[
            '初始移速机动改为按枪型：冲锋枪 +5%、副武器 +7%、狙击枪 −8%，步枪 0%；单独覆盖 MK17（SCAR-H）−3%、QBU-191 −5%。',
            '实测：军械库手枪仅 1 个弹匣槽、步枪 3 个槽；训练场配装页 2 行；暗图与训练场均无枪灯光束，光锥在墙后截断；三把删除枪不再出现在任何列表。'
           ]},
+         {v:109,d:'2026-12-05',t:'新增枪口系统 · 五种枪口',
+          items:[
+           '新增「枪口」改装槽（所有主武器可用，副武器不能加枪口）：原厂 / 三叉型消焰器 / 补偿器 / 大型制退器 / 延长枪管 / 枪口助退器，配件网格按军衔逐级解锁。',
+           '三叉型消焰器：后坐控制小幅提升（−6%）、移速微弱降低（−1%）、敌方感知小幅降低（−6%）。',
+           '补偿器：后坐控制中幅提升（−12%）、移速微弱降低（−1%）、移动散布微弱降低（−3%）。',
+           '大型制退器：后坐控制大幅提升（−20%）、移速小幅降低（−3%）、移动散布小幅降低（−3%）、敌方感知小幅提升（+8%，枪口焰更显眼）。',
+           '延长枪管：伤害 +5%、后坐控制微弱提升（−3%）、移速小幅降低（−2%）、移动散布微弱降低（−2%）。',
+           '枪口助退器：射速 +50 发/分、后坐控制小幅降低（+6%）、移动散布小幅增加（+5%）、移速略微降低（−2%）。',
+           '枪口外形会画在枪模上：三叉、侧向泄气孔、大型挡板、加长管、助退器各不相同；敌方感知通过枪口隐蔽系数直接作用于敌人的发现距离。',
+           '实测：步枪 3→4 个改装槽（枪口/瞄具/前握把/弹匣），手枪仍只有弹匣；助退器把 HK416 射速 800→850 发/分、延长枪管伤害 28→29.4；五种枪口外形各不相同。'
+          ]},
         ];
 function pushPatchMail(){
  var pv=ST.pv|0,p=null,i;
@@ -14763,6 +14784,11 @@ function gunFxText(w,f){
  if(f.cap>0)out.push('容量 +'+Math.round(f.cap*100)+'%');
  if(f.rl<.99)out.push('换弹 '+Math.round(f.rl*100)+'%');
  if(f.rl>1.01)out.push('换弹 +'+Math.round((f.rl-1)*100)+'%');
+ if(f.dmg>1.005)out.push('伤害 +'+Math.round((f.dmg-1)*100)+'%');
+ if(f.dmg<.995)out.push('伤害 −'+Math.round((1-f.dmg)*100)+'%');
+ if(f.rpm)out.push('射速 +'+f.rpm+' 发/分');
+ if(f.detect<.995)out.push('敌方感知 −'+Math.round((1-f.detect)*100)+'%');
+ if(f.detect>1.005)out.push('敌方感知 +'+Math.round((f.detect-1)*100)+'%');
  if(f.laser)out.push('腰射激光');
  var cnt=modCount(w);
  if(!out.length)return cnt?('已装 '+cnt+' 件改件（属性无变化）'):'当前为原厂状态，未装任何改件。';
@@ -14824,7 +14850,7 @@ function drawGunSide(w){
   rf=clamp(bmm/380,.62,1.5),
   bf=lay==='pistol'?.58:lay==='launcher'?.88:lay==='pdw'?.64:lay==='bull'?.74:lay==='smg'?.64:lay==='shot'?.80:(lay==='semi'||lay==='bolt'||lay==='dmr')?.86:.78,
   L=CW*bf*(.94+.06*rf),x0=CW*.5-L/2,y0=CH*.50,u=L/100;
- var m=wmods(w),mz=0,op=m.optic|0,hgLv=0,gp=m.grip|0,st=0,
+ var m=wmods(w),mz=m.muz|0,op=m.optic|0,hgLv=0,gp=m.grip|0,st=0,
   wood=/qbz95|56式|ak/i.test(w.id)?1:0;
  var OUT='rgba(7,11,15,.88)';
  function grad(y,h,s){var q=g.createLinearGradient(0,y,0,y+h),k;for(k=0;k<s.length;k++)q.addColorStop(s[k][0],s[k][1]);return q}
@@ -15110,17 +15136,31 @@ function drawGunSide(w){
  /* ===== 枪口装置 ===== */
  if(A.muz)drawMuzzle(A.muz,mz,lay);
  function drawMuzzle(mx,mz,lay2){
-  var uu=u,wide=lay2==='pistol'?1:1;
+  var uu=u;
   if(mz===0){solid(mx-1*u,bore-1.9*u,2*u,3.8*u,DARK,.4*u)}
-  else if(mz===1){solid(mx-1*u,bore-2.4*u,4.6*u,4.8*u,STEEL,.8*u);
-   for(var j=0;j<4;j++){g.fillStyle='rgba(0,0,0,.55)';g.fillRect(mx+j*1.1*u,bore-2.4*u,.5*u,4.8*u)}}
-  else if(mz===2){solid(mx-1*u,bore-2.6*u,5.4*u,5.2*u,STEEL,1*u);
-   g.fillStyle='rgba(0,0,0,.5)';rr(mx+.4*u,bore-1.6*u,2.6*u,1.1*u,.3*u);g.fill();rr(mx+.4*u,bore+.3*u,2.6*u,1.1*u,.3*u);g.fill()}
-  else if(mz===3){solid(mx-1*u,bore-3*u,6.6*u,6*u,STEEL,1*u);
-   for(var j2=0;j2<3;j2++){g.fillStyle='rgba(0,0,0,.55)';g.fillRect(mx+.6*u+j2*1.7*u,bore-3*u,.7*u,6*u)}}
-  else{var sl=lay2==='pistol'?10:17;
-   solid(mx-1.4*u,bore-2.8*u,sl*u,5.6*u,STEEL,1.4*u);
-   g.fillStyle='rgba(0,0,0,.35)';for(var j3=0;j3<5;j3++){rr(mx+1*u+j3*2.4*u,bore-2.4*u,1.1*u,4.8*u,.8);g.fill()}}
+  else if(mz===1){/* 三叉型消焰器 */
+   solid(mx-1*u,bore-2.2*u,3.2*u,4.4*u,STEEL,.8*u);
+   for(var j=0;j<2;j++){g.fillStyle='rgba(0,0,0,.55)';g.fillRect(mx+.4*u+j*1.2*u,bore-2.2*u,.5*u,4.4*u)}
+   for(var j1=0;j1<3;j1++)solid(mx+2.2*u,bore-2.4*u+j1*1.6*u,3.4*u,.9*u,STEEL,.45*u)}
+  else if(mz===2){/* 补偿器 */
+   solid(mx-1*u,bore-2.6*u,5.6*u,5.2*u,STEEL,1*u);
+   g.fillStyle='rgba(0,0,0,.55)';rr(mx+.6*u,bore-2.2*u,2.8*u,1.1*u,.3*u);g.fill();
+   rr(mx+.6*u,bore+.3*u,2.8*u,1.1*u,.3*u);g.fill();
+   rr(mx+2.2*u,bore-3*u,1.2*u,6*u,.3*u);g.fill()}
+  else if(mz===3){/* 大型制退器 */
+   solid(mx-1*u,bore-3.4*u,8.6*u,6.8*u,STEEL,1.1*u);
+   for(var j2=0;j2<4;j2++){g.fillStyle='rgba(0,0,0,.58)';g.fillRect(mx+.5*u+j2*1.9*u,bore-3.4*u,.8*u,6.8*u)}
+   solid(mx+.2*u,bore-3.8*u,7.8*u,.8*u,DARK,.3*u)}
+  else if(mz===4){/* 延长枪管 */
+   var sl=lay2==='pistol'?10:13;
+   solid(mx-1*u,bore-2.1*u,sl*u,4.2*u,STEEL,.8*u);
+   solid(mx+sl*u-1.6*u,bore-2.4*u,1.6*u,4.8*u,DARK,.5*u);
+   g.fillStyle='rgba(0,0,0,.35)';for(var j3=0;j3<3;j3++)rr(mx+2*u+j3*3*u,bore-1.4*u,.7*u,2.8*u,.3*u)}
+  else{/* 枪口助退器 */
+   solid(mx-1*u,bore-2.8*u,4.2*u,5.6*u,STEEL,.9*u);
+   solid(mx+2.4*u,bore-3.3*u,1.4*u,6.6*u,DARK,.5*u);
+   g.fillStyle='rgba(0,0,0,.5)';rr(mx+.3*u,bore-1.8*u,2*u,1.2*u,.3*u);g.fill();
+   rr(mx+.3*u,bore+.5*u,2*u,1.2*u,.3*u);g.fill()}
  }
  /* ===== 瞄具：红点 / 2 倍 / 4 倍 ===== */
  if(op&&A.optic){
