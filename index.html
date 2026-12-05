@@ -4417,7 +4417,8 @@ var snd={
    if(CRKV){try{CRKV.stop()}catch(e){}CRKV=null}
    var s=AC.createBufferSource(),g=AC.createGain(),node=g,t=AC.currentTime;
    s.buffer=CRKB;
-   g.gain.value=volVal();
+   /* 默认 70% 主音量即按视频原始电平播放；再往上不超过文件电平，往下等比减小 */
+   g.gain.value=Math.min(1,volVal()/.7);
    if(pan&&AC.createStereoPanner){var pn=AC.createStereoPanner();pn.pan.value=clamp(pan,-1,1);g.connect(pn);node=pn}
    s.connect(g);node.connect(AC.destination);
    s.onended=function(){if(CRKV===s)CRKV=null};
@@ -13217,7 +13218,7 @@ var PATCHES=[
           items:[
            '碎甲音效改为使用你提供的视频 0~1 秒采样：48kHz 立体声，取 0~1 秒。',
            '开头 0~0.158 秒是数字静音（没有任何声音），已自动裁掉；保留 0.157~1.000 秒的真实碎甲声，末尾 60ms 淡出避免截断爆音。',
-           '播放电平按文件原始电平 1:1：主音量 100% 时与视频一致，70% 时按 70% 播放；全局音效关闭时不发声。',
+           '播放电平对齐视频原始电平：主音量 70% 及以上时与视频 1:1（文件峰值 0.781），低于 70% 时等比减小；全局音效关闭时不发声。',
            '采样解码完成前仍用上一版合成碎甲兜底；解码失败会自动退回合成版。'
           ]},
         ];
