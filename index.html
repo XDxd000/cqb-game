@@ -1996,7 +1996,7 @@ table.rt td:last-child{text-align:right;font-weight:600}
     <span class="chip"><b id="chipW">22</b> 把枪械</span>
     <span class="chip"><b id="chipR">14</b> 级军衔</span>
     <span class="chip">UNF 快反</span>
-    <span class="chip cy" id="chipVer">V148</span>
+    <span class="chip cy" id="chipVer">V149</span>
   </div>
   <p class="bootLead">联合政府组建的 UNF（Unified Nations Force）全球快速反应部队，专门进入危机爆发的第一线：人质事件、城市失控、交通枢纽封锁、爆炸物威胁。你是一名刚完成选拔的 UNF 新兵，编入第 5 特遣队。完成任务、积累军功、晋升军衔，早日成为 UNF 特种作战分队的中坚力量。</p>
   <div class="bootDev">
@@ -5245,6 +5245,10 @@ function rlBedMk(cls,T,pan){
    默认音量下脚步声（walk）过主音量的峰值约 0.070；采样统一归一过 0.85，
    经主音量 0.504 后要落到 0.070，播放增益取 0.165。 */
 var SAMP_G=.165;
+/* v149：新增的四段视频采样（碎甲 / 步枪·狙击·手枪换弹）此前是按“听感”定的增益，
+   比全部按 SAMP_G 校准的旧采样响得多。这里统一把它们压到与“行走脚步声”等响：
+   默认音量下行走脚步声过主总线的峰值约 0.068，下面的增益就是按此实测折算的。 */
+var FOOT_PK=.068;
 function playSamp(buf,jd,pan,wet){
  if(!AC||!ST.aud||!buf)return 0;
  try{
@@ -5283,7 +5287,7 @@ var snd={
    /* 默认 70% 主音量即按视频原始电平播放；再往上不超过文件电平，往下等比减小。
       v142：敌方在远处被打穿插板时按距离衰减，不再全图同一响度（声像仍跟随声源）。
       v144：碎甲改为走总线（EQ + 压缩），贴脸碎甲不再顶到最响。 */
-   var gv=clamp(SAMP_G*.85*.72*volVal()/.711,0,1);
+   var gv=clamp(SAMP_G*.85*.72*.75*volVal()/.711,0,1);   /* v149：×0.75 → 峰值 ≈ 行走脚步声 */
    if(jd!=null)gv*=clamp(.48+.52*clamp(jd,0,1),.42,1);
    g.gain.value=clamp(gv,0,1);
    if(pan&&AC.createStereoPanner){var pn=AC.createStereoPanner();pn.pan.value=clamp(pan,-1,1);g.connect(pn);node=pn}
@@ -5426,7 +5430,7 @@ var snd={
    var s=AC.createBufferSource(),g=AC.createGain();
    s.buffer=RFL_B;
    if(rate>0)s.playbackRate.value=clamp(rate,.85,1.08);
-   g.gain.value=1.9;
+   g.gain.value=.160;   /* v149：0.068 ÷ 实测 0.686，压缩器后微调 */
    s.connect(g);auBus(g,0,.12);
    s.onended=function(){if(RFLV===s)RFLV=null};
    RFLV=s;s.start();return 1
@@ -5441,7 +5445,7 @@ var snd={
    var s=AC.createBufferSource(),g=AC.createGain();
    s.buffer=SNL_B;
    if(rate>0)s.playbackRate.value=clamp(rate,.94,1.06);
-   g.gain.value=(g0==null?1.9:g0);
+   g.gain.value=(g0==null?.159:g0);   /* v149 */
    s.connect(g);auBus(g,0,.12);
    s.onended=function(){var i=SNLV.indexOf(s);if(i>=0)SNLV.splice(i,1)};
    SNLV.push(s);
@@ -5465,8 +5469,8 @@ var snd={
    return 1
   }catch(e){return 0}
  },
- pstHead:function(g0){return snd.pstPlay(0,.66,g0==null?2.3:g0)},
- pstTail:function(g0){return snd.pstPlay(.70,0,g0==null?1.05:g0)},
+ pstHead:function(g0){return snd.pstPlay(0,.66,g0==null?.741:g0)},   /* v149：0.068 ÷ 实测 0.211 */
+ pstTail:function(g0){return snd.pstPlay(.70,0,g0==null?.186:g0)},   /* v149：0.068 ÷ 实测 0.385 */
  pstStop:function(){var t=AC?AC.currentTime:0,i,n;for(i=0;i<PSTV.length;i++){n=PSTV[i];try{n.stop(t)}catch(e){}}PSTV.length=0},
 
  rlBedStop:function(){rlBedStop()},
@@ -7156,10 +7160,10 @@ function tryReload(){var p=G.p;if(!p||p.rl>0||p.shell)return;var g=cur();
  if(g.w.cls==='rifle'&&RFL_B){
   if(snd.rfl(RFL_B.duration/p.rl))p.rflS=1;
  }else if(g.w.cls==='sniper'&&SNL_B){
-  if(snd.snl(0,1,1.9))p.snlS=1;
+  if(snd.snl(0,1,.159))p.snlS=1;
   snd.rlBed(g.w.cls,p.rl);
  }else if(g.w.cls==='pistol'&&PST_B){
-  if(snd.pstHead(2.3))p.pstS=1;
+  if(snd.pstHead(.741))p.pstS=1;
   snd.rlBed(g.w.cls,p.rl);
  }else{
   if(g.w.cls==='rifle')snd.rlR1();else if(g.w.cls==='sniper')snd.rlS1();else if(g.w.cls==='pistol')snd.rlP1();else snd.rl1();
@@ -10420,9 +10424,9 @@ function updatePlayer(dt){var p=G.p,i;
  p.blindT=Math.max(0,(p.blindT||0)-dt);
  p.aimT=Math.max(0,p.aimT-dt);
  /* v146：狙击枪换弹进到最后 0.7 秒，把素材里 0.68s 的「拍实」对齐到完成瞬间 */
- if(p.snlS&&!p.snl2&&p.rl>0&&p.rl<=.70){p.snl2=1;snd.snl(Math.max(0,.68-p.rl),1,1.25)}
+ if(p.snlS&&!p.snl2&&p.rl>0&&p.rl<=.70){p.snl2=1;snd.snl(Math.max(0,.68-p.rl),1,.159)}
  /* v147：手枪换弹进到最后 0.26 秒放尾段，让「上匣/拍实」落在完成瞬间 */
- if(p.pstS&&!p.pst2&&p.rl>0&&p.rl<=.26){p.pst2=1;snd.pstTail(1.05)}
+ if(p.pstS&&!p.pst2&&p.rl>0&&p.rl<=.26){p.pst2=1;snd.pstTail(.186)}
  if(p.rl>0){var mul=p.aimT>0?1.8:1;p.rl-=dt*mul;
   if(p.rl<=0){var g=cur(),need=g.w.cap-g.am,take=Math.min(need,g.res);
    g.am+=take;g.res-=take;
@@ -15340,6 +15344,16 @@ var PATCHES=[
    "碎甲与步枪、狙击枪、手枪三段换弹采样统一重做处理链：带通由砖墙改成线性过渡，降噪增益做时频双向平滑（去掉金属感的“水声”残留），48kHz→32kHz 改用带滚降的重采样，量化前加 TPDF 抖动。",
    "碎甲改回 50Hz~15kHz 的宽频带并跳过降噪，保住打击的厚度，同时把 15kHz 以上的嘶声收掉；改为单声道 32kHz 后体积减半。",
    "四段采样的峰值电平与旧版一致（0.711 / 0.710 / 0.790 / 0.820），游戏内的播放增益未改，响度不变，只是更干净。"
+  ]
+ },
+ {
+  "v": 149,
+  "d": "2026-12-06",
+  "t": "新增音效对齐脚步响度",
+  "items": [
+   "碎甲、步枪换弹、狙击枪换弹、手枪换弹四段采样统一压到与「行走脚步声」等响：默认音量下行走脚步声过主总线的峰值约 0.068，四段采样的实测峰值都已按此折算。",
+   "此前这四段比按标准校准的旧采样（切枪、补给箱、插板、医疗箱等）响 8~20dB，现在它们与脚步声、拾取音在同一档，不会再突然跳出来。",
+   "换弹与碎甲的播放逻辑、声像、距离衰减和中断处理都没动，只改了播放增益。"
   ]
  }
 ];
