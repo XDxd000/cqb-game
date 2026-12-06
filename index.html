@@ -4576,6 +4576,57 @@ function pistolReloadInSnd(pan){
  auO(1800,1100,.025,'triangle',.07*k,.14,pn,.04);
  auN(.05,.08*k,'bandpass',1600,1.8,.18,pn,.06);
 }
+/* v125：换弹音效适配换弹时长——
+   霰弹枪是逐发塞弹（v124 起按 0.5 秒一发，天然对齐），其余枪械是「退匣 → … → 上匣」两段式：
+   两段只在按下的瞬间和「装好」的瞬间响，中间是一段空档。而不同弹匣的换弹时长差得很远
+   （手枪 1.65s / 冲锋枪 1.80~3.10s / 步枪 1.95~3.15s / 狙击 2.90~4.40s / AT4 4.20s），
+   空档也就长短不一。这里按真实换弹时长铺一条「处理中的动作床」：
+   细碎摩擦颗粒（电平和滤波随机抖动，不会听出循环）+ 两下弹匣处理重音 + 一层很轻的低频，
+   长度 = 换弹时长 − 两段时长，正好从第一段结束铺到「装好」那一下之前。
+   切枪 / 投掷 / 阵亡打断时立刻收掉，不留残响。 */
+var RLSTG={rifle:[.347,.351],sniper:[.46,.617],pistol:[.182,.223],smg:[.17,.135],launcher:[.17,.135]};
+var RLBED=[],RLBEDK=10;
+function rlBedStop(){
+ if(!RLBED.length)return;
+ var t=AC?AC.currentTime:0,i,o;
+ for(i=0;i<RLBED.length;i++){o=RLBED[i];
+  try{o.g.gain.cancelScheduledValues(t);o.g.gain.setTargetAtTime(.0001,t,.025);o.s.stop(t+.16)}catch(e){}}
+ RLBED.length=0}
+function rlGrain(t,dur,gv,ft,fr,q,pan){
+ if(!AC||!(gv>0))return;
+ try{
+  var s=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain();
+  s.buffer=WN;s.loop=true;
+  f.type=ft;f.frequency.value=Math.max(40,fr);f.Q.value=q;
+  var ai=Math.min(.06,dur*.3),fo=Math.min(.14,dur*.45);
+  g.gain.setValueAtTime(.0001,t);
+  g.gain.linearRampToValueAtTime(Math.max(.0002,gv),t+ai);
+  g.gain.setValueAtTime(Math.max(.0002,gv),t+dur-fo);
+  g.gain.exponentialRampToValueAtTime(.0008,t+dur);
+  s.connect(f);f.connect(g);auBus(g,pan,0);
+  s.start(t,Math.random()*.4);s.stop(t+dur+.05);
+  RLBED.push({s:s,g:g})
+ }catch(e){}}
+function rlBedMk(cls,T,pan){
+ if(!AC||!ST.aud||!(T>0))return;
+ rlBedStop();
+ var st=RLSTG[cls]||RLSTG.smg,gap=T-st[0]-st[1];
+ if(gap<.10)return;
+ var t0=AC.currentTime+st[0]*.94;
+ var hv=(cls==='sniper'||cls==='launcher')?1.2:1;
+ var n=Math.max(3,Math.round(gap/.26)),i,p,t,dur;
+ for(i=0;i<n;i++){
+  p=(i+.5)/n;t=t0+gap*p+(Math.random()-.5)*.05;
+  dur=Math.min(.5,Math.max(.12,gap/n*1.8));
+  rlGrain(t,dur,(.032+Math.random()*.022*hv)*RLBEDK,'bandpass',480+Math.random()*900,1.3,pan)}
+ rlGrain(t0+gap*.12,gap*.94,.020*hv*RLBEDK,'lowpass',240,.7,pan);
+ t=t0+gap*.34;
+ rlGrain(t,.05,.090*hv*RLBEDK,'bandpass',1700,2.1,pan);
+ rlGrain(t+.015,.13,.052*hv*RLBEDK,'lowpass',430,1.1,pan);
+ t=t0+gap*.66;
+ rlGrain(t,.05,.072*hv*RLBEDK,'bandpass',2100,2.1,pan);
+ rlGrain(t+.015,.12,.046*hv*RLBEDK,'lowpass',400,1.1,pan);
+}
 var snd={
  /* 单发枪声：w=武器对象（可空），jd=0..1 的距离感，pan=相对玩家的声像 */
  fire:function(w,jd,pan,g0){
@@ -4624,11 +4675,11 @@ var snd={
  rlP1:function(pan){pistolReloadOutSnd(pan||0)},
  rlP2:function(pan){pistolReloadInSnd(pan||0)},
  /* 弹匣脱出：按钮 + 弹匣滑落 */
- rl1:function(){auN(.008,.12,'highpass',3100,1);auN(.055,.09,'bandpass',880,1.2,.03);
-  auO(420,240,.05,'square',.05,.02);auN(.09,.05,'bandpass',2400,2,.09)},
+ rl1:function(){var k=3.2;auN(.008,.12*k,'highpass',3100,1);auN(.055,.09*k,'bandpass',880,1.2,.03);
+  auO(420,240,.05,'square',.05*k,.02);auN(.09,.05*k,'bandpass',2400,2,.09)},
  /* 弹匣入位 + 拉机柄 */
- rl2:function(){auN(.02,.15,'bandpass',680,1.4);auN(.06,.12,'bandpass',1600,1.6,.03);
-  auO(300,520,.06,'square',.07,.05);auN(.03,.08,'highpass',3400,1.2,.075)},
+ rl2:function(){var k=3.2;auN(.02,.15*k,'bandpass',680,1.4);auN(.06,.12*k,'bandpass',1600,1.6,.03);
+  auO(300,520,.06,'square',.07*k,.05);auN(.03,.08*k,'highpass',3400,1.2,.075)},
  /* 空仓 */
  empty:function(){auN(.012,.13,'highpass',2600,1);auO(950,620,.04,'square',.055)},
  /* v117：切出步枪——使用视频采样；解码完成前退回合成换枪声 */
@@ -4685,6 +4736,9 @@ var snd={
    s.start()
   }catch(e){snd.rl1()}
  },
+ /* v125：换弹动作床——按真实换弹时长铺满开始与完成之间的空档 */
+ rlBed:function(cls,T,pan){rlBedMk(cls,T,pan||0)},
+ rlBedStop:function(){rlBedStop()},
  /* 换枪 */
  swap:function(){auN(.06,.11,'bandpass',1200,1.1);auO(520,760,.05,'triangle',.07);
   auN(.10,.06,'lowpass',700,.8,.02)},
@@ -6363,6 +6417,7 @@ function tryReload(){var p=G.p;if(!p||p.rl>0||p.shell)return;var g=cur();
  if(isShellGun(g.w)){p.shell=1;p.shellT=0;snd.sgRl();updGun();tutEv('reload');return}
  p.rl=g.w.rl*(p.relK||1);
  if(g.w.cls==='rifle')snd.rlR1();else if(g.w.cls==='sniper')snd.rlS1();else if(g.w.cls==='pistol')snd.rlP1();else snd.rl1();
+ snd.rlBed(g.w.cls,p.rl);
  tutEv('reload')}
 /* v19 射击精度：
    - 站定 + 完全据枪 = 最准；
@@ -9619,8 +9674,9 @@ function updatePlayer(dt){var p=G.p,i;
  if(p.rl>0){var mul=p.aimT>0?1.8:1;p.rl-=dt*mul;
   if(p.rl<=0){var g=cur(),need=g.w.cap-g.am,take=Math.min(need,g.res);
    g.am+=take;g.res-=take;
-   if(g.w.cls==='rifle')snd.rlR2();else if(g.w.cls==='sniper')snd.rlS2();else if(g.w.cls==='pistol')snd.rlP2();else snd.rl2();
+   snd.rlBedStop();if(g.w.cls==='rifle')snd.rlR2();else if(g.w.cls==='sniper')snd.rlS2();else if(g.w.cls==='pistol')snd.rlP2();else snd.rl2();
    updGun()}}
+ if(RLBED.length&&(p.rl<=0||p.hp<=0))snd.rlBedStop();
  /* v81：霰弹枪逐发装填——每 0.5 秒进一发，装满或没备弹就停 */
  if(p.shell){
   var gs=cur();
@@ -13534,6 +13590,14 @@ var PATCHES=[
            '霰弹枪换弹改用视频 9~12 秒的采样：这段是一串「塞一发 / 拍实」的金属声（约 7 下），游戏里管状弹仓每 0.5 秒进一发，所以取三下（9.14 / 10.13 / 11.08 秒）轮流播放，节奏与 9~12 秒一致又不会每发都一模一样。',
            '换弹第一下在按下换弹键的瞬间响，之后每进一发响一下；装填中打断 / 切枪立即停。',
            '只在霰弹枪（M870 / M4 Super 90 / SPAS-12 / QBS-09）上生效；步枪、狙击枪、手枪、冲锋枪仍用各自的声音。'
+          ]},
+         {v:125,d:'2026-12-06',t:'换弹音效按弹匣换弹时长同步',
+          items:[
+           '换弹音效现在跟着真实换弹时长走。不同弹匣的换弹时长差得很远：手枪 1.65~1.95 秒、冲锋枪 1.80~3.10 秒、步枪 1.95~3.15 秒、狙击 2.90~4.40 秒、AT4 4.20 秒；以前是响两下就静音，长弹匣换弹时中间空一大段。',
+           '现在起手音（退匣 / 开栓）仍在按下换弹的那一下，「装好」的拍实 / 拉栓声仍精确落在换弹完成的那一帧，中间按实际时长生成一条「动作床」（细碎摩擦 + 两下弹匣处理重音 + 很轻的低频），长度 = 换弹时长 − 两段时长，正好把空档铺满。',
+           '换弹中切枪 / 投掷 / 阵亡会立刻收掉动作床，不留残响；据枪加速换弹（×1.8）时按实际完成时刻收尾。',
+           '冲锋枪与 AT4 那套旧换弹声原来峰值只有 0.057，比步枪低一大截，这次一并抬到同一档（×3.2）。',
+           '霰弹枪仍是逐发塞弹（v124 的 0.5 秒一发），本来就按真实节奏对齐，这次没动。'
           ]},
         ];
 function pushPatchMail(){
