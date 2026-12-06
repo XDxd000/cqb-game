@@ -1360,10 +1360,24 @@ table.rt td:last-child{text-align:right;font-weight:600}
 .wrZone:hover .wzTag{opacity:1}
 .wrFoot{position:fixed;left:clamp(14px,3vw,50px);bottom:clamp(12px,2.4vh,28px);z-index:6;
  display:flex;align-items:center;gap:9px;flex-wrap:wrap}
-.wrArs{padding:7px 13px;cursor:pointer;border-radius:2px;font-size:12.5px;letter-spacing:.14em;
- border:1px solid rgba(226,180,90,.45);background:linear-gradient(90deg,rgba(44,34,14,.82),rgba(18,15,9,.62));
- color:#f0dcae;text-shadow:0 1px 4px #000}
-.wrArs:hover{border-color:#ffd98a;color:#fff6dd;box-shadow:0 0 16px rgba(226,180,90,.3)}
+.wrBtn{position:relative;display:flex;align-items:center;gap:6px;padding:7px 12px;cursor:pointer;border-radius:2px;
+ border:1px solid rgba(226,180,90,.32);background:linear-gradient(90deg,rgba(24,20,12,.74),rgba(10,9,7,.52));
+ color:#e9d7ac;font-size:12.5px;letter-spacing:.1em;text-shadow:0 1px 4px #000}
+.wrBtn svg{width:15px;height:15px;fill:none;stroke:#e6c47c;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.wrBtn b{font-weight:500}
+.wrBtn:hover{border-color:#ffd98a;color:#fff6dd;box-shadow:0 0 14px rgba(226,180,90,.28)}
+.wrBtn .ddot{top:-6px;right:-6px}
+.wrSet{position:fixed;left:0;top:0;z-index:6;display:flex;flex-direction:column;align-items:center;gap:3px;
+ padding:7px 10px 6px;cursor:pointer;transform:translate(-50%,-50%);border-radius:3px;
+ border:1px solid rgba(226,180,90,.35);background:linear-gradient(180deg,rgba(22,24,20,.82),rgba(8,10,8,.72));
+ color:#e9d7ac;font-size:11px;letter-spacing:.12em;text-shadow:0 1px 4px #000;transition:opacity .2s}
+.wrSet svg{width:17px;height:17px;fill:none;stroke:#e6c47c;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.wrSet b{font-weight:500}
+.wrSet:hover{border-color:#ffd98a;color:#fff6dd;box-shadow:0 0 16px rgba(226,180,90,.3)}
+.zpSep{font-size:10.5px;letter-spacing:.18em;color:#8fa294;margin:4px 0 0;padding-left:2px}
+.docWrap .paper{transition:transform .44s cubic-bezier(.3,.72,.3,1),opacity .44s}
+.docWrap.away{background:rgba(2,4,6,0);transition:background .44s}
+.docWrap.away .paper{transform:translateY(104%) rotate(-1.4deg);opacity:.15}
 .zpWrap{position:fixed;inset:0;z-index:7;display:none;place-items:center;
  background:rgba(2,4,6,.62);-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px)}
 .zpWrap.on{display:grid}
@@ -2015,8 +2029,11 @@ table.rt td:last-child{text-align:right;font-weight:600}
       <svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 4 L23.4 12.9 L32.9 13.5 L25.5 19.5 L27.9 28.9 L20 23.8 L12.1 28.9 L14.5 19.5 L7.1 13.5 L16.6 12.9 Z"/></svg>
       <span class="tgM"><span class="tgN"><b id="wrTagN">新兵</b><span id="wrTagR">列兵</span></span><span class="tgBar"><u id="wrTagF"></u></span></span>
     </div>
-    <button class="wrArs" id="bArsenal" title="军械库 · 小队整备">军械库 ›</button>
+    <button class="wrBtn" id="bArsenal" title="军械库 · 小队整备"><svg aria-hidden="true"><use href="#ic-ars"/></svg><b>军械库</b></button>
+    <button class="wrBtn" id="bBoard" title="全服排行榜"><svg aria-hidden="true"><use href="#ic-award"/></svg><b>排行</b></button>
+    <button class="wrBtn" id="bMail" title="邮件 · 行动报告"><svg aria-hidden="true"><use href="#ic-mail"/></svg><b>邮件</b><i class="ddot" id="mailDot">0</i></button>
   </div>
+  <button class="wrSet" id="bSet" title="设置"><svg aria-hidden="true"><use href="#ic-gear"/></svg><b>设置</b></button>
   <div class="zpWrap" id="zonePick">
     <div class="zpPanel">
       <div class="zpHead"><b id="zpTitle">城区</b><span id="zpSub">选择任务</span>
@@ -2033,8 +2050,8 @@ table.rt td:last-child{text-align:right;font-weight:600}
   <div class="wrap">
     <div class="sqTop">
       <div>
-        <div class="eyebrow">WAR HOUND · SQUAD</div>
-        <h2>战争鬣犬 · 小队整备</h2>
+        <div class="eyebrow">SQUAD · LOADOUT</div>
+        <h2>小队整备</h2>
         <p>军衔、难度、装备与支援都在这里；所有行动由你单人执行。</p>
       </div>
       <button class="btn" id="bSqBack">‹ 返回作战室</button>
@@ -2051,11 +2068,7 @@ table.rt td:last-child{text-align:right;font-weight:600}
     <div class="rankCard hidden" id="rankCard"></div>
     <div class="actRow">
       <div class="iconBar">
-        <button class="ic" id="bArs" title="军械库 · 选枪"><svg><use href="#ic-ars"/></svg><span>军械库</span></button>
         <button class="ic" id="bHelp" title="作战手册"><svg><use href="#ic-book"/></svg><span>手册</span></button>
-        <button class="ic" id="bMail" title="邮件 · 行动报告"><svg><use href="#ic-mail"/></svg><span>邮件</span><i class="ddot" id="mailDot">0</i></button>
-        <button class="ic" id="bBoard" title="全服排行榜"><svg><use href="#ic-award"/></svg><span>排行</span></button>
-        <button class="ic" id="bSet" title="设置"><svg><use href="#ic-gear"/></svg><span>设置</span></button>
       </div>
     </div>
     <div class="note" style="margin:0 0 8px">UNF 第 5 特遣队行动：全部由你单人执行，主武器 + 副武器；完成任务、晋升军衔，成为分队中坚。</div>
@@ -14185,6 +14198,15 @@ var PATCHES=[
             '左侧电台大幅提亮，情报整编入口移到电台上方；右侧座机换成亮色并提亮，行动密档入口移到座机上方。',
             '战争鬣犬入口从桌面移除，改到底部玩家名字/军衔旁的「军械库」，点它进入原先的小队整备界面。'
            ]},
+          {v:137,d:'2026-12-06',t:'QTE 并入城区 · 红头文件下拉出击 · 入口重组',
+           items:[
+            '城区的任务栏里现在编入了 QTE 拆弹三关（QTE-01/02/03）；城区点开后是「OP-01 公寓、OP-02 商场 + 拆弹行动三关」共五项，QTE 三关仍按「少尉」军衔门槛解锁。',
+            '红头文件的「进入战场」改为自动下拉：点下去文件向下滑出画面（底下的作战准备界面同时铺开），不用再硬切页面。',
+            '军械库界面去掉「战争鬣犬」四个字，标题改为「小队整备」。',
+            '设置按钮从军械库移到情报桌上，压在右上角那摞书上面。',
+            '排行榜、邮件连同图标一起移出军械库，放到桌面底部「军械库」按钮旁边，一起排成一行。',
+            '军械库界面里原有的军械库图标入口删掉，只保留「打开军械库 ›」这一个入口。'
+           ]},
         ];
 function pushPatchMail(){
  var pv=ST.pv|0,p=null,i;
@@ -16647,7 +16669,7 @@ var WDT={x:-852,y:-300,w:1704,h:552};
 var WRC={s:1,x:0,y:0,busy:0};
 /* 大地图上的五个任务区域（纸张归一化坐标 u/v） */
 var WRZ=[
- {k:'city',   nm:'城区',     codes:'OP-01 · OP-02', u0:.045,u1:.395,v0:.045,v1:.495,cu:.20,cv:.26,seed:1.1,lv:[0,1]},
+ {k:'city',   nm:'城区',     codes:'OP-01 · OP-02 · QTE', u0:.045,u1:.395,v0:.045,v1:.495,cu:.20,cv:.26,seed:1.1,lv:[0,1,6,7,8]},
  {k:'depot',  nm:'郊野储运站', codes:'OP-03',       u0:.425,u1:.675,v0:.280,v1:.560,cu:.55,cv:.42,seed:2.3,lv:[2]},
  {k:'airport',nm:'机场',     codes:'OP-04',       u0:.700,u1:.960,v0:.060,v1:.440,cu:.83,cv:.25,seed:3.7,lv:[3]},
  {k:'embassy',nm:'大使馆区',  codes:'OP-06',       u0:.700,u1:.960,v0:.500,v1:.780,cu:.83,cv:.64,seed:4.4,lv:[5]},
@@ -16756,7 +16778,7 @@ function wrLitMap(){
  for(i=0;i<WRZ.length;i++){
   a=WRZ[i];
   for(j=0;j<a.lv.length;j++){
-   if(lvPlayable(a.lv[j])){out[a.k]=1;break}
+   if(wrMissionOk(a.lv[j])){out[a.k]=1;break}
   }
   if(out[a.k]&&ST.lit&&!ST.lit[a.k]){ST.lit[a.k]=1;try{save()}catch(e){}}
   if(!ST.lit)ST.lit={};
@@ -17156,6 +17178,15 @@ function wrLayout(){
   }
  }
  /* 大地图的可点区域：跟随相机定位 */
+ var st=$('bSet');
+ if(st){
+  var lb=wrLocal2V(356,-238);
+  var bp=wrV2S(f,lb[0],lb[1]);
+  st.style.left=bp[0].toFixed(1)+'px';
+  st.style.top=bp[1].toFixed(1)+'px';
+  st.style.opacity=WRC.s>1.02?0:1;
+  st.style.pointerEvents=WRC.s>1.02?'none':'';
+ }
  var zs=$('wrZones'),zoom=WRC.s>1.02;
  if(zs){
   zs.style.opacity=zoom?'0':'1';
@@ -17187,8 +17218,19 @@ function wrPaintMenu(){
  if(sq&&sq.classList.contains('on')){var sv=$('sqCv');if(sv)wrScene(sv)}
 }
 /* ---------- 大地图区域 ---------- */
+/* 任务解锁：QTE 三关（6/7/8）走军衔门槛，其余按主线 */
+function wrMissionOk(i){
+ if(ST.dev)return true;
+ if(i>=6&&i<=8)return rankPk()>=8;
+ return lvPlayable(i);
+}
+function wrMissionWhy(i){
+ if(ST.dev)return '';
+ if(i>=6&&i<=8)return '需晋升「少尉」解锁';
+ return lvLockWhy(i);
+}
 function wrZoneBy(k){for(var i=0;i<WRZ.length;i++)if(WRZ[i].k===k)return WRZ[i];return null}
-function wrZoneLocked(a){for(var i=0;i<a.lv.length;i++)if(lvPlayable(a.lv[i]))return false;return true}
+function wrZoneLocked(a){for(var i=0;i<a.lv.length;i++)if(wrMissionOk(a.lv[i]))return false;return true}
 function wrZoneOpen(k){
  var a=wrZoneBy(k);if(!a||WRC.busy)return;
  aInit&&aInit();
@@ -17245,20 +17287,24 @@ var ZPK=null;
 function openZonePick(a){
  ZPK=a;
  $('zpTitle').textContent=a.nm;
- $('zpSub').textContent='选择任务 · '+a.codes;
- var box=$('zpList'),i;i=0;
+ $('zpSub').textContent='选择任务 · '+a.lv.length+' 项';
+ var box=$('zpList'),i,sep=0;
  box.innerHTML='';
  for(i=0;i<a.lv.length;i++)(function(idx){
-  var c=LS6[idx],ok=lvPlayable(idx),best=ST.best[''+(idx+1)];
+  if(idx>=6&&!sep){
+   sep=1;
+   var sp=mk('div','zpSep');sp.textContent='拆弹行动 · QTE 模式';box.appendChild(sp);
+  }
+  var c=LS6[idx],ok=wrMissionOk(idx),best=ST.best[''+(idx+1)];
   var d=mk('button','zpCard'+(ok?'':' lock')+(best?' done':''));d.type='button';
   var no=mk('span','zpNo');no.textContent=(c.code||'').split(' · ')[0];d.appendChild(no);
   var nm=mk('span','zpNm');nm.textContent=c.nm;d.appendChild(nm);
   var st=mk('span','zpSt');
-  st.textContent=ok?(best?('已完成 · '+best.rate+' · '+fmt(best.time)):'待执行'):'完成上一区域解锁';
+  st.textContent=ok?(best?('已完成 · '+best.rate+' · '+fmt(best.time)):(c.qte?'拆弹模式 · 拆弹币 '+(ST.qteCoin|0):'待执行')):wrMissionWhy(idx);
   d.appendChild(st);
   var go=mk('span','zpGo');go.textContent=ok?'进入 ›':'锁定';d.appendChild(go);
   d.addEventListener('click',function(){
-   if(!ok){toast('该任务尚未解锁',1800);return}
+   if(!ok){toast(idx>=6?'需晋升「少尉」后解锁':'该任务尚未解锁',1800);return}
    snd.ui&&snd.ui();
    closeZonePick();
    wrZoneGo(ZPK||a,idx);
@@ -17364,8 +17410,17 @@ function mrOpenDoc(i,soft){
  p.innerHTML=html;
  $('docWrap').classList.add('on');
  $('docWrap').scrollTop=0;
- bind('bDocGo',function(){if(!lvPlayable(i)){toast('该区域尚未解锁',1800);return}ST.lv=i+1;brief()});
- if(!lvPlayable(i)){var bg=$('bDocGo');if(bg){bg.disabled=true;bg.classList.add('dis');bg.textContent='未解锁'}}
+ bind('bDocGo',function(){
+  if(!wrMissionOk(i)){toast(i>=6?'需晋升「少尉」后解锁':'该区域尚未解锁',1800);return}
+  ST.lv=i+1;
+  var dw=$('docWrap');
+  if(dw){
+   dw.classList.add('away');
+   brief();
+   setTimeout(function(){dw.classList.remove('on');dw.classList.remove('away');dw.classList.remove('soft')},470);
+  }else brief();
+ });
+ if(!wrMissionOk(i)){var bg=$('bDocGo');if(bg){bg.disabled=true;bg.classList.add('dis');bg.textContent='未解锁'}}
  bind('bDocClose',function(){
   var dw=$('docWrap'),wasSoft=dw&&dw.classList.contains('soft');
   if(dw){dw.classList.remove('on');dw.classList.remove('soft')}
@@ -17551,8 +17606,8 @@ function mrBuildMap(){
  var box=$('mapCards'),i;
  if(box.children.length)return;
  for(i=0;i<LS6.length&&i<9;i++){
-  var c=LS6[i],ok=lvPlayable(i),best=ST.best[''+(i+1)];
-  var tag=ok?(best?'已完成':'进行中'):(ST.dev?'开发者模式':'完成上一区域解锁');
+  var c=LS6[i],ok=wrMissionOk(i),best=ST.best[''+(i+1)];
+  var tag=ok?(best?'已完成':'进行中'):(ST.dev?'开发者模式':(i>=6?'需晋升少尉解锁':'完成上一区域解锁'));
   var d=mk('div','mapCard'+(ok?(best?' done':''):' lock'));
   d.style.left=(MRP[i][0]*100).toFixed(2)+'%';
   d.style.top=(MRP[i][1]*100).toFixed(2)+'%';
