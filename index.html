@@ -50,7 +50,6 @@ p{color:var(--dim);font-size:13.5px;line-height:1.75}
 .card .en2{font-size:11px;color:var(--amber);letter-spacing:.12em}
 .card .ob{font-size:12px;color:var(--dim);line-height:1.6}
 .card .dftag{font-size:10.5px;color:#93ac6d;letter-spacing:.08em}
-.card .swp{margin-top:8px;align-self:flex-start;padding:4px 11px;font-size:10.5px;letter-spacing:.04em}
 .card.lock .dftag{color:#7a5a4e}
 .card .mt{margin-top:auto;display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:11px;color:#7c919f}
 .card .st{color:var(--red);letter-spacing:2px}
@@ -4260,7 +4259,6 @@ if(jd&&jd.gw&&typeof jd.gw==='object')ST.gw=jd.gw;
   if(jd&&typeof jd.tp==='number')ST.tutP=clamp(jd.tp|0,-1,40);
   if(jd&&typeof jd.tc==='number')ST.tutC=Math.max(0,+jd.tc||0);
   if(jd&&(jd.ui==='kb'||jd.ui==='touch'||jd.ui==='auto'))ST.ui=jd.ui;
-  if(jd&&jd.swp&&typeof jd.swp==='object')ST.swp=jd.swp;
   if(jd&&jd.hw&&typeof jd.hw==='object')ST.hw=jd.hw;
   if(jd&&jd.hu&&typeof jd.hu==='object')ST.hu=jd.hu;
   if(jd&&jd.gd)for(var gdi in ST.gd)if(typeof jd.gd[gdi]==='number')ST.gd[gdi]=clamp(jd.gd[gdi]|0,0,1);
@@ -4358,9 +4356,6 @@ if(!ST.v84){
   var oc=[],old=ST.clr||[],i2,ni2,v;
   for(i2=1;i2<=8;i2++){ni2=map[i2];if(!ni2)continue;v=old[i2-1]|0;if(v)oc[ni2-1]=v}
   ST.clr=oc;
-  var sp=ST.swp,ns={},kp,pr;
-  if(sp){for(kp in sp){pr=kp.split('|');ni=map[+pr[0]];if(!ni)continue;ns[ni+'|'+pr[1]]=sp[kp]}
-   ST.swp=ns}
   var ou=ST.unl|0;if(ou>=5&&ou<=8)ST.unl=ou+2;
   var olv=ST.lv|0;if(olv>=5&&olv<=8)ST.lv=olv+2;
   ST.v84=1;save()
