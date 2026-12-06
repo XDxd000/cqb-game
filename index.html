@@ -1997,7 +1997,7 @@ table.rt td:last-child{text-align:right;font-weight:600}
     <span class="chip"><b id="chipW">22</b> 把枪械</span>
     <span class="chip"><b id="chipR">14</b> 级军衔</span>
     <span class="chip">UNF 快反</span>
-    <span class="chip cy" id="chipVer">V154</span>
+    <span class="chip cy" id="chipVer">V155</span>
   </div>
   <p class="bootLead">联合政府组建的 UNF（Unified Nations Force）全球快速反应部队，专门进入危机爆发的第一线：人质事件、城市失控、交通枢纽封锁、爆炸物威胁。你是一名刚完成选拔的 UNF 新兵，编入第 5 特遣队。完成任务、积累军功、晋升军衔，早日成为 UNF 特种作战分队的中坚力量。</p>
   <div class="bootDev">
@@ -2243,7 +2243,7 @@ table.rt td:last-child{text-align:right;font-weight:600}
 
     <div class="gunPanel armSide">
       <h3>属性 · 改装实时结算</h3>
-      <div class="armHint">后坐控制越高，子弹散布越小；移动散布越低，移动射击越准；倍镜越大视野越远、移速越慢。</div>
+      <div class="armHint">后坐控制越高，子弹散布越小；移动散布越低，移动射击越准；倍镜越大视野越远，移速与移动散布都会变差。</div>
       <div class="gunStats" id="gunStats"></div>
       <h3 style="margin-top:12px">改装槽位</h3>
       <div id="gunSlots"></div>
@@ -2919,20 +2919,20 @@ var MSLOT=[{k:'muz',n:'枪口',h:'消焰 · 补偿 · 制退 · 延长 · 助退
 /* 每个槽位的配件：rq=解锁军衔。瞄具倍率越高：视野加得越多、移速掉得越多。 */
 var MP={
  muz:[{n:'原厂枪口',d:'无修正',ef:{},rq:0},
-  {n:'三叉型消焰器',d:'后坐控制小幅提升 · 移速微弱降低 · 敌方感知小幅降低',ef:{rec:.94,move:.99,detect:.94},rq:1},
+  {n:'三叉型消焰器',d:'后坐控制小幅提升 · 敌方感知小幅降低',ef:{rec:.94,detect:.94},rq:1},
   {n:'补偿器',d:'后坐控制中幅提升 · 移速微弱降低 · 移动散布微弱降低',ef:{rec:.88,move:.99,msp:.97},rq:2},
   {n:'大型制退器',d:'后坐控制大幅提升 · 移速小幅降低 · 移动散布小幅降低 · 敌方感知小幅提升',ef:{rec:.80,move:.97,msp:.97,detect:1.08},rq:4},
   {n:'延长枪管',d:'视野小幅提升 · 后坐控制微弱提升 · 移速降低 · 移动散布微弱降低',ef:{rec:.97,move:.96,msp:.98,view:1.03},rq:3},
   {n:'枪口助退器',d:'射速 +50 发/分 · 后坐控制小幅降低 · 移动散布小幅增加 · 移速略微降低',ef:{rec:1.06,move:.98,msp:1.05,rpm:50},rq:5}],
  optic:[{n:'机械瞄具',d:'基础视野',ef:{},rq:0},
-  {n:'红点瞄具',d:'视野 +2% · 移速 −1%',ef:{view:1.02,move:.99},rq:1},
-  {n:'2 倍镜',d:'视野 +10% · 移速 −3%',ef:{view:1.10,move:.97},rq:3},
-  {n:'4 倍镜',d:'视野 +18% · 移速 −7%',ef:{view:1.18,move:.93},rq:5}],
+  {n:'红点瞄具',d:'视野 +2% · 移速 −1% · 移动散布 +2%',ef:{view:1.02,move:.99,msp:1.02},rq:1},
+  {n:'2 倍镜',d:'视野 +10% · 移速 −3% · 移动散布 +4%',ef:{view:1.10,move:.97,msp:1.04},rq:3},
+  {n:'4 倍镜',d:'视野 +18% · 移速 −7% · 移动散布 +7%',ef:{view:1.18,move:.93,msp:1.07},rq:5}],
  grip:[{n:'无握把',d:'—',ef:{},rq:0},
-  {n:'垂直握把',d:'后坐控制大幅提升 · 移速中幅降低',ef:{rec:.80,move:.93},rq:1},
+  {n:'垂直握把',d:'后坐控制中幅提升 · 移速中幅降低',ef:{rec:.88,move:.93},rq:1},
   {n:'斜角握把',d:'后坐控制小幅提升 · 移速小幅提升',ef:{rec:.93,move:1.02},rq:2},
   {n:'战术阻手器',d:'移速大幅提升 · 后坐控制中幅降低 · 移动散布中幅提高',ef:{move:1.10,rec:1.10,msp:1.10},rq:3},
-  {n:'斜向前握把',d:'移速中幅降低 · 后坐控制中幅提升 · 移动散布中幅降低',ef:{move:.93,rec:.90,msp:.88},rq:4},
+  {n:'斜向前握把',d:'移速中幅降低 · 后坐控制大幅提升 · 移动散布中幅降低',ef:{move:.93,rec:.82,msp:.88},rq:4},
   {n:'激光一体式握把',d:'腰射可见激光 · 后坐控制小幅提升 · 移速小幅降低 · 移动散布小幅降低 · 视野 +4%',ef:{rec:.95,move:.97,msp:.94,view:1.04,laser:1},rq:5}]
 };
 function mslot(k){for(var i=0;i<MSLOT.length;i++)if(MSLOT[i].k===k)return MSLOT[i];return null}
@@ -3034,7 +3034,7 @@ function magCapPen(w,opt){
  var cap=opt?(opt.cap||0):0;
  var base=(t.opts[magBase(w)]||{}).cap||cap,d=Math.round((cap-base)/10);
  return 1-clamp(d*.01,-.02,.05)}
-function magPen(w){var c=magCur(w);return c?magCapPen(w,c.cap):1}
+function magPen(w){var c=magCur(w);return c?magCapPen(w,c):1}
 /* 合并当前枪所有改件效果：乘算系数 + 加算容量/重量 */
 function mfx(w){
  var out={rec:1,spr:1,msp:1,ergo:1,ads:1,view:1,hip:1,noise:1,flash:1,move:1,detect:1,cap:0,rl:1,mb:0,laser:0,dmg:1,rpm:0},ks=mdef(w),i,k,e;
@@ -15517,6 +15517,17 @@ var PATCHES=[
    "格洛克 19：25 发弹匣换弹 1.78 → 1.93 秒并带 −1% 移速；19 发弹匣换弹 1.74 → 1.45 秒，移速不再有加成。",
    "QBU-191 的 20 发弹匣、CS/LR4 的 10 发弹匣移速减益加深到 −3%（CS/LR4 单独一套弹匣，不再与 M24 共用）。",
    "SCAR-H 的 15 发弹匣改为移速 +2%。"
+  ]
+ },
+ {
+  "v": 155,
+  "d": "2026-12-06",
+  "t": "改件数值微调 · 瞄具移动散布代价",
+  "items": [
+   "三叉型消焰器：删除「移速微弱降低」，只保留后坐控制与降低敌方感知。",
+   "垂直握把：后坐控制由大幅提升改为中幅提升（0.80 → 0.88）。",
+   "斜向前握把：后坐控制由中幅提升改为大幅提升（0.90 → 0.82），移速与移动散布不变。",
+   "所有瞄具新增移动散布增大，并随倍率递增：红点 +2%、2 倍镜 +4%、4 倍镜 +7%（机械瞄具不变）。"
   ]
  }
 ];
