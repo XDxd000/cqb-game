@@ -1997,7 +1997,7 @@ table.rt td:last-child{text-align:right;font-weight:600}
     <span class="chip"><b id="chipW">22</b> 把枪械</span>
     <span class="chip"><b id="chipR">14</b> 级军衔</span>
     <span class="chip">UNF 快反</span>
-    <span class="chip cy" id="chipVer">V153</span>
+    <span class="chip cy" id="chipVer">V154</span>
   </div>
   <p class="bootLead">联合政府组建的 UNF（Unified Nations Force）全球快速反应部队，专门进入危机爆发的第一线：人质事件、城市失控、交通枢纽封锁、爆炸物威胁。你是一名刚完成选拔的 UNF 新兵，编入第 5 特遣队。完成任务、积累军功、晋升军衔，早日成为 UNF 特种作战分队的中坚力量。</p>
   <div class="bootDev">
@@ -2781,7 +2781,7 @@ var MAGS={
  ak:{n:'AK 弧形弹匣',opts:[
   {n:'30 发',cap:30,rl:2.55,mb:0}]},
  nato762:{n:'7.62 NATO 弹匣',opts:[
-  {n:'15 发',cap:15,rl:2.45,mb:0},{n:'20 发',cap:20,rl:2.75,mb:0}]},   /* v153：SCAR-H 轻弹匣 10→15 发 */
+  {n:'15 发',cap:15,rl:2.45,mb:0,mv:.02},{n:'20 发',cap:20,rl:2.75,mb:0}]},   /* v153：SCAR-H 轻弹匣 10→15 发 */
  spear762:{n:'6.8×51 专用弹匣',opts:[
   {n:'20 发',cap:20,rl:2.80,mb:0}]},
  bolt762:{n:'栓动弹仓',opts:[
@@ -2799,7 +2799,7 @@ var MAGS={
  cn58dmr:{n:'国产 5.8mm 精确射手弹匣',opts:[
   {n:'10 发',cap:10,rl:2.90,mb:0}]},
  cn58dmr2:{n:'国产 5.8mm 精确射手弹匣（10／20 发）',opts:[
-  {n:'10 发',cap:10,rl:2.90,mb:0},{n:'20 发',cap:20,rl:3.20,mb:.02}]},   /* v153：QBU-191 原厂 10 发，20 发为解锁项 */
+  {n:'10 发',cap:10,rl:2.90,mb:0},{n:'20 发',cap:20,rl:3.20,mb:.02,mv:-.03}]},   /* v153：QBU-191 原厂 10 发，20 发为解锁项 */
  cn127:{n:'国产 12.7mm 弹匣',opts:[
   {n:'5 发',cap:5,rl:4.20,mb:0}]},
  cn762smg:{n:'国产 7.62mm 冲锋枪弹匣',opts:[
@@ -2834,9 +2834,10 @@ var MAGTYPE={
 function magTypeOf(o){return MAGTYPE[o.id]||(o.cls==='pistol'?'p9':'stanag')}
 /* v151：个别枪的弹匣按枪单独定制（不与同口径枪共用） */
 var MAGOVR={
- g19:{n:'9×19 手枪弹匣',opts:[{n:'25 发',cap:25,rl:1.78,mb:0},{n:'19 发',cap:19,rl:1.74,mb:-.01}]},
+ g19:{n:'9×19 手枪弹匣',opts:[{n:'25 发',cap:25,rl:1.93,mb:0,mv:-.01},{n:'19 发',cap:19,rl:1.45,mb:0,mv:0}]},
  qsz92g:{n:'9×19 手枪弹匣',opts:[{n:'15 发',cap:15,rl:1.70,mb:0}]},
- qbs09:{n:'12 号管仓',opts:[{n:'6 发管仓',cap:6,rl:3.20,mb:0}]}
+ qbs09:{n:'12 号管仓',opts:[{n:'6 发管仓',cap:6,rl:3.20,mb:0}]},
+ cslr4:{n:'7.62 NATO 弹匣',opts:[{n:'5 发',cap:5,rl:3.20,mb:0,mv:0},{n:'10 发',cap:10,rl:3.55,mb:0,mv:-.03}]}
 };
 function magSet(o){return (o&&MAGOVR[o.id])||MAGS[magTypeOf(o)]||MAGS.stanag}
 /* v150：原厂弹匣 = 武器标注容量对应的那一档（如 HK416 的 30 发 STANAG） */
@@ -3027,9 +3028,11 @@ function mstAnnounce(id,b,a){
  if(G&&G.phase==="live")feed("专精 Lv"+a+" · 解锁 "+t.join("、"),1);
  snd.sec()}
 /* v150：弹匣容量负面——每多 10 发移速 −1%，最多 −5%，幅度很小 */
-function magCapPen(w,cap){
+function magCapPen(w,opt){
  var t=magSet(w);if(!t||!t.opts||!t.opts.length)return 1;
- var base=(t.opts[magBase(w)]||{}).cap||cap,d=Math.round(((cap||0)-base)/10);
+ if(opt&&typeof opt.mv==='number')return 1+opt.mv;   /* v154：个别弹匣直接指定移速修正 */
+ var cap=opt?(opt.cap||0):0;
+ var base=(t.opts[magBase(w)]||{}).cap||cap,d=Math.round((cap-base)/10);
  return 1-clamp(d*.01,-.02,.05)}
 function magPen(w){var c=magCur(w);return c?magCapPen(w,c.cap):1}
 /* 合并当前枪所有改件效果：乘算系数 + 加算容量/重量 */
@@ -5615,7 +5618,7 @@ function gpb(){
   /* 池复用必须清掉上一发的特殊弹种标记，避免步枪弹继承上一发炮弹状态。 */
   b.al=null;b.wd=0;b.rc=0;
   b.armorDmg=0;b.at=0;b.tank=0;b.mg=0;b.srcArmor=0;b.sup=0;b.atR=0;b.atDmg=0;
-  b.pierce=0;b.hit=null;b.pistolHits=0;b.wallHug=0;
+  b.pierce=0;b.hit=null;b.pistolHits=0;b.wallHug=0;b.blast=null;
   return b}
  var o={a:0,x:0,y:0,vx:0,vy:0,lm:0,tm:0,own:0,dm:0,pen:0,wp:null,at:0,tank:0,mg:0,srcArmor:0,sup:0,
   armorDmg:0,atR:0,atDmg:0,al:null,wd:0,rc:0,pierce:0,hit:null,pistolHits:0,wallHug:0};POOL.b.push(o);return o}
@@ -7348,6 +7351,8 @@ function fire(){var p=G.p;if(!p||G.phase!=='live'||G.over||G.qte)return;
   rk=recKickOf(w1,fm)*(p.aim?.55:1)*(p.recK||1)*(fx.recoil||1);
  var sp2=shotSpread(w1,p,fm);
  var i,n=w1.pl||1,spd=w1.bs*2.1;
+ /* v154：霰弹枪不再穿透——同一发弹丸命中第一名敌人后，其余弹丸不再伤到后面的敌人 */
+ var shotBlast=(w1.cls==='shotgun')?{tgt:null}:null;
  /* v105：连射只放大随机散布（sp2 随扫射累积变宽），不再把整串子弹往同一个方向推 */
  for(i=0;i<n;i++){var a=base+(Math.random()-.5)*rk*.55+(Math.random()+Math.random()-1)*sp2,b=gpb();
   /* v88：出膛点由 muzzlePt 沿射线钳制，下面的 freeAt 只是最后兜底。
@@ -7360,7 +7365,7 @@ function fire(){var p=G.p;if(!p||G.phase!=='live'||G.over||G.qte)return;
    /* v61：狙击弹不再穿透任何墙体/掩体；只有弹体可以贯穿最多 2 名步兵。 */
    b.pen=w1.cls==='sniper'?0:w1.pen;b.wp=w1;
    /* v60：狙击弹最多连续贯穿 2 名步兵；遇到坦克立即停止。 */
-   b.pierce=w1.cls==='sniper'?2:0;b.hit=b.pierce?[]:null;
+   b.pierce=w1.cls==='sniper'?2:0;b.hit=b.pierce?[]:null;b.blast=shotBlast;
    b.armorDmg=1;b.at=w1.at||0;b.atR=w1.atR||132;b.atDmg=w1.atDmg||420;b.tank=0;b.mg=0;b.srcArmor=0;b.sup=0}
  p.aa=base+(Math.random()-.5)*w1.kk*.012*(fm==='semi'?.7:1)*(p.recK||1)*(fx.recoil||1);
  /* v75：扫射累积 —— 每发按后坐力与射速累积，制退器与专长按 recoil 系数折减 */
@@ -7856,8 +7861,8 @@ function hitEnemy(e,dm,head,wp,src,quiet){if(e.dead)return;
  if(big){
   /* 按目标满血与当前武器弹匣折算：步枪 1/2 匣、冲锋枪 2/3 匣、狙击 1 发 */
   dm=(e.mh||e.hp||1)/Math.max(.5,heavyShots(wp)-.0001);
-  if(head)dm*=1.35;
- }else if(wp){var red=e.ar*(1-(wp.ap||0));dm*=1-clamp(red,0,.86);if(head&&arv>0)dm*=1.35}
+  /* v154：爆头加成已移除 */
+ }else if(wp){var red=e.ar*(1-(wp.ap||0));dm*=1-clamp(red,0,.86);}
  if(!e.alert&&!L.cfg.exam&&!L.cfg.tgt){e.alert=1;e.rt=foeReact(e,.9);e.st='alert';
   if(!quiet){G.alerted=1;snd.alert();feed('敌方发现你 · 交火开始',0)}
   else if(playerHit)feed('消音命中 · 目标单独警觉',0)}
@@ -7882,9 +7887,9 @@ function hitEnemy(e,dm,head,wp,src,quiet){if(e.dead)return;
  else if(wp&&wp.cls==='sniper'&&!qbuDmr&&!cslrHeavy){e.hp=0;e.hurt=.2}
  else if(!big&&ins&&arv<=1&&Math.random()<ins){dm=Math.max(dm,e.hp+1);
   e.hp-=dm;e.hurt=.2}
- else if(!big&&ins&&arv===3&&head&&wp&&(wp.ap||0)>=.7&&Math.random()<ins*.4){e.hp=0}
+
  else e.hp-=dm;
- markHit(head);if(e.tp!=='tank'){vDecal(e.x+(Math.random()-.5)*10,e.y+(Math.random()-.5)*10,'blood');if(!ST.low)burst(e.x,e.y,head?3:2,'#8c2f24',60,220)}
+ markHit(0);if(e.tp!=='tank'){vDecal(e.x+(Math.random()-.5)*10,e.y+(Math.random()-.5)*10,'blood');if(!ST.low)burst(e.x,e.y,2,'#8c2f24',60,220)}
  if(e.hp<=0){neutralized(e);markKill();
   if(G.tut&&TUT.on&&!TUT.done){TUT.kTotal++;if(e.fight)TUT.simKills++;tutCheck()}
   var isTg=!!(L.cfg.exam||L.cfg.tgt),isArmor=e.tp==='tank';
@@ -7893,12 +7898,12 @@ function hitEnemy(e,dm,head,wp,src,quiet){if(e.dead)return;
   if(!src&&mw&&!isTg&&!L.cfg.tutorial&&!L.cfg.range&&e.tp!=='tank'&&e.tp!=='boss')mstAdd(mw.id);
   var ps=scorePts(isArmor?460:(e.tp==='boss'?520:(e.tp==='heavy'?180:110)));
   if(!isTg&&!L.cfg.tutorial)addXp(isArmor?55:(e.tp==='boss'?60:(e.tp==='heavy'?18:10)));
-  if(!L.cfg.tutorial&&!L.cfg.range){G.sc+=ps;if(head){var hb=scorePts(25);G.sc+=hb;ps+=hb}}
-  ksAdd(isTg?'◎':'☠',isTg?('靶标倒下 · 已倒 '+G.killed+'/'+L.en.length):(src||'你')+(isArmor?' 摧毁 ':' 击毙 ')+ename(e)+(head?'（爆头）':''),isTg?80:ps,isTg?'good':'kill');
+  if(!L.cfg.tutorial&&!L.cfg.range){G.sc+=ps}
+  ksAdd(isTg?'◎':'☠',isTg?('靶标倒下 · 已倒 '+G.killed+'/'+L.en.length):(src||'你')+(isArmor?' 摧毁 ':' 击毙 ')+ename(e),isTg?80:ps,isTg?'good':'kill');
   if(isTg)feed('命中人形靶 · 得分 +80',1);
   else if(isArmor){feed('摧毁 '+ename(e)+' · 重武装已瘫痪',1);
    toast('主战坦克被摧毁 · 街道威胁解除',3000)}
-  else feed('击毙 '+ename(e)+(head?'（头部）':'')+(e.arn&&e.arn!=='无甲'?' · '+e.arn:''),0);snd.dead();
+  else feed('击毙 '+ename(e)+(e.arn&&e.arn!=='无甲'?' · '+e.arn:''),0);snd.dead();
   burst(e.x,e.y,ST.low?5:(isArmor?34:12),isArmor?'#ffb84d':'#8c2f24',isArmor?420:140,isArmor?760:420);
   smoke(e.x,e.y,ST.low?1:(isArmor?14:2));
   if(e.tp==='boss'){G.bossDown=1;toast('步兵首领倒下 · 残敌反应迟缓',3000)}
@@ -9091,7 +9096,9 @@ function hitSeg(b,ox,oy,nx,ny,strictEnd){var dx=nx-ox,dy=ny-oy,l2=dx*dx+dy*dy;
      平民仍然会挡枪，误伤按 ROE 处理。 */
   if(!first)return 0;
   b.a=0;
-  if(first===he){G.hits++;
+  if(first===he){
+   if(b.blast&&b.blast.tgt&&b.blast.tgt!==he.o){b.a=0;return 1}   /* v154：同一发霰弹只结算第一名敌人 */
+   G.hits++;
    var hitSrc=b.sup?'支援':null,quietHit=0;
    /* v59：手枪命中一人时只让该目标单独警觉；同一发弹若命中 2 人及以上才升级为全图交火。 */
    if(b.wp&&b.wp.cls==='pistol'){
@@ -9102,7 +9109,7 @@ function hitSeg(b,ox,oy,nx,ny,strictEnd){var dx=nx-ox,dy=ny-oy,l2=dx*dx+dy*dy;
     /* AT4 直接命中重武装时先累计装甲命中；爆炸本身不再二次伤害装甲 */
     if(he.o.tp==='tank')hitEnemy(he.o,dmF,false,b.wp,hitSrc);
     b.a=0;atBurst(he.o.x,he.o.y,b);return 1}
-   hitEnemy(he.o,dmF,Math.random()<.14,b.wp,hitSrc,quietHit);return 1}
+   hitEnemy(he.o,dmF,Math.random()<.14,b.wp,hitSrc,quietHit);if(b.blast&&!b.blast.tgt)b.blast.tgt=he.o;return 1}
   civHit(hc.o,dmF);if(b.at){b.a=0;atBurst(hc.o.x,hc.o.y,b)}return 1}
  if(b.own===2){
   for(i=0;i<L.civ.length;i++){if(!L.civ[i].down)cL.push(L.civ[i])}
@@ -15499,6 +15506,18 @@ var PATCHES=[
    "手枪与狙击枪换弹采样重制为 48kHz（不再降采样到 32kHz），降噪改为时频双向平滑 + 高频自适应过减，噪声底与高频细节都有改善。",
    "冲锋枪换弹从纯合成改为实录采样：同一段装卸录音升调 12% 作轻量音色，退匣 / 上匣两段与换弹完成对齐，不再是一串电子噪音。"
   ]
+ },
+ {
+  "v": 154,
+  "d": "2026-12-06",
+  "t": "霰弹穿透与爆头移除 · 弹匣换弹微调",
+  "items": [
+   "霰弹枪不再穿透：同一发霰弹结算第一名敌人后，其余弹丸不会再伤到后面的敌人。",
+   "爆头机制全部删除：不再有 1.35 倍爆头伤害、爆头额外分、命中标记差异与「爆头 / 头部」提示，穿甲弹的爆头秒杀分支一并移除。",
+   "格洛克 19：25 发弹匣换弹 1.78 → 1.93 秒并带 −1% 移速；19 发弹匣换弹 1.74 → 1.45 秒，移速不再有加成。",
+   "QBU-191 的 20 发弹匣、CS/LR4 的 10 发弹匣移速减益加深到 −3%（CS/LR4 单独一套弹匣，不再与 M24 共用）。",
+   "SCAR-H 的 15 发弹匣改为移速 +2%。"
+  ]
  }
 ];
 function pushPatchMail(){
@@ -16968,7 +16987,7 @@ function gunFxText(w,f){
 function renderGunParts(w){
  var k=GSLOT,d=mslot(k),isMag=(k==='mag'),arr=[],cur=0,h='',i;
  if(isMag){var opts=magSet(w).opts;cur=magIdx(w);
-  for(i=0;i<opts.length;i++){var mo=opts[i],mv=Math.round((magCapPen(w,mo.cap)-1)*100);
+  for(i=0;i<opts.length;i++){var mo=opts[i],mv=Math.round((magCapPen(w,mo)-1)*100);
    arr.push({n:mo.n,d:'容量 '+mo.cap+' 发 · 换弹 '+mo.rl.toFixed(2)+' 秒 · 移速 '+(mv>0?'+':(mv<0?'':'±'))+mv+'%'})}}
  else{arr=MP[k]||[];cur=wmods(w)[k]|0}
  if($('gunSlotNm'))$('gunSlotNm').textContent=d?d.n:'';
