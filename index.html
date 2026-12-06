@@ -584,6 +584,7 @@ body.noc #hud,body.noc #hud *{cursor:none}
 #mlDetail::-webkit-scrollbar{width:6px}
 #mlDetail::-webkit-scrollbar-thumb{background:#2c3d49;border-radius:3px}
 #mlDetail h1{margin:6px 0 10px}
+#mlDetail .patchSub{margin:-2px 0 11px;font-size:13px;color:#9fb2bd;letter-spacing:.04em;line-height:1.6}
 #mlDetail .sp{margin-top:2px}
 #mlDetail .bfNote{margin-top:12px;font-size:11.5px;color:#8ba0ae;line-height:1.7;
  border-left:2px solid #4a3f22;padding-left:11px}
@@ -15128,6 +15129,14 @@ var PATCHES=[
    "任务准备页的「换装」改为打开军械库的任务准备模式：按钮变成「出击」，点一下直接进入当前选定的地图，不用再绕回列表。",
    "下线旧版的代理清剿玩法（全屏倒计时、卡片按钮、旧版报告邮件与旧存档队列一并移除）；训练场入口移到「小队整备」的图标栏。"
   ]
+ },
+ {
+  "v": 141,
+  "d": "2026-12-06",
+  "t": "更新邮件标题统一",
+  "items": [
+   "更新邮件详情页的大标题统一显示为「更新邮件」，日期与标题移到下方小字；之后的所有更新邮件都使用这个标题。"
+  ]
  }
 ];
 function pushPatchMail(){
@@ -15216,7 +15225,8 @@ function openMailItem(i){
   for(ii=0;ii<(m.items||[]).length;ii++)
    li+='<div class="ptLi"><i>'+(ii+1)+'</i><span>'+esc(m.items[ii])+'</span></div>';
   d.innerHTML='<div class="eyebrow">PATCH NOTES · 更新邮件</div>'+
-   '<h1>'+esc(m.date||'')+' · '+esc(m.title||'版本更新')+'</h1>'+
+   '<h1>更新邮件</h1>'+
+   '<div class="patchSub">'+esc(m.date||'')+' · '+esc(m.title||'版本更新')+'</div>'+
    '<div class="briefWho"><span class="cmd"><span class="lbl">签发</span><b>UNF 行动指挥部</b>'+
     '<span class="rk">v'+(m.v||1)+'</span></span><span class="sq">全体 UNF 在册特勤</span></div>'+
    '<div class="hr"></div><h3>本次更新内容</h3><div class="ptList">'+li+'</div>'+
