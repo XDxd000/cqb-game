@@ -4569,12 +4569,12 @@ function renderTp(){var l=$('tpList');if(!l)return;l.innerHTML='';
  nt.textContent='开火与转向已彻底分离：右摇杆只负责转视角，射击必须按「开火」键。布局改动仅在点击「保存布局」后写入本机浏览器，之后每次进入游戏都按你保存的位置显示，直到你再次进入设置修改。';l.appendChild(nt)}
 
 /* SECTION: audio */
-var AC=null,mg=null,SNR=null,WN=null,PN=null,RV=null,RVS=null,CP=null;
+var AC=null,mg=null,SNR=null,WN=null,PN=null,RV=null,RVS=null,CP=null,AUM=null,AUEQ0=null,AUEQ1=null,AUEQ2=null,AUEQ3=null,AUEQ4=null;
 function acResume(){try{if(AC&&AC.state==='suspended'&&AC.resume)AC.resume()}catch(e){}}
 /* v98：音量滑杆——0…1 存本机，直接改主增益，不重建音频图 */
 function volVal(){return typeof ST.vol==='number'?clamp(ST.vol,0,1):.7}
 function applyVol(){
- var v=volVal();if(mg)mg.gain.value=.72*v;
+ var v=volVal();if(mg)mg.gain.value=.68*v;
  var a=$('bSetVol'),b=$('bVol2'),pc=Math.round(v*100);
  if(a&&+a.value!==pc)a.value=pc;
  if(b&&+b.value!==pc)b.value=pc}
@@ -4599,10 +4599,18 @@ function mkIR(sec){
 function aInit(){if(AC||!ST.aud)return;
  try{
   AC=new(W.AudioContext||W.webkitAudioContext)();
+  /* v144：总线“降火气”——先削 2.6k 附近的枪口炸裂，再削 4.5k 以上的嘶声与 110Hz 以下的闷响，
+     最后用较温和的压缩把枪声/爆炸的峰值收住，整体听感更平、不那么炸。 */
+  AUM=AC.createGain();
+  AUEQ0=AC.createBiquadFilter();AUEQ0.type='highpass';AUEQ0.frequency.value=38;AUEQ0.Q.value=.7;
+  AUEQ1=AC.createBiquadFilter();AUEQ1.type='peaking';AUEQ1.frequency.value=2600;AUEQ1.Q.value=.8;AUEQ1.gain.value=-2.5;
+  AUEQ2=AC.createBiquadFilter();AUEQ2.type='highshelf';AUEQ2.frequency.value=4500;AUEQ2.gain.value=-3.5;
+  AUEQ3=AC.createBiquadFilter();AUEQ3.type='lowshelf';AUEQ3.frequency.value=110;AUEQ3.gain.value=-2;
+  AUEQ4=AC.createBiquadFilter();AUEQ4.type='lowpass';AUEQ4.frequency.value=14000;AUEQ4.Q.value=.5;
   CP=AC.createDynamicsCompressor();
-  CP.threshold.value=-15;CP.knee.value=14;CP.ratio.value=5;CP.attack.value=.004;CP.release.value=.22;
-  CP.connect(AC.destination);
-  mg=AC.createGain();mg.gain.value=.72*volVal();mg.connect(CP);
+  CP.threshold.value=-20;CP.knee.value=24;CP.ratio.value=3.5;CP.attack.value=.010;CP.release.value=.28;
+  AUM.connect(AUEQ0);AUEQ0.connect(AUEQ1);AUEQ1.connect(AUEQ2);AUEQ2.connect(AUEQ3);AUEQ3.connect(AUEQ4);AUEQ4.connect(CP);CP.connect(AC.destination);
+  mg=AC.createGain();mg.gain.value=.68*volVal();mg.connect(AUM);
   RV=AC.createConvolver();RV.buffer=mkIR(IND?1.5:.85);
   RVS=AC.createGain();RVS.gain.value=.5;
   RV.connect(RVS);RVS.connect(mg);
@@ -4689,22 +4697,24 @@ function gunBlast(p,d,pan,k){
  if(!AC||!ST.aud)return;
  var t0=d*.04,vol=Math.max(.06,(1-d*.58))*(k||1)*3,cut=1+d*2.4,
   r=.95+Math.random()*.10,wet=Math.min(.9,.10+d*.75);
- auN(.0045,p.cg*.85*vol,'highpass',p.cr*r*1.5,.7,t0,pan,wet*.25);
+ /* v144：枪口“炸裂”层单独再收一点，保留枪身与低频推力，只削最刺耳的那一下 */
+ auN(.0045,p.cg*.68*vol,'highpass',p.cr*r*1.5,.7,t0,pan,wet*.25);
  auN(p.tl*.42,p.bg*vol*1.35,'bandpass',p.bd*r/cut,1.05,t0,pan,wet);
  auO(p.lo*r,p.lo*.40,p.th*.9,'sine',p.thg*vol,t0,pan,wet*.55);
  auO(p.lo*.5,p.lo*.24,p.th*1.5,'triangle',p.thg*.30*vol,t0,pan,wet*.40);
  /* v99：大口径（霰弹/7.62/.338/12.7）再叠一层次低频，胸口能感到的那一下 */
  if(k>=1.2)auO(p.lo*.34,p.lo*.17,p.th*1.9,'sine',p.thg*.55*vol,t0+.006,pan,wet*.6);
  if(d<.55){
-  auN(.022,p.mt*vol*(1-d),'highpass',2500,.9,t0+.010,pan,0);
-  auN(.030,p.mt*.55*vol*(1-d),'bandpass',4200,1.4,t0+.032,pan,0)}
+  auN(.022,p.mt*.82*vol*(1-d),'highpass',2500,.9,t0+.010,pan,0);
+  auN(.030,p.mt*.45*vol*(1-d),'bandpass',4200,1.4,t0+.032,pan,0)}
  auN(p.tl*1.5*(IND?1.5:1),.10*vol*(IND?1.45:.9),'lowpass',p.tg/cut*.85,.55,t0+.018,pan,1)}
 /* v97：爆炸 = 起爆瞬态 + 低频轰鸣 + 次声 + 碎片颗粒 + 长尾 */
 function blast(power,d,pan){
  if(!AC||!ST.aud)return;
  power=Math.max(.4,power||1);d=clamp(d||0,0,1);
  var t0=d*.06,vol=Math.min(1.6,power)*(1-d*.42)*1.5,cut=1+d*2,wet=Math.min(.95,.15+d*.5),i,dt;
- auN(.012,.42*vol,'highpass',2200/cut,.7,t0,pan,wet*.3);
+ /* v144：起爆瞬态收一点，更多留给低频轰鸣与尾音 */
+ auN(.012,.33*vol,'highpass',2200/cut,.7,t0,pan,wet*.3);
  auN(.50*power,.52*vol,'pink',820/cut,.8,t0,pan,wet);
  auO(86*Math.sqrt(power),26,.50*power,'sine',.40*vol,t0,pan,wet*.6);
  auO(50,20,.88*power,'sine',.24*vol,t0+.012,pan,wet*.5);
@@ -5217,12 +5227,13 @@ var snd={
    var s=AC.createBufferSource(),g=AC.createGain(),node=g,t=AC.currentTime;
    s.buffer=CRKB;
    /* 默认 70% 主音量即按视频原始电平播放；再往上不超过文件电平，往下等比减小。
-      v142：敌方在远处被打穿插板时按距离衰减，不再全图同一响度（声像仍跟随声源）。 */
+      v142：敌方在远处被打穿插板时按距离衰减，不再全图同一响度（声像仍跟随声源）。
+      v144：碎甲改为走总线（EQ + 压缩），贴脸碎甲不再顶到最响。 */
    var gv=clamp(SAMP_G*.85*.72*volVal()/.711,0,1);
    if(jd!=null)gv*=clamp(.48+.52*clamp(jd,0,1),.42,1);
    g.gain.value=clamp(gv,0,1);
    if(pan&&AC.createStereoPanner){var pn=AC.createStereoPanner();pn.pan.value=clamp(pan,-1,1);g.connect(pn);node=pn}
-   s.connect(g);node.connect(AC.destination);
+   s.connect(g);node.connect(AUM||AC.destination);
    s.onended=function(){if(CRKV===s)CRKV=null};
    CRKV=s;s.start(t)
   }catch(e){}
@@ -15157,6 +15168,16 @@ var PATCHES=[
   "t": "碎甲音效重做",
   "items": [
    "碎甲音效换成新视频 0~0.5 秒的片段：前 0.188 秒是静音，已裁掉，实际采样 315ms；峰值电平与旧采样保持一致。"
+  ]
+ },
+ {
+  "v": 144,
+  "d": "2026-12-06",
+  "t": "全音效响度与音色打磨",
+  "items": [
+   "主音频总线重新做平衡：加 38Hz 高通与 14kHz 低通，衰减 2.6k 的枪口炸裂与 4.5k 以上的嘶声；压缩器改为更温和的一档。",
+   "枪口炸裂、枪机高频与爆炸起爆瞬态单独收了一档，枪声、狙击、换弹、补给箱与碎甲的峰值整体下降约 3~5dB，听感更平，不再那么炸。",
+   "碎甲音效也并入主总线，贴脸碎甲不再单独顶到最响。"
   ]
  }
 ];
