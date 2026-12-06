@@ -5208,15 +5208,18 @@ var snd={
  /* 命中：湿闷的着弹声（皮肉/护甲） */
  hit:function(){auN(.035,.18,'bandpass',820,1.1);auN(.10,.09,'lowpass',520,.8,.004);auO(210,95,.08,'sine',.12)},
  /* v113：碎甲（插板被打穿）——v 控制力度，pan 为声像 */
- crk:function(v,pan){
+ crk:function(v,pan,jd){
   if(!AC||!ST.aud)return;
-  if(!CRKB){loadCrk();armorCrackSnd(.8,pan);return}
+  if(!CRKB){loadCrk();armorCrackSnd(.8*(jd==null?1:clamp(.5+.5*jd,.5,1)),pan);return}
   try{
    if(CRKV){try{CRKV.stop()}catch(e){}CRKV=null}
    var s=AC.createBufferSource(),g=AC.createGain(),node=g,t=AC.currentTime;
    s.buffer=CRKB;
-   /* 默认 70% 主音量即按视频原始电平播放；再往上不超过文件电平，往下等比减小 */
-   g.gain.value=clamp(SAMP_G*.85*.72*volVal()/.711,0,1);
+   /* 默认 70% 主音量即按视频原始电平播放；再往上不超过文件电平，往下等比减小。
+      v142：敌方在远处被打穿插板时按距离衰减，不再全图同一响度（声像仍跟随声源）。 */
+   var gv=clamp(SAMP_G*.85*.72*volVal()/.711,0,1);
+   if(jd!=null)gv*=clamp(.48+.52*clamp(jd,0,1),.42,1);
+   g.gain.value=clamp(gv,0,1);
    if(pan&&AC.createStereoPanner){var pn=AC.createStereoPanner();pn.pan.value=clamp(pan,-1,1);g.connect(pn);node=pn}
    s.connect(g);node.connect(AC.destination);
    s.onended=function(){if(CRKV===s)CRKV=null};
@@ -7024,7 +7027,9 @@ function tryReload(){var p=G.p;if(!p||p.rl>0||p.shell)return;var g=cur();
  tutEv('reload');   /* 按了就算完成教学步骤，弹匣满时也生效 */
  p.burstN=0;
  if(g.am>=g.w.cap||g.res<=0)return;
- if(isShellGun(g.w)){p.shell=1;p.shellT=0;snd.sgRl();updGun();tutEv('reload');return}
+ /* v142：霰弹枪的塞弹声改由装填循环在“真正进弹”的那一刻触发，
+    避免按 R 的瞬间先响一声、0.5 秒后才实际装进第一发。 */
+ if(isShellGun(g.w)){p.shell=1;p.shellT=0;updGun();tutEv('reload');return}
  p.rl=g.w.rl*(p.relK||1);
  if(g.w.cls==='rifle')snd.rlR1();else if(g.w.cls==='sniper')snd.rlS1();else if(g.w.cls==='pistol')snd.rlP1();else snd.rl1();
  snd.rlBed(g.w.cls,p.rl);
@@ -7645,7 +7650,8 @@ function hitEnemy(e,dm,head,wp,src,quiet){if(e.dead)return;
      狙击枪（含精确射手步枪的 sniper 分类）除外，仍是一枪致命。其他兵种不变。 */
   if(e.tp==='heavy'&&wp&&wp.cls!=='sniper'&&(e.ohkH=(e.ohkH||0)+1)<3){
    e.hp=Math.max(1,e.mh*(e.ohkH===1?.66:.33));e.hurt=.2;
-   if(playerHit&&e.ohkH===1)snd.crk(1.0,sndPan(e.x));
+   if(playerHit&&e.ohkH===1)snd.crk(1.0,sndPan(e.x),
+    clamp(1-Math.hypot(e.x-G.p.x,e.y-G.p.y)/1500,0,1));
    if(playerHit)toast(e.ohkH===1?'重甲兵被打穿插板 · 还剩两枪':'重甲兵重伤 · 补最后一枪',2200);
   }else{e.hp=0;e.hurt=.2}
  }
@@ -15137,6 +15143,12 @@ var PATCHES=[
   "items": [
    "更新邮件详情页的大标题统一显示为「更新邮件」，日期与标题移到下方小字；之后的所有更新邮件都使用这个标题。"
   ]
+ },
+ {
+  "v": 142,
+  "d": "2026-12-06",
+  "t": "修复了一些已知问题",
+  "items": []
  }
 ];
 function pushPatchMail(){
