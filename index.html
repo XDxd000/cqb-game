@@ -1219,6 +1219,7 @@ table.rt td:last-child{text-align:right;font-weight:600}
 .armNotes{margin-top:10px;padding-top:9px;border-top:1px solid #1a242c}
 .armNotes div{font-size:10px;line-height:1.75;color:#7f939f}
 .armNotes div.armFx{color:#cbb073}
+.armNotes div#gunMst{color:#9db6c8}
 .armHint{font-size:10px;line-height:1.6;color:#7f939f;margin:-2px 0 9px}
 .armSide .note{font-size:10px;line-height:1.6;margin:6px 0 0}
 .armSide .note.armFx{color:#cbb073}
@@ -1996,7 +1997,7 @@ table.rt td:last-child{text-align:right;font-weight:600}
     <span class="chip"><b id="chipW">22</b> 把枪械</span>
     <span class="chip"><b id="chipR">14</b> 级军衔</span>
     <span class="chip">UNF 快反</span>
-    <span class="chip cy" id="chipVer">V149</span>
+    <span class="chip cy" id="chipVer">V150</span>
   </div>
   <p class="bootLead">联合政府组建的 UNF（Unified Nations Force）全球快速反应部队，专门进入危机爆发的第一线：人质事件、城市失控、交通枢纽封锁、爆炸物威胁。你是一名刚完成选拔的 UNF 新兵，编入第 5 特遣队。完成任务、积累军功、晋升军衔，早日成为 UNF 特种作战分队的中坚力量。</p>
   <div class="bootDev">
@@ -2236,7 +2237,7 @@ table.rt td:last-child{text-align:right;font-weight:600}
           <button class="btn" id="bSetS">配为副武器</button>
           <span class="armCfgTip">同屏改装 · 实时生效</span>
         </div>
-        <div class="armNotes"><div id="gunWt">—</div><div class="armFx" id="gunFx">—</div></div>
+        <div class="armNotes"><div id="gunWt">—</div><div class="armFx" id="gunFx">—</div><div id="gunMst">—</div></div>
       </div>
     </div>
 
@@ -2833,8 +2834,14 @@ var MAGTYPE={
 };
 function magTypeOf(o){return MAGTYPE[o.id]||(o.cls==='pistol'?'p9':'stanag')}
 function magSet(o){return MAGS[magTypeOf(o)]||MAGS.stanag}
-function magIdx(o){var t=magSet(o);var i=(ST.mag&&ST.mag[o.id])|0;
- return clamp(i,0,t.opts.length-1)}
+/* v150：原厂弹匣 = 武器标注容量对应的那一档（如 HK416 的 30 发 STANAG） */
+function magBase(o){var t=magSet(o),i,cap=(o&&o.cap)|0;
+ for(i=0;i<t.opts.length;i++)if(t.opts[i].cap===cap)return i;
+ return 0}
+function magIdx(o){var t=magSet(o),b=magBase(o),i=(ST.mag&&ST.mag[o.id]);
+ if(i==null)i=b;var j=clamp(i|0,0,t.opts.length-1);
+ if(j!==b&&!mstOk(o,'mag',j))j=b;   /* v150：未解锁的弹匣退回原厂 */
+ return j}
 function magCur(o){return magSet(o).opts[magIdx(o)]}
 /* v112：弹匣完全回到旧版规则——容量 / 换弹 / 重量由所选真实弹匣决定，不再有弹匣改件。 */
 function magGun(o){
@@ -2913,13 +2920,13 @@ var MP={
   {n:'枪口助退器',d:'射速 +50 发/分 · 后坐控制小幅降低 · 移动散布小幅增加 · 移速略微降低',ef:{rec:1.06,move:.98,msp:1.05,rpm:50},rq:5}],
  optic:[{n:'机械瞄具',d:'基础视野',ef:{},rq:0},
   {n:'红点瞄具',d:'视野 +2% · 移速 −1%',ef:{view:1.02,move:.99},rq:1},
-  {n:'2 倍镜',d:'视野 +10% · 移速 −6%',ef:{view:1.10,move:.94},rq:3},
-  {n:'4 倍镜',d:'视野 +18% · 移速 −14%',ef:{view:1.18,move:.86},rq:5}],
+  {n:'2 倍镜',d:'视野 +10% · 移速 −3%',ef:{view:1.10,move:.97},rq:3},
+  {n:'4 倍镜',d:'视野 +18% · 移速 −7%',ef:{view:1.18,move:.93},rq:5}],
  grip:[{n:'无握把',d:'—',ef:{},rq:0},
   {n:'垂直握把',d:'后坐控制大幅提升 · 移速中幅降低',ef:{rec:.80,move:.93},rq:1},
-  {n:'斜角握把',d:'后坐控制小幅提升 · 移速中幅提升',ef:{rec:.93,move:1.05},rq:2},
-  {n:'战术阻手器',d:'移速大幅提升 · 后坐控制中幅降低',ef:{move:1.10,rec:1.10},rq:3},
-  {n:'斜向前握把',d:'移速大幅降低 · 后坐控制中幅提升 · 移动散布中幅降低',ef:{move:.88,rec:.90,msp:.88},rq:4},
+  {n:'斜角握把',d:'后坐控制小幅提升 · 移速小幅提升',ef:{rec:.93,move:1.02},rq:2},
+  {n:'战术阻手器',d:'移速大幅提升 · 后坐控制中幅降低 · 移动散布中幅提高',ef:{move:1.10,rec:1.10,msp:1.10},rq:3},
+  {n:'斜向前握把',d:'移速中幅降低 · 后坐控制中幅提升 · 移动散布中幅降低',ef:{move:.93,rec:.90,msp:.88},rq:4},
   {n:'激光一体式握把',d:'腰射可见激光 · 后坐控制小幅提升 · 移速小幅降低 · 移动散布小幅降低 · 视野 +4%',ef:{rec:.95,move:.97,msp:.94,view:1.04,laser:1},rq:5}]
 };
 function mslot(k){for(var i=0;i<MSLOT.length;i++)if(MSLOT[i].k===k)return MSLOT[i];return null}
@@ -2953,12 +2960,72 @@ function wmods(w){
  m.muz=clamp(m.muz|0,0,MP.muz.length-1);
  m.optic=clamp(m.optic|0,0,MP.optic.length-1);
  m.grip=clamp(m.grip|0,0,MP.grip.length-1);
+ /* v150：专精没解锁的改件不能保留，退回原厂 */
+ if(!mstOk(w,'muz',m.muz|0))m.muz=0;
+ if(!mstOk(w,'optic',m.optic|0))m.optic=0;
+ if(!mstOk(w,'grip',m.grip|0))m.grip=0;
  return m}
 function mpart(w,k){if(k==='mag')return magCur(w)||{n:'—'};
  var m=wmods(w),arr=MP[k]||[],i=m[k]|0;return arr[i]||arr[0]}
 function mset(w,k,i){if(!w)return;
  if(k==='mag'){ST.mag=ST.mag||{};ST.mag[w.id]=i|0;save();return}
+ if(!mstOk(w,k,i))return;   /* v150：没解锁的改件装不上 */
  wmods(w);ST.gw[w.id][k]=i|0;save()}
+
+/* SECTION: v150 武器专精
+   每把枪单独记击杀：每击倒 5 名步兵升 1 级，按「弹匣 → 瞄具 → 枪口 → 前握把」的顺序，
+   从每个类别最左（原厂之后）的一项开始逐个解锁；0 级只有原厂配置。
+   进度存在 ST.mst（枪 id → 击杀数），永久保留。 */
+var MST_KILL=5,MSTO={};
+function mstKill(id){return (ST.mst&&ST.mst[id])|0}
+function mstLv(id){return Math.floor(mstKill(id)/MST_KILL)}
+function mstName(w,o){
+ if(!w||!o)return "";
+ if(o.k==="mag"){var m=magSet(w).opts[o.i];return m?m.n:""}
+ var a=MP[o.k]||[],p=a[o.i];return p?p.n:""}
+function mstOrder(w){
+ if(!w||!w.id)return [];
+ if(MSTO[w.id])return MSTO[w.id];
+ var out=[],ks=mdef(w),ord=["mag","optic","muz","grip"],i,j,k,n;
+ for(i=0;i<ord.length;i++){k=ord[i];
+  if(ks.indexOf(k)<0)continue;
+  n=(k==="mag")?magSet(w).opts.length:(MP[k]||[]).length;
+  var b=(k==="mag")?magBase(w):0;
+  for(j=0;j<n;j++){if(j===b)continue;if(k!=="mag"&&j<1)continue;out.push({k:k,i:j})}}
+ MSTO[w.id]=out;return out}
+function mstSlotIdx(w,k,i){var o=mstOrder(w),j;
+ for(j=0;j<o.length;j++)if(o[j].k===k&&o[j].i===i)return j;
+ return -1}
+function mstNeedLv(w,k,i){var j=mstSlotIdx(w,k,i);return j>=0?j+1:1}
+function mstOk(w,k,i){
+ if(!w||!k)return false;
+ if(k==="mag"){if((i|0)===magBase(w))return true}
+ else if((i|0)<=0)return true;
+ var j=mstSlotIdx(w,k,i|0);
+ return j>=0&&j<mstLv(w.id)}
+function mstNext(w){var o=mstOrder(w);return o[mstLv(w.id)]||null}
+function mstAdd(id,n){
+ if(!id)return;
+ var b=mstLv(id);
+ ST.mst=ST.mst||{};
+ ST.mst[id]=Math.max(0,(ST.mst[id]|0)+(n==null?1:n));
+ save();
+ var a=mstLv(id);
+ if(a>b)mstAnnounce(id,b,a)}
+function mstAnnounce(id,b,a){
+ var w=WM[id];if(!w)return;
+ var o=mstOrder(w),t=[],j;
+ for(j=b;j<a&&j<o.length;j++)t.push(mstName(w,o[j]));
+ if(!t.length)return;
+ toast("武器专精 Lv"+a+" · "+w.n+" 解锁："+t.join("、"),3200);
+ if(G&&G.phase==="live")feed("专精 Lv"+a+" · 解锁 "+t.join("、"),1);
+ snd.sec()}
+/* v150：弹匣容量负面——每多 10 发移速 −1%，最多 −5%，幅度很小 */
+function magCapPen(w,cap){
+ var t=magSet(w);if(!t||!t.opts||!t.opts.length)return 1;
+ var base=(t.opts[magBase(w)]||{}).cap||cap,d=Math.round(((cap||0)-base)/10);
+ return 1-clamp(d*.01,-.02,.05)}
+function magPen(w){var c=magCur(w);return c?magCapPen(w,c.cap):1}
 /* 合并当前枪所有改件效果：乘算系数 + 加算容量/重量 */
 function mfx(w){
  var out={rec:1,spr:1,msp:1,ergo:1,ads:1,view:1,hip:1,noise:1,flash:1,move:1,detect:1,cap:0,rl:1,mb:0,laser:0,dmg:1,rpm:0},ks=mdef(w),i,k,e;
@@ -2970,6 +3037,7 @@ function mfx(w){
    else if(q==='rpm')out.rpm+=e.rpm;
    else if(q==='laser')out.laser=Math.max(out.laser,e.laser||0);
    else if(out[q]!=null)out[q]*=e[q]}}
+ var mp=magPen(w);if(mp!==1)out.move*=mp;   /* v150：弹匣容量的移速负面 */
  return out}
 /* 把改件写进武器副本：容量/换弹/重量在这里落地 */
 function modGun(o){
@@ -4206,7 +4274,7 @@ function softSprite(g,x,y,w,h,t){
 
 /* SECTION: state */
 var RANGEMODE=0;   /* 1 = 训练场模式：枪械全开放、不计分 */
-var ST={scr:'menu',low:0,fx:'auto',aud:1,vol:.7,gw:{},unl:1,best:{},load:['hk416','g19'],sel:'hk416',lv:1,
+var ST={scr:'menu',low:0,fx:'auto',aud:1,vol:.7,gw:{},mst:{},unl:1,best:{},load:['hk416','g19'],sel:'hk416',lv:1,
  xp:0,xpm:0,legacyTk:0,pid:'',tw:0,tl:0,tk:0,lbapi:'',belt:null,dev:0,mail:null,
  storyDone:0,clr:null,heroLoad:null,rgLoad:null,mag:null,att:null,fm:null,cqb:0,t0:0,sv:0,pv:0,diff:1,dv3:0,
  gd:{muzzle:1,optic:1,grip:1,plate:1},outfit:'g3',ally:1,hint:1,hero:0,h2:0,hero2Load:null,duo:0,duoPend:0,op:'norm',
@@ -4243,6 +4311,7 @@ try{var rraw=localStorage.getItem('ta5_v2');
  if(jd&&jd.pv)ST.pv=jd.pv|0;
 if(jd&&typeof jd.vol==='number')ST.vol=clamp(jd.vol,0,1);
 if(jd&&jd.gw&&typeof jd.gw==='object')ST.gw=jd.gw;
+  if(jd&&jd.ms&&typeof jd.ms==='object')ST.mst=jd.ms;
   if(jd&&typeof jd.qc==='number')ST.qteCoin=Math.max(0,Math.floor(jd.qc));
   if(jd&&jd.v42)ST.v42=1;
   if(jd&&jd.v49)ST.v49=1;
@@ -4401,7 +4470,7 @@ function save(){try{localStorage.setItem('ta5_v2',JSON.stringify({u:ST.unl,b:ST.
  sd:ST.storyDone,cl:ST.clr,hl:ST.heroLoad,rl:ST.rgLoad,mg:ST.mag,fm:ST.fm,at:ST.att,t0:ST.t0,sv:ST.sv,pv:ST.pv,df:ST.diff,dv3:ST.dv3,
  gd:ST.gd,of:ST.outfit,a:ST.ally,h:ST.hint,hr:ST.hero,h2:ST.hero2,hl2:ST.hero2Load,duo:ST.duo,dp:ST.duoPend,op:ST.op,tcf:ST.tcf,pos:ST.tcf&&ST.tcf.pos,
  nm:ST.name,tu:ST.tut,tp:ST.tutP,tc:ST.tutC,ui:ST.ui,hw:ST.hw,hu:ST.hu,mv:ST.mv,s4:ST.s4,s5:ST.s5,
- qc:ST.qteCoin,vol:ST.vol,gw:ST.gw,v42:ST.v42,v49:ST.v49,v84:ST.v84,lit:ST.lit}))}catch(e){}}
+ qc:ST.qteCoin,vol:ST.vol,ms:ST.mst,gw:ST.gw,v42:ST.v42,v49:ST.v49,v84:ST.v84,lit:ST.lit}))}catch(e){}}
 /* 军衔分增减：正数晋升、负数降级；峰值 xpm 只增不减，用来锁住已解锁的装备 */
 /* 计算从峰值 a 升到峰值 b 时「真正新增」的解锁项。
    已经达到过的峰值不再重复播报；枪械与腰封按名称去重。 */
@@ -7800,6 +7869,9 @@ function hitEnemy(e,dm,head,wp,src,quiet){if(e.dead)return;
  if(e.hp<=0){neutralized(e);markKill();
   if(G.tut&&TUT.on&&!TUT.done){TUT.kTotal++;if(e.fight)TUT.simKills++;tutCheck()}
   var isTg=!!(L.cfg.exam||L.cfg.tgt),isArmor=e.tp==='tank';
+  /* v150：只有玩家亲手击倒的步兵才计入当前武器专精；坦克与首领不计 */
+  var mw=wp||(!src?cur().w:null);
+  if(!src&&mw&&!isTg&&!L.cfg.tutorial&&!L.cfg.range&&e.tp!=='tank'&&e.tp!=='boss')mstAdd(mw.id);
   var ps=scorePts(isArmor?460:(e.tp==='boss'?520:(e.tp==='heavy'?180:110)));
   if(!isTg&&!L.cfg.tutorial)addXp(isArmor?55:(e.tp==='boss'?60:(e.tp==='heavy'?18:10)));
   if(!L.cfg.tutorial&&!L.cfg.range){G.sc+=ps;if(head){var hb=scorePts(25);G.sc+=hb;ps+=hb}}
@@ -15355,6 +15427,18 @@ var PATCHES=[
    "此前步枪、狙击枪、手枪三段比按标准校准的旧采样（切枪、补给箱、插板、医疗箱等）响 10~20dB，碎甲高约 2.5dB；现在它们与脚步声、拾取音在同一档，不会再突然跳出来。",
    "换弹与碎甲的播放逻辑、声像、距离衰减和中断处理都没动，只改了播放增益。"
   ]
+ },
+ {
+  "v": 150,
+  "d": "2026-12-06",
+  "t": "武器专精 · 改件逐件解锁与平衡调整",
+  "items": [
+   "武器专精上线：每把枪单独记击杀，每击倒 5 名步兵升 1 级，按「弹匣 → 瞄具 → 枪口 → 前握把」的顺序，从每类最左一项开始逐个解锁改件；0 级只有原厂配置，进度永久保存。",
+   "军械库改装页新增专精行：显示当前等级、这把枪的累计击杀、下一件改件的解锁进度；锁住的改件会标出所需等级与还差多少名步兵。原来按军衔上锁的改件改为按专精解锁。",
+   "弹匣负面：以武器原厂弹匣为基准，容量每多 10 发移速 −1%（最多 −5%），少 10 发则 +1%（最多 +2%），配件说明里直接标出。",
+   "瞄具负面下调（红点除外）：2 倍镜移速 −6% → −3%，4 倍镜 −14% → −7%。",
+   "握把调整：斜向前握把移速由大幅降低改为中幅降低（−12% → −7%）；斜角握把由中幅提升改为小幅提升（+5% → +2%）；战术阻手器新增「移动散布中幅提高」（+10%）。"
+  ]
  }
 ];
 function pushPatchMail(){
@@ -16791,7 +16875,7 @@ function renderGunStats(w){
    '<span class="dl">'+dl+'</span></div>'}
  $('gunStats').innerHTML=h;
  var nn=modCount(w),mobPct=Math.round((c.mob-1)*100);
- $('gunWt').textContent=gunDmgRpmText(w)+' · 弹匣 '+magCur(w).n+' · 已装 '+nn+' 个改件 · 移速 '+(mobPct>=0?'+':'')+mobPct+'%（枪口 / 握把 / 瞄具修正）';
+ $('gunWt').textContent=gunDmgRpmText(w)+' · 弹匣 '+magCur(w).n+' · 已装 '+nn+' 个改件 · 移速 '+(mobPct>=0?'+':'')+mobPct+'%（枪口 / 握把 / 瞄具 / 弹匣修正）';
  $('gunFx').textContent=gunFxText(w,f);
 }
 function gunFxText(w,f){
@@ -16820,24 +16904,33 @@ function gunFxText(w,f){
 function renderGunParts(w){
  var k=GSLOT,d=mslot(k),isMag=(k==='mag'),arr=[],cur=0,h='',i;
  if(isMag){var opts=magSet(w).opts;cur=magIdx(w);
-  for(i=0;i<opts.length;i++){var mo=opts[i];
-   arr.push({n:mo.n,d:'容量 '+mo.cap+' 发 · 换弹 '+mo.rl.toFixed(2)+' 秒 · 重量 '+((mo.mb||0)>=0?'+':'')+Math.round((mo.mb||0)*100)+'%'})}}
+  for(i=0;i<opts.length;i++){var mo=opts[i],mv=Math.round((magCapPen(w,mo.cap)-1)*100);
+   arr.push({n:mo.n,d:'容量 '+mo.cap+' 发 · 换弹 '+mo.rl.toFixed(2)+' 秒 · 移速 '+(mv>0?'+':(mv<0?'':'±'))+mv+'%'})}}
  else{arr=MP[k]||[];cur=wmods(w)[k]|0}
  if($('gunSlotNm'))$('gunSlotNm').textContent=d?d.n:'';
- for(i=0;i<arr.length;i++){var p=arr[i],na=(w.cls==='launcher'&&k==='muz'&&i>0),ok=!(p.hg&&mhgLv(w)<p.hg)&&!na,lk=!isMag&&(p.rq||0)>rankPk(),on=i===cur;
-  h+='<div class="gpart'+(on?' on':'')+((lk||!ok)?' lk':'')+'" data-i="'+i+'">'+
+ var kk=isMag?'mag':k,killed=mstKill(w.id);
+ for(i=0;i<arr.length;i++){var p=arr[i],na=(w.cls==='launcher'&&k==='muz'&&i>0),ok=!(p.hg&&mhgLv(w)<p.hg)&&!na,
+  mlk=!mstOk(w,kk,i),need=mlk?mstNeedLv(w,kk,i):0,on=i===cur;
+  h+='<div class="gpart'+(on?' on':'')+((mlk||!ok)?' lk':'')+'" data-i="'+i+'">'+
    (on?'<span class="eq">已装</span>':'')+'<b>'+esc(p.n)+'</b><i>'+esc(p.d||'')+'</i>'+
-   (!ok?'<em>'+(na?'不适用于发射器':'需要更高等级护木')+'</em>':(lk?'<em>军衔 '+(RKLAD[p.rq]?RKLAD[p.rq][0]:p.rq)+' 解锁</em>':''))+'</div>'}
+   (!ok?'<em>'+(na?'不适用于发射器':'需要更高等级护木')+'</em>':(mlk?'<em>专精 Lv'+need+' 解锁 · 还需 '+Math.max(0,need*MST_KILL-killed)+' 名步兵</em>':''))+'</div>'}
  $('gunParts').innerHTML=h;
  Array.prototype.forEach.call($('gunParts').children,function(el){
   el.onclick=function(){
    var i=+el.getAttribute('data-i'),p=arr[i];
    if(w.cls==='launcher'&&GSLOT==='muz'&&i>0){toast('发射器只有原厂发射管可用',2000);return}
-   if(!isMag){
-    if(p.hg&&mhgLv(w)<p.hg){toast('护木等级不够 · 先换更高等级护木',2200);return}
-    if((p.rq||0)>rankPk()){toast('需要军衔「'+(RKLAD[p.rq]?RKLAD[p.rq][0]:p.rq)+'」解锁',2200);return}}
+   if(!isMag&&p.hg&&mhgLv(w)<p.hg){toast('护木等级不够 · 先换更高等级护木',2200);return}
+   if(!mstOk(w,kk,i)){var nd=mstNeedLv(w,kk,i);
+    toast('专精 Lv'+nd+' 解锁 · 用这把枪再击倒 '+Math.max(0,nd*MST_KILL-killed)+' 名步兵',2600);return}
    aInit();snd.sec();mset(w,GSLOT,i);renderGun()}});
 }
+function renderGunMst(w){
+ var el=$('gunMst');if(!el||!w)return;
+ var lv=mstLv(w.id),kk=mstKill(w.id),nx=mstNext(w);
+ el.innerHTML='专精 <b style="color:#e2a93e">Lv '+lv+'</b> · 这把枪已击倒 <b>'+kk+'</b> 名步兵'+
+  (nx?(' · 再 '+Math.max(0,(lv+1)*MST_KILL-kk)+' 名解锁「'+esc(mstName(w,nx))+'」'):' · 改件已全部解锁')+
+  ' · 解锁顺序 弹匣 → 瞄具 → 枪口 → 前握把'+
+  ' · 每 '+MST_KILL+' 名升 1 级'}
 function renderGun(){
  var w=gsel();if(!w||!$('gunSlots'))return;
  if($('gunNm'))$('gunNm').textContent=w.n;
@@ -16852,6 +16945,7 @@ function renderGun(){
   el.onclick=function(){GSLOT=el.getAttribute('data-k');snd.ui();renderGun()}});
  drawGunSide(w);
  renderGunStats(w);
+ renderGunMst(w);
  renderGunParts(w);
 }
 /* 侧视枪械 v102：按真实枪型分套建模（AR / AK / 无托 / 冲锋枪 / PDW / 霰弹 / 狙击 / 手枪 / 发射器） */
