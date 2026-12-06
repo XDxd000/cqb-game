@@ -1997,7 +1997,7 @@ table.rt td:last-child{text-align:right;font-weight:600}
     <span class="chip"><b id="chipW">22</b> 把枪械</span>
     <span class="chip"><b id="chipR">14</b> 级军衔</span>
     <span class="chip">UNF 快反</span>
-    <span class="chip cy" id="chipVer">V157</span>
+    <span class="chip cy" id="chipVer">V158</span>
   </div>
   <p class="bootLead">联合政府组建的 UNF（Unified Nations Force）全球快速反应部队，专门进入危机爆发的第一线：人质事件、城市失控、交通枢纽封锁、爆炸物威胁。你是一名刚完成选拔的 UNF 新兵，编入第 5 特遣队。完成任务、积累军功、晋升军衔，早日成为 UNF 特种作战分队的中坚力量。</p>
   <div class="bootDev">
@@ -6614,7 +6614,7 @@ g.restore();
    sp:Math.round(208*(1+of.mob+om.move+(po.mob||0))),vx:0,vy:0,
    recK:om.recoil,relK:om.reload,aimK:om.ads,viewK:om.view,brK:om.breach,
    brD:null,brT:0,adsT:0,
-   wi:0,md:1,rl:0,aim:0,run:0,sT:2.2,kd:0,sw:0,bob:0,aimT:0,stunT:0,blindT:0,hide:(of.hide||1),fireMoveT:0,
+   wi:0,md:1,rl:0,aim:0,run:0,sT:2.2,kd:0,sw:0,bob:0,aimT:0,stunT:0,blindT:0,paraT:0,hide:(of.hide||1),fireMoveT:0,
    plateHits:plateHitsFor(po,DFb),plateMax:plateHitsFor(po,DFb),plateName:(po.n||''),
    press:0,prevL:0,fm:'',heat:0,burstN:0,
    act:null,gid:'',sx:0,sy:0,gx:0,gy:0,tx:0,ty:0,gt:0,travel:.06,landed:0,fuseT:0,
@@ -7539,8 +7539,11 @@ function updGrenHold(dt){
  grenWasHeld=held?1:0}
 function cookTick(dt){var p=G&&G.p;if(!p||!p.gren||!p.cooking)return;
  p.cook+=dt;
- if(p.cook>=GREN_FUSE){p.gren=0;p.cooking=0;p.cook=0;
-  explode(p.x,p.y,throwDef('frag').r,120,0,0,'grenade');shake=18;toast('投掷物在手中引爆！',2600);feed('温雷过久 · 自伤',0)}}
+ if(p.cook>=GREN_FUSE){var id=p.actItem||'frag';p.gren=0;p.cooking=0;p.cook=0;p.actItem='';
+  if(p.bl&&p.bl[id]>0)p.bl[id]--;   /* v158：在手里炸掉的这枚算用掉了 */
+  detonateThrow(id,p.x,p.y);
+  if(id==='frag'){shake=18;toast('投掷物在手中引爆！',2600);feed('温雷过久 · 自伤',0)}
+  else{toast('震爆弹在手中引爆 · 麻痹 2 秒（无伤害）',2800);feed('温雷过久 · 自己吃了自己的震爆弹',0)}}}
 /* 投掷目标：只算「第一落点」用于预览——贴墙前 6px。
    真正的飞行在 updateGren 里逐段推进，撞墙会回弹，不再穿过墙。 */
 function throwTarget(){
@@ -9220,6 +9223,8 @@ function stunBurst(x,y,t){t=t||throwDef('stun');snd.stun();
   pl.stunT=Math.max(pl.stunT||0,.8+1.4*pk);
   pl.blindT=Math.max(pl.blindT||0,.6+1.4*pk);
   pl.aimT=Math.max(pl.aimT||0,.8+1.1*pk);
+  /* v158：震爆弹对玩家零伤害；吃到震爆（含手中引爆）→ 麻痹 2 秒，期间一切行动变慢 */
+  pl.paraT=Math.max(pl.paraT||0,2.0);
   shake=Math.max(shake,10+6*pk);
  }
  noiseAt(x,y,t.r+220);feed('M84 震爆：'+t.stun.toFixed(1)+' 秒致眩 · 麻痹 1–2 秒 · 无伤害',1)}
@@ -10476,7 +10481,7 @@ function updatePlayer(dt){var p=G.p,i;
  if(sa.on&&Math.hypot(sa.dx,sa.dy)>.22)p.aa=Math.atan2(sa.dy,sa.dx);
  else if(!touchUI){var mp=screenToWorld(MS.x,MS.y),wx=mp.x,wy=mp.y;
   if(wx!==p.x||wy!==p.y)p.aa=Math.atan2(wy-p.y,wx-p.x)}
- if(p.stunT>0)p.aa+=(Math.random()-.5)*(.018+Math.min(.08,p.stunT*.03));
+ if(p.stunT>0||p.paraT>0)p.aa+=(Math.random()-.5)*(.018+Math.min(.08,(p.stunT||0)*.03+(p.paraT||0)*.02));
  var ix=0,iy=0;
  if(kb('up')||KEY.arrowup)iy-=1;if(kb('down')||KEY.arrowdown)iy+=1;
  if(kb('left')||KEY.arrowleft)ix-=1;if(kb('right')||KEY.arrowright)ix+=1;
@@ -10487,7 +10492,7 @@ function updatePlayer(dt){var p=G.p,i;
  var aw=cur().w;
  p.aim=((kb('ads')||kb('adsAlt')||BF.ads||(sa.on&&Math.hypot(sa.dx,sa.dy)>.5))?1:0);
  /* 据枪过渡：刚按下 Space 时精度还没完全收拢；松开后 3 倍速度回落 */
- if(p.aim)p.adsT=Math.min(1.4,(p.adsT||0)+dt);
+ if(p.aim)p.adsT=Math.min(1.4,(p.adsT||0)+dt*(p.paraT>0?.5:1));
  else p.adsT=Math.max(0,(p.adsT||0)-dt*3);
  /* 狙击枪/火箭筒据枪时扩大视野（镜头拉远，显示更多街区），普通状态保持 1×。
     火箭筒据枪仍完全锁步。 */
@@ -10501,7 +10506,7 @@ function updatePlayer(dt){var p=G.p,i;
  /* 据枪：键盘按住（默认 Space），触屏仍用「据枪」圆钮；鼠标右键不再据枪 */
  p.run=BF.sp||(kb('sprint')?1:0);
  if(p.gren)p.run=0;               /* 手持投掷物时不能疾跑 */
- if(p.stunT>0)p.run=0;            /* 震爆干扰期间无法疾跑 */
+ if(p.stunT>0||p.paraT>0)p.run=0;         /* 震爆干扰 / 麻痹期间无法疾跑 */
  if(p.aim&&aw.cls==='launcher')p.run=0;
  var spr=0;if(p.run&&ml>.2){if(p.sT>0){spr=1;p.sT-=dt}else{p.run=0}}
  if(!p.run)p.sT=Math.min(2.4,p.sT+dt*1.4);
@@ -10511,7 +10516,7 @@ function updatePlayer(dt){var p=G.p,i;
  var fireK=(p.fireMoveT>0)?(1-rcMoveSlow(aw)*(p.recK||1)*(p.aim?.85:1)):1;
  /* v72：副武器（手枪）持枪移速大幅提高；据枪/疾跑惩罚仍照常叠乘。 */
  var secMove=(aw.cls==='pistol')?1.40:1;
- var want=p.sp*(1+mob(p))*(p.aim?adsMove:1)*(p.gren?.6:1)*(spr?1.4:1)*(p.rl>0?.75:1)*(p.stunT>0?.55:1)*fireK*secMove;
+ var want=p.sp*(1+mob(p))*(p.aim?adsMove:1)*(p.gren?.6:1)*(spr?1.4:1)*(p.rl>0?.75:1)*(p.stunT>0?.55:1)*(p.paraT>0?.45:1)*fireK*secMove;
  var acc=want*8;
  p.vx+=((mx*acc)-(p.vx*8))*dt;p.vy+=((my*acc)-(p.vy*8))*dt;
  if(ml<.06){var df=Math.pow(.0016,dt);p.vx*=df;p.vy*=df}
@@ -10530,6 +10535,7 @@ function updatePlayer(dt){var p=G.p,i;
  if(p.throwT>0)p.throwT=Math.max(0,p.throwT-dt);
  p.sw-=dt;if(p.sw<0)p.sw=0;
  p.stunT=Math.max(0,(p.stunT||0)-dt);
+ p.paraT=Math.max(0,(p.paraT||0)-dt);
  p.blindT=Math.max(0,(p.blindT||0)-dt);
  p.aimT=Math.max(0,p.aimT-dt);
  /* v146：狙击枪换弹进到最后 0.7 秒，把素材里 0.68s 的「拍实」对齐到完成瞬间 */
@@ -10538,7 +10544,7 @@ function updatePlayer(dt){var p=G.p,i;
  if(p.pstS&&!p.pst2&&p.rl>0&&p.rl<=.26){p.pst2=1;snd.pstTail(.186)}
  /* v153：冲锋枪换弹进到最后 0.27 秒放上匣段 */
  if(p.smgS&&!p.smg2&&p.rl>0&&p.rl<=.27){p.smg2=1;snd.smgTail(.20)}
- if(p.rl>0){var mul=p.aimT>0?1.8:1;p.rl-=dt*mul;
+ if(p.rl>0){var mul=p.paraT>0?.55:(p.aimT>0?1.8:1);p.rl-=dt*mul;  /* v158：麻痹时换弹降速，且不吃「受压制」的加速 */
   if(p.rl<=0){var g=cur(),need=g.w.cap-g.am,take=Math.min(need,g.res);
    g.am+=take;g.res-=take;
    snd.rlBedStop();
@@ -12791,7 +12797,7 @@ function updHud(){var p=G.p,g=cur(),i;
   qTabBtn.classList.toggle('hidden',!(L.cfg&&G.phase==='live'&&!G.over&&!G.qte));
   qTabBtn.innerHTML='<b>T</b> 战术平板';
  }
- var eqt='体力 '+p.hp+'/'+p.mhp+' 格 · '+beltText(p)+' · 医疗 ×'+p.md+' · 弹匣 ×'+Math.floor(g.res/g.w.cap)+' · 视野 '+Math.round(weaponView(g.w,p))+'×'+Math.round(weaponViewW(g.w,p))+(p.plateMax?(' · 插板 '+p.plateHits+'/'+p.plateMax):'')+(p.stunT>0?(' · 震爆干扰 '+p.stunT.toFixed(1)+'s'):(p.aimT>0?' · 受压制':''));
+ var eqt='体力 '+p.hp+'/'+p.mhp+' 格 · '+beltText(p)+' · 医疗 ×'+p.md+' · 弹匣 ×'+Math.floor(g.res/g.w.cap)+' · 视野 '+Math.round(weaponView(g.w,p))+'×'+Math.round(weaponViewW(g.w,p))+(p.plateMax?(' · 插板 '+p.plateHits+'/'+p.plateMax):'')+(p.paraT>0?(' · 麻痹 '+p.paraT.toFixed(1)+'s'):(p.stunT>0?(' · 震爆干扰 '+p.stunT.toFixed(1)+'s'):(p.aimT>0?' · 受压制':'')));
  if(eqt!==HD.e){HD.e=eqt;$('eq').textContent=eqt}
  var flg=airOn()?('【'+L.cfg.flName+'】'):'';
  var ot=flg+(G.exitOpen?((L.cfg.range)?'训练场 · 靶标自动复位 · 走到左侧撤离点结束训练':(L.cfg.tutorial?'全部靶标击倒 · 按 F 重置靶标（或按 Esc 退出）':'前往撤离点（停留 1 秒）')):((L.cfg.exam||L.cfg.tgt)?('击倒全部人形靶 · 剩余 '+al):('清除全部守敌 · 残敌 '+al+(G.reinLeft?('（增援 '+G.reinLeft+'）'):''))));
@@ -15565,6 +15571,16 @@ var PATCHES=[
    "XM1014 单颗弹丸伤害 13 → 11（一发 8 颗弹丸合计约 −15%）。",
    "M870 射速 60 → 80 发/分，移动散布 1.35 → 1.31（微弱降低）。",
    "P90 后坐力控制大幅削弱（后坐系数 0.46 → 0.72，控制倍数 2.17 → 1.39），初始移动散布小幅减弱（1.10 → 1.04）。"
+  ]
+ },
+ {
+  "v": 158,
+  "d": "2026-12-06",
+  "t": "震爆弹自伤修复 · 麻痹机制",
+  "items": [
+   "修复：温雷过久时，手里的震爆弹会被当成破片手雷引爆（按破片爆炸伤害结算，老兵/现实难度下当场致死）。现在按手里那枚的真实类型结算——震爆弹在手中爆炸不再造成任何伤害。",
+   "震爆弹波及玩家（含手中引爆）改为麻痹 2 秒：移速降到 45%、开镜时间翻倍、换弹速度降 45%、无法疾跑，准星持续抖动，屏幕白闪同时生效。",
+   "在手里炸掉的那一枚照常从腰封扣除；破片手雷温雷过久仍然照旧自伤（伤害按难度结算），没有改动。"
   ]
  }
 ];
