@@ -13060,7 +13060,9 @@ function syncMailBadge(){
  var n=mailUnread();
  b.textContent=n>99?'99+':(''+n);
  b.style.display=n?'inline-flex':'none'}
-/* 更新邮件：版本号递增即给全体玩家投递一封更新邮件 */
+/* 更新邮件：版本号递增即给全体玩家投递一封更新邮件。
+   规则（v138 起）：作者没有手动写明改动内容时，条目留空即可，
+   邮件正文会自动显示「修复了一些已知问题」，不要凭空编造更新点。 */
 var PATCHES=[
  {v:1,d:'2026-11-08',t:'剧情重置 · 音效与配装重做',
   items:[
