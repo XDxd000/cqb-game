@@ -1997,7 +1997,7 @@ table.rt td:last-child{text-align:right;font-weight:600}
     <span class="chip"><b id="chipW">22</b> 把枪械</span>
     <span class="chip"><b id="chipR">14</b> 级军衔</span>
     <span class="chip">UNF 快反</span>
-    <span class="chip cy" id="chipVer">V151</span>
+    <span class="chip cy" id="chipVer">V152</span>
   </div>
   <p class="bootLead">联合政府组建的 UNF（Unified Nations Force）全球快速反应部队，专门进入危机爆发的第一线：人质事件、城市失控、交通枢纽封锁、爆炸物威胁。你是一名刚完成选拔的 UNF 新兵，编入第 5 特遣队。完成任务、积累军功、晋升军衔，早日成为 UNF 特种作战分队的中坚力量。</p>
   <div class="bootDev">
@@ -2900,7 +2900,7 @@ var ATT={
  if(/^cn/.test(t))return 'cn';
  return 'nato'}
 function attIdx(A,k,a){var arr=A[k]||[],i=clamp((a&&a[k])|0,0,Math.max(0,arr.length-1)),op=arr[i];
- if(op&&(op.rq||0)>rankPk())i=0;
+ if(!ST.dev&&op&&(op.rq||0)>rankPk())i=0;
  return i}
 /* 当前手中武器在某槽位选中的改件序号（无对局时取军械库选中枪） */
 function attOf(k){
@@ -3003,6 +3003,7 @@ function mstSlotIdx(w,k,i){var o=mstOrder(w),j;
  return -1}
 function mstNeedLv(w,k,i){var j=mstSlotIdx(w,k,i);return j>=0?j+1:1}
 function mstOk(w,k,i){
+ if(ST.dev)return true;   /* v152：开发者模式——全部改件/弹匣可用 */
  if(!w||!k)return false;
  if(k==="mag"){if((i|0)===magBase(w))return true}
  else if((i|0)<=0)return true;
@@ -3421,7 +3422,7 @@ function openSet(){
  syncHint();syncAud();syncFx();renderUiMode();syncDev()}
 /* 开发者模式兑换码：仅本机存档生效，不跟随排行榜账号 */
 function syncDev(){
- var s=$('devState');if(s)s.textContent=ST.dev?'已解锁 · 开发者头衔已启用':'未解锁 · 输入兑换码';
+ var s=$('devState');if(s)s.textContent=ST.dev?'已解锁 · 开发者头衔已启用 · 全部内容已开放':'未解锁 · 输入兑换码';
  var b=$('bRedeem');if(b)b.textContent=ST.dev?'已解锁':'兑换';
  var inp=$('redeemIn');if(inp){inp.disabled=!!ST.dev;if(ST.dev)inp.value=''}}
 function redeemCode(){
@@ -4466,6 +4467,7 @@ function tierPk(){return tierOf(ST.xpm)}
 function rankPk(){return rankOf(ST.xpm)}
 function gunOk(id){var o=WM[id];if(!o)return false;
  if(WP.indexOf(o)<0)return false;   /* v20：已从军械库删除的枪不再可用 */
+ if(ST.dev)return true;             /* v152：开发者模式——全部枪械直接可用 */
  if(RANGEMODE)return true;          /* 训练场：全部枪械开放 */
  /* v63：国产枪不再因通关剧情自动全解锁；只有剧情任务临时配发时例外。 */
  if(/国产/.test(o.cn||'')&&G&&L&&L.cfg&&L.cfg.recruit&&G.phase==='live')return true;
@@ -7461,7 +7463,7 @@ function beltCapAtRank(r){
 function nextBeltRank(r){
  for(var i2=r+1;i2<RKLAD.length;i2++)if(beltCapAtRank(i2)>beltCapAtRank(i2-1))return i2;
  return -1}
-function beltCap(){return beltCapAtRank(rankPk())}
+function beltCap(){if(ST.dev)return BELT_MAX;return beltCapAtRank(rankPk())}
 function beltCounts(){var b=beltList(),cap=beltCap(),o={frag:0,stun:0},i,id;
  for(i=0;i<cap;i++){id=b[i];if(id&&o[id]!=null)o[id]++}
  return o}
@@ -15465,6 +15467,16 @@ var PATCHES=[
    "QBS-09：有效视野中幅提升，取消 8 发延长枪管，弹丸散布在任何状态下都低于其他霰弹枪，伤害小幅提升。",
    "QSZ-92G：取消 19 发弹匣，初始移速小幅下调；格洛克 19：15 发弹匣改为 25 发，19 发加长保留且换弹更快，伤害小幅下调。"
   ]
+ },
+ {
+  "v": 152,
+  "d": "2026-12-06",
+  "t": "开发者模式 · 全内容解锁实装",
+  "items": [
+   "已兑换开发者模式的账号，登录后自动开放全部内容：全部枪械（不看军衔）、全部改件与弹匣（不看专精等级）、全部任务与 QTE 关卡、全部英雄队员与「联合编队」。",
+   "战术腰封直接给到 4 格，行动密档的全部条目直接可读，训练场/靶场/剧情回放不再有前置条件。",
+   "不需要重新兑换或修改存档：开发者标记已经写进老存档的 dv 字段，进入游戏即生效；设置页的开发者状态文案也同步改成「全部内容已开放」。"
+  ]
  }
 ];
 function pushPatchMail(){
@@ -15636,12 +15648,14 @@ function opInfo(op){
       ['专长 · 强袭','护甲 +18 · 移速 +4% · 据枪精度 +18% · 后坐 −8%'],
       ['专属装备','QBZ-191 与国产枪族（剧情解锁后可用）']]};
 }
-function olUnlocked(op){return op==='grey'?ST.hero2===1:(op==='duo'?ST.duo===1:ST.hero===1)}
+function olUnlocked(op){if(ST.dev)return true;return op==='grey'?ST.hero2===1:(op==='duo'?ST.duo===1:ST.hero===1)}
 function olLoad(){return OLOP==='grey'?heroLoadOf2():heroLoadOf()}
 function olSetSlot(i,id){
  if(OLOP==='grey'){setHeroSlot2(i,id);renderOpLoad();return}
  var h=heroLoadOf().slice();h[i]=id;ST.heroLoad=h;save();renderOpLoad()}
 function openOpLoad(op){
+ /* v152：英雄编队界面在当前版本已下架，开发者点进来时给提示而不是报错 */
+ if(!$('sOpLoad')){toast('英雄编队界面在当前版本未开放',2200);return}
  if(!olUnlocked(op)){
   toast(op==='grey'?'通关机场后解锁「格雷」':(op==='duo'?'看完第三章后解锁「联合编队」':'完成机场行动后解锁「燕锋」'),2800);return}
  OLOP=op;show('sOpLoad');setScr('opload');renderOpLoad()}
@@ -15681,7 +15695,7 @@ function renderOpLoad(){
 function renderOpRow(){
  var n=$('bOpNorm'),y=$('bOpHero'),g=$('bOpGrey'),duo=$('bOpDuo');
  if(!n||!y||!g)return;
- var unY=ST.hero===1,unG=ST.hero2===1,unD=ST.duo===1,op=curOp();
+ var unY=!!ST.dev||ST.hero===1,unG=!!ST.dev||ST.hero2===1,unD=!!ST.dev||ST.duo===1,op=curOp();
  if(op!=='norm'&&ST.op!==op)ST.op=op;
  n.classList.toggle('on',op==='norm');
  y.classList.toggle('on',op==='yan');y.classList.toggle('lock',!unY);
@@ -16641,16 +16655,18 @@ function heroQuota(){ST.hu=ST.hu||{d:'',left:3};
  var d=cstDay();if(ST.hu.d!==d){ST.hu={d:d,left:3};save()}
  return ST.hu}
 function openHero(){
- if(ST.hero!==1&&ST.hero2!==1){toast('英雄队员尚未编入序列：先完成机场行动',3000);return}
+ if(!$('sHero'))return;
+ if(!ST.dev&&ST.hero!==1&&ST.hero2!==1){toast('英雄队员尚未编入序列：先完成机场行动',3000);return}
  show('sHero');setScr('hero');renderHero()}
 function renderHero(){if(!$('heroList'))return;var q=heroQuota();
  $('hqLeft').textContent=q.left;
  var l=$('heroList');l.innerHTML='';
- if(ST.hero!==1&&ST.hero2!==1){
+ var dvl=!!ST.dev;   /* v152：开发者直接看到全部英雄与武器 */
+ if(!dvl&&ST.hero!==1&&ST.hero2!==1){
   var nk=mk('div','note');
   nk.textContent='尚未完成机场行动：完成后，「燕锋」会被调遣至你的作战序列，并开放三武器槽。';
   l.appendChild(nk);return}
- if(ST.hero===1){
+ if(dvl||ST.hero===1){
  /* 三武器槽：两主一副，进局后按 1 / 2 / 3 切换 */
  var hl=heroLoadOf(),slots=['主武器一','主武器二','副武器'];
  slots.forEach(function(lb,i){
@@ -16662,7 +16678,7 @@ function renderHero(){if(!$('heroList'))return;var q=heroQuota();
  l.appendChild(tip);
  }
  /* 格雷：SAS 指挥官，通关机场后编入 */
- if(ST.hero2===1){
+ if(dvl||ST.hero2===1){
   var h2=heroLoadOf2(),nm2=['主武器一','主武器二','副武器'];
   var hd2=mk('div','note');hd2.style.marginTop='10px';
   hd2.textContent='英雄队员 · 格雷（SAS 第22特别空勤团指挥官）';l.appendChild(hd2);
@@ -16952,6 +16968,7 @@ function renderGunParts(w){
 }
 function renderGunMst(w){
  var el=$('gunMst');if(!el||!w)return;
+ if(ST.dev){el.innerHTML='专精 <b style="color:#e2a93e">开发者</b> · 全部改件与弹匣已解锁（每 5 名升 1 级仍会记录）';return}
  var lv=mstLv(w.id),kk=mstKill(w.id),nx=mstNext(w);
  el.innerHTML='专精 <b style="color:#e2a93e">Lv '+lv+'</b> · 这把枪已击倒 <b>'+kk+'</b> 名步兵'+
   (nx?(' · 再 '+Math.max(0,(lv+1)*MST_KILL-kk)+' 名解锁「'+esc(mstName(w,nx))+'」'):' · 改件已全部解锁')+
