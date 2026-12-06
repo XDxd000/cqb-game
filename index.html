@@ -1997,7 +1997,7 @@ table.rt td:last-child{text-align:right;font-weight:600}
     <span class="chip"><b id="chipW">22</b> 把枪械</span>
     <span class="chip"><b id="chipR">14</b> 级军衔</span>
     <span class="chip">UNF 快反</span>
-    <span class="chip cy" id="chipVer">V156</span>
+    <span class="chip cy" id="chipVer">V157</span>
   </div>
   <p class="bootLead">联合政府组建的 UNF（Unified Nations Force）全球快速反应部队，专门进入危机爆发的第一线：人质事件、城市失控、交通枢纽封锁、爆炸物威胁。你是一名刚完成选拔的 UNF 新兵，编入第 5 特遣队。完成任务、积累军功、晋升军衔，早日成为 UNF 特种作战分队的中坚力量。</p>
   <div class="bootDev">
@@ -2243,7 +2243,7 @@ table.rt td:last-child{text-align:right;font-weight:600}
 
     <div class="gunPanel armSide">
       <h3>属性 · 改装实时结算</h3>
-      <div class="armHint">后坐控制越高，子弹散布越小；移动散布越低，移动射击越准；倍镜越大视野越远，移速与移动散布都会变差。</div>
+      <div class="armHint">后坐控制越高，子弹散布越小；移动散布越低，移动射击越准；倍镜越大视野越远，移速与移动散布都会变差；枪托在后坐、移速、移动散布与据枪移速之间做取舍。</div>
       <div class="gunStats" id="gunStats"></div>
       <h3 style="margin-top:12px">改装槽位</h3>
       <div id="gunSlots"></div>
@@ -2665,18 +2665,18 @@ w({id:'p90',n:'FN P90',cls:'smg',cn:'个人防卫武器 PDW',g:'▤',
  dmg:18,rpm:1000,cap:50,rl:2.9,sp:.034,bs:1250,rn:1500,au:1,kk:.65,mb:.05,pen:1,pl:1}),
 w({id:'m870',n:'Remington 870（M870-1）',cls:'shotgun',cn:'泵动霰弹枪',g:'▥',
  mk:'Remington Arms Company（美国·纽约州 伊里昂；军用型 M870-1）',
- cal:'12 号铅径（18.5 mm），2 3/4 in 弹膛',rt:'手动泵动，实用射速取决于射手（约 4 发/分）',
+ cal:'12 号铅径（18.5 mm），2 3/4 in 弹膛',rt:'手动泵动，熟练射手约 60–80 发/分（本作取上限 80）',
  mg:'管状弹仓 7+1（军用型可扩至 9–10 发）',br:'533 mm（21 in）',mz:'约 400 m/s（00 号鹿弹，近似值）',
  rg:'约 20–50 m（取决于喉缩与弹种）',wt:'空枪 3.6 kg；全长 1060 mm',
  it:'1950 年问世的经典泵动枪，1966 年美国海军陆战队对比试验后选定为制式。结构极简、故障率极低，破门与近距离制止力首选。',
- dmg:14,rpm:60,cap:7,rl:3.0,sp:.145,bs:1050,rn:600,au:0,kk:3.0,mb:.02,pen:0,pl:8}),
+ dmg:14,rpm:80,cap:7,rl:3.0,sp:.145,bs:1050,rn:600,au:0,kk:3.0,mb:.02,pen:0,pl:8}),
 w({id:'benelli',n:'Benelli M4 Super 90（XM1014）',cls:'shotgun',cn:'半自动战术霰弹枪',g:'▥',
  mk:'Benelli Armi SpA（意大利·乌尔比诺）；美军型与 HK USA 联合供货',
  cal:'12 号铅径，兼容 70／76 mm 弹',rt:'ARGO 双活塞导气半自动，约 240–300 发/分',
  mg:'管状弹仓 7+1',br:'470 mm（18.5 in）',mz:'408 m/s',
  rg:'约 50 m（55 yd）',wt:'空枪约 3.8 kg；全长 889–1010 mm（伸缩枪托）',
  it:'1999 年在 14 种竞标样枪中胜出，成为美军三军战术霰弹枪计划（JSCS）产物并被海军陆战队列装。半自动连发 + 自清洁导气，走廊清剿利器。',
- dmg:13,rpm:230,cap:7,rl:2.6,sp:.132,bs:1080,rn:640,au:1,kk:2.4,mb:.04,pen:0,pl:8}),
+ dmg:11,rpm:230,cap:7,rl:2.6,sp:.132,bs:1080,rn:640,au:1,kk:2.4,mb:.04,pen:0,pl:8}),
 w({mapOnly:1,id:'spas12',n:'Franchi SPAS-12',cls:'shotgun',cn:'多功能自动霰弹枪',g:'▥',
  mk:'Luigi Franchi SpA（意大利·布雷西亚）',
  cal:'12 号铅径',rt:'导气半自动／泵动双模式可切换，半自动约 240–300 发/分',
@@ -2915,6 +2915,7 @@ function attOf(k){
 var MSLOT=[{k:'muz',n:'枪口',h:'消焰 · 补偿 · 制退 · 延长 · 助退'},
  {k:'optic',n:'瞄具',h:'红点 · 2 倍 · 4 倍'},
  {k:'grip',n:'前握把',h:'后坐 · 移速 · 移动散布'},
+ {k:'stock',n:'枪托',h:'后坐 · 移速 · 移动散布 · 据枪移速'},
  {k:'mag',n:'弹匣',h:'真实弹匣 · 容量 / 换弹 / 重量'}];
 /* 每个槽位的配件：rq=解锁军衔。瞄具倍率越高：视野加得越多、移速掉得越多。 */
 var MP={
@@ -2933,7 +2934,12 @@ var MP={
   {n:'斜角握把',d:'后坐控制小幅提升 · 移速小幅提升',ef:{rec:.93,move:1.02},rq:2},
   {n:'战术阻手器',d:'移速大幅提升 · 后坐控制中幅降低 · 移动散布中幅提高',ef:{move:1.10,rec:1.10,msp:1.10},rq:3},
   {n:'斜向前握把',d:'移速中幅降低 · 后坐控制大幅提升 · 移动散布中幅降低',ef:{move:.93,rec:.82,msp:.88},rq:4},
-  {n:'激光一体式握把',d:'腰射可见激光 · 后坐控制小幅提升 · 移速小幅降低 · 移动散布小幅降低 · 视野 +4%',ef:{rec:.95,move:.97,msp:.94,view:1.04,laser:1},rq:5}]
+  {n:'激光一体式握把',d:'腰射可见激光 · 后坐控制小幅提升 · 移速小幅降低 · 移动散布小幅降低 · 视野 +4%',ef:{rec:.95,move:.97,msp:.94,view:1.04,laser:1},rq:5}],
+ stock:[{n:'原厂枪托',d:'无修正',ef:{},rq:0},
+  {n:'蒙地卡罗式枪托',d:'后坐控制大幅提升 · 移速机动大幅降低 · 移动散布微弱降低',ef:{rec:.82,move:.90,msp:.98},rq:1},
+  {n:'战术轻型枪托',d:'移速机动中幅提高 · 移动散布微弱提高 · 后坐控制中幅降低',ef:{move:1.06,msp:1.02,rec:1.12},rq:2},
+  {n:'拇指枪托',d:'后坐控制小幅提高 · 移动散布大幅降低 · 移速机动中幅降低 · 据枪移速小幅降低',ef:{rec:.95,msp:.84,move:.93,am:.97},rq:3},
+  {n:'骨架式伸缩枪托',d:'移速机动大幅提高 · 后坐控制大幅降低 · 移动散布中幅提高 · 据枪移速中幅提高',ef:{move:1.10,rec:1.20,msp:1.08,am:1.06},rq:4}]
 };
 function mslot(k){for(var i=0;i<MSLOT.length;i++)if(MSLOT[i].k===k)return MSLOT[i];return null}
 function mdef(w){/* v110：手枪只能装弹匣；狙击枪（QBU-191 按精确射手步枪例外）不能装枪口；发射器只留瞄具 */
@@ -2942,7 +2948,7 @@ function mdef(w){/* v110：手枪只能装弹匣；狙击枪（QBU-191 按精确
  for(i=0;i<MSLOT.length;i++){k=MSLOT[i].k;
   if(w.cls==='pistol'&&k!=='mag')continue;
   if(w.cls==='sniper'&&k==='muz')continue;
-  if(w.cls==='launcher'&&(k==='muz'||k==='grip'||k==='mag'))continue;
+  if(w.cls==='launcher'&&(k==='muz'||k==='grip'||k==='mag'||k==='stock'))continue;
   out.push(k)}
  return out}
 function mlist(w,k){
@@ -2958,18 +2964,20 @@ function mhgLv(w){
  return (p&&p.hgLv)||0}
 function mlist0(w,k){return MP[k]||[]}
 function wmods(w){
- if(!w||!w.id)return {muz:0,optic:0,grip:0,mag:0};
+ if(!w||!w.id)return {muz:0,optic:0,grip:0,stock:0,mag:0};
  ST.gw=ST.gw||{};
  var m=ST.gw[w.id];
- if(!m){m={muz:0,optic:0,grip:0,mag:0};ST.gw[w.id]=m}
+ if(!m){m={muz:0,optic:0,grip:0,stock:0,mag:0};ST.gw[w.id]=m}
  /* v107：旧存档可能带着已删除槽位的序号，这里把两个保留槽位夹到合法范围 */
  m.muz=clamp(m.muz|0,0,MP.muz.length-1);
  m.optic=clamp(m.optic|0,0,MP.optic.length-1);
  m.grip=clamp(m.grip|0,0,MP.grip.length-1);
+ m.stock=clamp(m.stock|0,0,MP.stock.length-1);
  /* v150：专精没解锁的改件不能保留，退回原厂 */
  if(!mstOk(w,'muz',m.muz|0))m.muz=0;
  if(!mstOk(w,'optic',m.optic|0))m.optic=0;
  if(!mstOk(w,'grip',m.grip|0))m.grip=0;
+ if(!mstOk(w,'stock',m.stock|0))m.stock=0;
  return m}
 function mpart(w,k){if(k==='mag')return magCur(w)||{n:'—'};
  var m=wmods(w),arr=MP[k]||[],i=m[k]|0;return arr[i]||arr[0]}
@@ -3006,6 +3014,7 @@ function mstNeedLv(w,k,i){var j=mstSlotIdx(w,k,i);return j>=0?j+1:1}
 function mstOk(w,k,i){
  if(ST.dev)return true;   /* v152：开发者模式——全部改件/弹匣可用 */
  if(!w||!k)return false;
+ if(k==="stock")return true;   /* v157：枪托不占专精解锁位，四种直接可选 */
  if(k==="mag"){if((i|0)===magBase(w))return true}
  else if((i|0)<=0)return true;
  var j=mstSlotIdx(w,k,i|0);
@@ -3037,7 +3046,7 @@ function magCapPen(w,opt){
 function magPen(w){var c=magCur(w);return c?magCapPen(w,c):1}
 /* 合并当前枪所有改件效果：乘算系数 + 加算容量/重量 */
 function mfx(w){
- var out={rec:1,spr:1,msp:1,ergo:1,ads:1,view:1,hip:1,noise:1,flash:1,move:1,detect:1,cap:0,rl:1,mb:0,laser:0,dmg:1,rpm:0},ks=mdef(w),i,k,e;
+ var out={rec:1,spr:1,msp:1,ergo:1,ads:1,view:1,hip:1,noise:1,flash:1,move:1,am:1,detect:1,cap:0,rl:1,mb:0,laser:0,dmg:1,rpm:0},ks=mdef(w),i,k,e;
  for(i=0;i<ks.length;i++){k=ks[i];
   var p=mpart(w,k);e=p&&p.ef;if(!e)continue;
   for(var q in e){
@@ -3063,10 +3072,10 @@ function modGun(o){
 function attFx(){
  var w=(G&&G.p&&G.p.guns)?cur().w:WM[ST.sel];
  if(!w)w=WM.hk416;
- var f=mfx(w),out={ads:1,view:1,ergo:1,recoil:1,hip:1,auto:1,noise:1,flash:1,detect:1,move:1,msp:1,laser:0,dmg:1,rpm:0};
+ var f=mfx(w),out={ads:1,view:1,ergo:1,recoil:1,hip:1,auto:1,noise:1,flash:1,detect:1,move:1,am:1,msp:1,laser:0,dmg:1,rpm:0};
  out.recoil=f.rec;out.ads=f.ads;out.view=f.view;out.ergo=f.ergo;out.hip=f.hip;
  out.noise=f.noise;out.flash=f.flash;out.move=f.move;out.detect=f.detect;
- out.spr=f.spr;out.mb=f.mb;out.msp=f.msp;out.laser=f.laser;out.dmg=f.dmg;out.rpm=f.rpm;
+ out.spr=f.spr;out.mb=f.mb;out.msp=f.msp;out.am=f.am;out.laser=f.laser;out.dmg=f.dmg;out.rpm=f.rpm;
  return out}
 /* SECTION: data-meta */
 (function(){var AP={m4a1:[.48,0,0],hk416:[.5,0,0],scarl:[.52,2,0],ak12:[.55,0,0],
@@ -3207,6 +3216,8 @@ var ERGO_BASE={pistol:1.20,smg:1.05,shotgun:.95,rifle:.90,sniper:.55,launcher:.7
 /* v151：MP5 移动散布小幅提高；XM1014 移动散布小幅提高；
    QBS-09 的移动散布压到所有霰弹枪之下（任何状态下弹丸都比别人集中）。 */
 (function(){var O={mp5:1.17,benelli:1.43,qbs09:.95};for(var id in O)if(WM[id])WM[id].moveK=O[id]})();
+/* v157：M870 移动散布微弱降低（1.35 → 1.31）；P90 初始移动散布小幅减弱（1.10 → 1.04） */
+(function(){var O={m870:1.31,p90:1.04};for(var id in O)if(WM[id])WM[id].moveK=O[id]})();
 /* v151：P90 有效视野小幅下调；MP7 小幅提高；QBS-09 中幅提升 */
 (function(){var O={p90:.95,mp7a2:1.05,qbs09:1.12};for(var id in O)if(WM[id])WM[id].vr=Math.round(WM[id].vr*O[id])})();
 /* SECTION: recoil v75 后坐力机制
@@ -3223,7 +3234,7 @@ var RC_T={
  /* 7.62 / 6.8 全威力步枪：明显更大 */
  ak12:1.18,scarh:1.58,spear:1.46,
  /* 冲锋枪：最低 */
- mp5:.57,p90:.46,mp7a2:.53,type79:.65,qcw05:.88,   /* v151：全 SMG 小幅削弱；05 式改到低于所有 SMG、略高于所有步枪 */
+ mp5:.57,p90:.72,mp7a2:.53,type79:.65,qcw05:.88,   /* v151：全 SMG 小幅削弱；05 式改到低于所有 SMG、略高于所有步枪 */
  /* 霰弹枪：一次多弹丸，后坐最猛的一类 */
  m870:1.64,benelli:1.61,spas12:1.66,qbs09:1.62,   /* v151：M870 小幅加强；XM1014 微弱削弱 */
  /* 狙击枪：单发为主，扫射累积小，但开火减速最重 */
@@ -10494,7 +10505,7 @@ function updatePlayer(dt){var p=G.p,i;
  if(p.aim&&aw.cls==='launcher')p.run=0;
  var spr=0;if(p.run&&ml>.2){if(p.sT>0){spr=1;p.sT-=dt}else{p.run=0}}
  if(!p.run)p.sT=Math.min(2.4,p.sT+dt*1.4);
- var adsMove=aw.cls==='launcher'?0:(aw.cls==='sniper'?.34:.6);
+ var adsMove=(aw.cls==='launcher'?0:(aw.cls==='sniper'?.34:.6))*(mfx(aw).am||1);
  /* v75：开火减速按当前武器后坐力实时计算；与据枪、疾跑、受击叠乘。 */
  p.fireMoveT=Math.max(0,(p.fireMoveT||0)-dt);
  var fireK=(p.fireMoveT>0)?(1-rcMoveSlow(aw)*(p.recK||1)*(p.aim?.85:1)):1;
@@ -15539,6 +15550,22 @@ var PATCHES=[
    "修复「冲锋枪后坐控制永远是 100%」：军械库那条属性条原来按步枪量程换算，冲锋枪后坐系数本就低于量程下限，直接顶满；现在改成对数映射，并直接显示控制倍数（如 ×1.75 → 装制退器后 ×2.19）。",
    "同时修复一个实战问题：散布计算里后坐系数的下限原为 0.72，冲锋枪（0.46~0.65）装任何降后坐改件都会被这个下限吞掉，等于白装；现在下限放宽到 0.40，制退器/消焰器对冲锋枪的散布也真正生效。"
   ]
+ },
+ {
+  "v": 157,
+  "d": "2026-12-06",
+  "t": "枪托系统 · 霰弹枪与 P90 数值调整",
+  "items": [
+   "改枪界面新增「枪托」槽位，四种枪托直接可选、不占专精解锁位（手枪与发射器没有枪托）。",
+   "蒙地卡罗式枪托：后坐控制大幅提升、移速机动大幅降低、移动散布微弱降低。",
+   "战术轻型枪托：移速机动中幅提高、移动散布微弱提高、后坐控制中幅降低。",
+   "拇指枪托：后坐控制小幅提高、移动散布大幅降低、移速机动中幅降低、据枪时移速小幅降低。",
+   "骨架式伸缩枪托：移速机动大幅提高、后坐控制大幅降低、移动散布中幅提高、据枪时移速中幅提高。",
+   "军械库属性条新增「据枪移速」，据枪状态下的移动速度会随枪托实时变化。",
+   "XM1014 单颗弹丸伤害 13 → 11（一发 8 颗弹丸合计约 −15%）。",
+   "M870 射速 60 → 80 发/分，移动散布 1.35 → 1.31（微弱降低）。",
+   "P90 后坐力控制大幅削弱（后坐系数 0.46 → 0.72，控制倍数 2.17 → 1.39），初始移动散布小幅减弱（1.10 → 1.04）。"
+  ]
  }
 ];
 function pushPatchMail(){
@@ -16957,30 +16984,32 @@ function gstats(w,fx){
  var mg=magGun(w);
  return {rec:1/((w.rc||1)*fx.rec),
   mvspr:(w.moveK||1.6)*fx.msp,
-  mob:mobBase(w)*fx.move,
+  mob:mobBase(w)*fx.move,am:(fx.am||1),
   view:(w.vr||500)*fx.view,
   cap:Math.max(1,Math.round(mg.cap*(1+fx.cap))),
   wt:3.4+fx.mb,rl:mg.rl*fx.rl}}
 var BARS=[['rec','后坐控制',function(v){/* v156：改成对数映射，冲锋枪的后坐优势不会再被顶到 100% 而看不出改装 */var q=Math.max(.05,v);return clamp((Math.log(q)-Math.log(.45))/(Math.log(3.2)-Math.log(.45)),0,1)}],
  ['mvspr','移动散布',function(v){return clamp(1-(v-1)/4,0,1)}],
  ['mob','移速机动',function(v){return clamp((v-.80)/.34,0,1)}],
+ ['am','据枪移速',function(v){return clamp((v-.88)/.24,0,1)}],
  ['view','有效视野',function(v){return clamp(v/1500,0,1)}],
  ['cap','弹匣容量',function(v){return clamp(v/50,0,1)}]];
 function renderGunStats(w){
- var f=mfx(w),b=gstats(w,{rec:1,spr:1,msp:1,ergo:1,ads:1,view:1,hip:1,noise:1,flash:1,move:1,detect:1,cap:0,rl:1,mb:0,laser:0}),c=gstats(w,f),h='',i;
+ var f=mfx(w),b=gstats(w,{rec:1,spr:1,msp:1,ergo:1,ads:1,view:1,hip:1,noise:1,flash:1,move:1,am:1,detect:1,cap:0,rl:1,mb:0,laser:0}),c=gstats(w,f),h='',i;
  for(i=0;i<BARS.length;i++){var k=BARS[i][0],nm=BARS[i][1],fn=BARS[i][2],
   vb=fn(b[k]),vc=fn(c[k]),up=vc>vb+.001,dn=vc<vb-.001,dl;
   if(k==='cap')dl=Math.round(c[k])+' 发';
   else if(k==='view')dl=Math.round(c[k])+'px';
   else if(k==='mob')dl=(c[k]>=1?'+':'')+Math.round((c[k]-1)*100)+'%';
   else if(k==='mvspr')dl='×'+c[k].toFixed(2);
+  else if(k==='am')dl='×'+c[k].toFixed(2);
   else if(k==='rec')dl='×'+c[k].toFixed(2);   /* v156：显示控制倍数 */
   else dl=Math.round(vc*100)+'%';
   h+='<div class="gst"><b>'+nm+'</b><span class="gbar"><i class="'+(up?'up':dn?'dn':'')+'" style="width:'+Math.round(vc*100)+'%"></i></span>'+
    '<span class="dl">'+dl+'</span></div>'}
  $('gunStats').innerHTML=h;
  var nn=modCount(w),mobPct=Math.round((c.mob-1)*100);
- $('gunWt').textContent=gunDmgRpmText(w)+' · 弹匣 '+magCur(w).n+' · 已装 '+nn+' 个改件 · 移速 '+(mobPct>=0?'+':'')+mobPct+'%（枪口 / 握把 / 瞄具 / 弹匣修正）';
+ $('gunWt').textContent=gunDmgRpmText(w)+' · 弹匣 '+magCur(w).n+' · 已装 '+nn+' 个改件 · 移速 '+(mobPct>=0?'+':'')+mobPct+'%（枪口 / 握把 / 枪托 / 瞄具 / 弹匣修正）';
  $('gunFx').textContent=gunFxText(w,f);
 }
 function gunFxText(w,f){
@@ -16993,6 +17022,8 @@ function gunFxText(w,f){
  if(f.move>1.01)out.push('移速 +'+Math.round((f.move-1)*100)+'%');
  if(f.msp<.99)out.push('移动散布 −'+((1-f.msp)*100|0)+'%');
  if(f.msp>1.01)out.push('移动散布 +'+((f.msp-1)*100|0)+'%');
+ if(f.am<.995)out.push('据枪移速 −'+Math.round((1-f.am)*100)+'%');
+ if(f.am>1.005)out.push('据枪移速 +'+Math.round((f.am-1)*100)+'%');
  if(f.cap>0)out.push('容量 +'+Math.round(f.cap*100)+'%');
  if(f.rl<.99)out.push('换弹 '+Math.round(f.rl*100)+'%');
  if(f.rl>1.01)out.push('换弹 +'+Math.round((f.rl-1)*100)+'%');
@@ -17035,7 +17066,7 @@ function renderGunMst(w){
  var lv=mstLv(w.id),kk=mstKill(w.id),nx=mstNext(w);
  el.innerHTML='专精 <b style="color:#e2a93e">Lv '+lv+'</b> · 这把枪已击倒 <b>'+kk+'</b> 名步兵'+
   (nx?(' · 再 '+Math.max(0,(lv+1)*MST_KILL-kk)+' 名解锁「'+esc(mstName(w,nx))+'」'):' · 改件已全部解锁')+
-  ' · 解锁顺序 弹匣 → 瞄具 → 枪口 → 前握把'+
+  ' · 解锁顺序 弹匣 → 瞄具 → 枪口 → 前握把 · 枪托无需解锁'+
   ' · 每 '+MST_KILL+' 名升 1 级'}
 function renderGun(){
  var w=gsel();if(!w||!$('gunSlots'))return;
@@ -17429,7 +17460,7 @@ function drawGunSide(w){
  g.textAlign='left';g.fillStyle='#8ea3b2';g.font='11px sans-serif';
  g.fillText(w.n+'  ·  '+gunClsName(cls),x0,y0+CH*.38);
  g.textAlign='right';g.fillStyle='#6f8494';g.font='10px sans-serif';
- g.fillText('可改 '+mdef(w).length+' 槽 · 属性 5 条',x0+L,y0+CH*.38);
+ g.fillText('可改 '+mdef(w).length+' 槽 · 属性 '+BARS.length+' 条',x0+L,y0+CH*.38);
  var calTxt=String(w.cal||'').replace(/（[^）]*）/g,'').replace(/\s+/g,' ').slice(0,30);
  g.textAlign='left';g.fillStyle='#5d7181';g.fillText(calTxt,x0,y0+CH*.38+12);
 }
