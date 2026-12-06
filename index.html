@@ -334,7 +334,7 @@ body.noc #hud,body.noc #hud *{cursor:none}
 .promoLine{margin:2px 0 12px;padding:9px 12px;border:1px solid #1e2b34;border-left:2px solid #a8dcff;
  border-radius:5px;background:rgba(14,22,28,.7);font-size:11.5px;color:#9db4c4;line-height:1.7}
 .promoLine b{color:#dff0fa}
-/* 更新公告列表：图标 + 序号 + 正文 */
+/* 更新邮件列表：图标 + 序号 + 正文 */
 .ptList{margin:6px 0 4px}
 .ptLi{display:flex;gap:10px;padding:8px 0;border-bottom:1px solid #17222a;font-size:12px;line-height:1.8;color:#a8bcc9}
 .ptLi:last-child{border-bottom:0}
@@ -1001,6 +1001,29 @@ body.touch #touch.on{display:block}
 .rwRow.now{background:rgba(226,169,62,.08);box-shadow:inset 2px 0 0 var(--amber)}
 .rwRow.now b{color:#f0d890}
 .rwRow.peak:not(.now) b{color:#e2c47a}
+/* v138 军衔详情页：从军械库移出，改挂到情报桌左下角的玩家信息铭牌 */
+#sRank .wrap{max-width:980px}
+#sRank .rankCard{margin-top:10px;background:rgba(8,12,15,.66);backdrop-filter:blur(2px)}
+.rankSecT{display:flex;align-items:baseline;gap:10px;margin:18px 0 0;font-size:12px;letter-spacing:.16em;color:#d8c48c}
+.rankSecT span{font-size:10px;color:#7f939f;letter-spacing:.06em}
+.rankSecT:before{content:'';flex:0 0 14px;height:1px;background:#8a6f2f;transform:translateY(-3px)}
+.rankPromo{display:grid;gap:5px;margin-top:10px}
+.rpItem{display:flex;align-items:center;gap:10px;padding:7px 10px;border:1px solid #1d2831;
+ background:rgba(255,255,255,.018);font-size:11.5px;line-height:1.5}
+.rpItem b{color:#d8c48c;min-width:70px;font-weight:600;letter-spacing:.04em}
+.rpItem span{color:#8ba0ae;font-size:10.5px;white-space:nowrap}
+.rpItem em{font-style:normal;color:#93ac6d;margin-left:auto;text-align:right;font-size:10.5px;
+ flex:1 1 auto;min-width:0}
+.rpItem.cur{border-color:rgba(226,169,62,.42);background:rgba(226,169,62,.07)}
+.rpItem.cur b{color:#f0d890}
+@media(max-width:720px){
+ .rankRail{overflow-x:auto;padding-bottom:5px}
+ .rankStep{flex:0 0 58px}
+ .rpItem{flex-wrap:wrap;gap:4px 10px}
+ .rpItem em{margin-left:0;text-align:left;flex:1 1 100%}
+}
+#sSquad .pbadge{cursor:default}
+#sSquad .pbadge:hover{border-color:#6b5a2e;box-shadow:0 0 18px rgba(226,169,62,.16)}
 .lvRail{display:flex;gap:8px;margin:0 0 12px;flex-wrap:wrap}
 .lvStep{flex:1 1 130px;min-width:0;border:1px solid #1d2831;border-radius:4px;padding:8px 10px;
  background:rgba(14,20,26,.6);position:relative;overflow:hidden}
@@ -1451,6 +1474,11 @@ table.rt td:last-child{text-align:right;font-weight:600}
 .wrTag .tgN span{color:#a98f61;font-size:10.5px}
 .wrTag .tgBar{width:118px;height:3px;background:rgba(255,255,255,.09);overflow:hidden}
 .wrTag .tgBar u{display:block;height:100%;width:0;background:linear-gradient(90deg,#7fa25c,#e2a93e)}
+.wrTag{font-family:inherit}
+.wrTag .tgGo{width:20px;height:20px;flex:0 0 20px;border-radius:50%;border:1px solid rgba(226,180,90,.55);
+ display:grid;place-items:center;font-size:12px;line-height:1;color:#efc977;
+ background:radial-gradient(circle,rgba(226,180,90,.16),rgba(226,180,90,0) 72%)}
+.wrTag:hover .tgGo{border-color:#ffd98a;color:#fff3d0;box-shadow:0 0 12px rgba(226,180,90,.35)}
 /* 小队整备 / 行动密档 */
 .sqTop,.archTop{display:flex;align-items:flex-end;justify-content:space-between;gap:14px;flex-wrap:wrap}
 .sqTop h2,.archTop h2{margin:3px 0 0;font-size:clamp(20px,3.1vw,30px);letter-spacing:.1em;color:#ecdfc2;font-weight:700}
@@ -2025,10 +2053,11 @@ table.rt td:last-child{text-align:right;font-weight:600}
     </button>
   </div>
   <div class="wrFoot">
-    <div class="wrTag">
+    <button class="wrTag" id="bRankTag" title="军衔详情 · 晋升过程与军衔解锁表">
       <svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 4 L23.4 12.9 L32.9 13.5 L25.5 19.5 L27.9 28.9 L20 23.8 L12.1 28.9 L14.5 19.5 L7.1 13.5 L16.6 12.9 Z"/></svg>
       <span class="tgM"><span class="tgN"><b id="wrTagN">新兵</b><span id="wrTagR">列兵</span></span><span class="tgBar"><u id="wrTagF"></u></span></span>
-    </div>
+      <span class="tgGo" aria-hidden="true">›</span>
+    </button>
     <button class="wrBtn" id="bArsenal" title="军械库 · 小队整备"><svg aria-hidden="true"><use href="#ic-ars"/></svg><b>军械库</b></button>
     <button class="wrBtn" id="bBoard" title="全服排行榜"><svg aria-hidden="true"><use href="#ic-award"/></svg><b>排行</b></button>
     <button class="wrBtn" id="bMail" title="邮件 · 行动报告"><svg aria-hidden="true"><use href="#ic-mail"/></svg><b>邮件</b><i class="ddot" id="mailDot">0</i></button>
@@ -2043,7 +2072,7 @@ table.rt td:last-child{text-align:right;font-weight:600}
   </div>
 </section>
 
-<!-- SECTION: markup-squad v135 战争鬣犬 · 小队整备（原主菜单的军衔/难度/功能入口都收进这里） -->
+<!-- SECTION: markup-squad v138 小队整备（军衔详情已移到情报桌左下角；难度/装备/手册留在这里） -->
 <section class="screen" id="sSquad">
   <canvas class="wrCv" id="sqCv" aria-hidden="true"></canvas>
   <div class="wrScrim" aria-hidden="true"></div>
@@ -2052,20 +2081,18 @@ table.rt td:last-child{text-align:right;font-weight:600}
       <div>
         <div class="eyebrow">SQUAD · LOADOUT</div>
         <h2>小队整备</h2>
-        <p>军衔、难度、装备与支援都在这里；所有行动由你单人执行。</p>
+        <p>难度、装备与支援都在这里；军衔详情回到作战室左下角的身份铭牌。</p>
       </div>
       <button class="btn" id="bSqBack">‹ 返回作战室</button>
     </div>
     <div class="pbar">
-      <button class="pbadge" id="bRank" aria-expanded="false" title="点击展开军衔阶梯"></button>
+      <span class="pbadge" id="bRank" title="当前军衔徽章"></span>
       <div class="pinfo">
         <div class="pname"><b id="pName">新兵</b><span class="prk" id="pRank">列兵</span><span class="pkc" id="pPeak"></span></div>
         <div class="pxp"><span class="pbarIn"><i id="pFill"></i></span><span class="pn" id="pXp">0 / 300</span></div>
         <div class="pnext" id="pNext">距 <b>上等兵</b> 还需 300 分</div>
       </div>
-      <button class="pmore" id="bRank2">军衔详情 ▾</button>
     </div>
-    <div class="rankCard hidden" id="rankCard"></div>
     <div class="actRow">
       <div class="iconBar">
         <button class="ic" id="bHelp" title="作战手册"><svg><use href="#ic-book"/></svg><span>手册</span></button>
@@ -2088,6 +2115,21 @@ table.rt td:last-child{text-align:right;font-weight:600}
       <div class="sqBox"><b>行动进度</b><span id="sqProg">已归档 0 / 9</span><i>任务简报 → 九区地图 → 红头文件</i></div>
       <button class="sqGo" id="bSqArs">打开军械库 ›</button>
     </div>
+  </div>
+</section>
+
+<!-- SECTION: markup-rank v138 军衔详情（从军械库移出，挂在情报桌左下角的玩家信息上） -->
+<section class="screen" id="sRank">
+  <div class="wrap">
+    <div class="sqTop">
+      <div>
+        <div class="eyebrow">RANK · PROMOTION</div>
+        <h2>军衔详情</h2>
+        <p>军衔由军衔分决定：完成行动、拿高评分、提高难度都会加分。解锁按历史最高军衔计算，掉分不会收回已解锁的枪械与腰封。</p>
+      </div>
+      <button class="btn" id="bRankBack">‹ 返回作战室</button>
+    </div>
+    <div class="rankCard" id="rankCard"></div>
   </div>
 </section>
 
@@ -2262,7 +2304,7 @@ table.rt td:last-child{text-align:right;font-weight:600}
 <section class="screen" id="sMail"><div class="wrap" style="max-width:820px">
   <div class="eyebrow">UNF FIELD INBOX · 行动报告</div>
   <h1>邮件</h1>
-  <p class="lead">每次行动结束都会收到一封<b>任务简报</b>，写清结果、用时、命中与人质；AI 小队扫荡归队会收到<b>行动报告</b>并自动结算经验。版本更新时还有一封<b>更新公告</b>。</p>
+  <p class="lead">每次行动结束都会收到一封<b>任务简报</b>，写清结果、用时、命中与人质；AI 小队扫荡归队会收到<b>行动报告</b>并自动结算经验。版本更新时还有一封<b>更新邮件</b>。</p>
   <div class="mlMeta" id="mlMeta"></div>
   <div id="mlList"></div>
   <div id="mlDetail" class="hidden"></div>
@@ -3176,7 +3218,7 @@ function rankBadgeSvg(r){var i,s='<svg viewBox="0 0 40 40" aria-hidden="true">',
  s+='<path d="M20 4 L23.4 12.9 L32.9 13.5 L25.5 19.5 L27.9 28.9 L20 23.8 L12.1 28.9 L14.5 19.5 L7.1 13.5 L16.6 12.9 Z" fill="#c8352a" stroke="#e0574a" stroke-width="1.1" stroke-linejoin="round"/>';
  for(i=0;i<n;i++)s+='<rect x="'+(20-w/2+i*4.2+0.8).toFixed(1)+'" y="31.4" width="2.6" height="5.4" rx="1" fill="#c9a24c"/>';
  return s+'</svg>'}
-/* 军衔卡片：当前等级 + 距下一级所需经验 + 下一级解锁的枪械 + 七级阶梯
+/* 军衔卡片：当前等级 + 距下一级所需经验 + 下一级解锁的枪械 + 军衔阶梯
    军衔分可因任务失败下调，但峰值 xpm 决定解锁，所以这里同时给出「历史最高」。 */
 function renderRank(){var el=$('rankCard');if(!el)return;
  var r=rankOf(ST.xp),pk=rankPk(),cur=RKLAD[r],next=RKLAD[r+1],
@@ -3207,11 +3249,29 @@ function renderRank(){var el=$('rankCard');if(!el)return;
   (nxtB>=0?(' · 下一腰封：'+RKLAD[nxtB][0]+'（'+RKLAD[nxtB][1]+' 分）'+beltCapAtRank(nxtB)+' 格'):(' · 腰封已满 '+BELT_MAX+' 格'))+
   (pk>r?(' · 当前显示 '+cur[0]):'')+'</span>';
  h+='</div></div>';
- h+='</div><div class="rankRail">';
+ h+='</div>';
+ /* 晋升过程：整页直出，当前 → 下一级 → 再往上三级 */
+ h+='<div class="rankSecT">晋升过程 <span>当前军衔 → 下一级 → 更高军衔</span></div>';
+ h+='<div class="rankRail">';
  RKLAD.forEach(function(k,i){
   h+='<div class="rankStep '+(i<r?'done':(i===r?'now':''))+
    (i===pk&&pk!==r?' peak':'')+'"><i></i>'+k[0]+'<span class="xp">'+k[1]+'</span></div>'});
- h+='</div><div class="rankWeapons"><div class="rwTitle">军衔解锁表 <span>新武器 · 战术腰封容量</span></div>';
+ h+='</div>';
+ h+='<div class="rankPromo">';
+ h+='<div class="rpItem cur"><b>'+cur[0]+'</b><span>当前军衔 · 军衔分 '+ST.xp+'</span><em>'+
+  (pk>r?('历史最高 · '+RKLAD[pk][0]+'（'+ST.xpm+' 分）'):'个人峰值')+'</em></div>';
+ var upN=0;
+ for(i2=r+1;i2<RKLAD.length&&upN<3;i2++){
+  var kw=weaponsAtXp(RKLAD[i2][1]),
+   bl=(i2>0&&beltCapAtRank(i2)>beltCapAtRank(i2-1))?('腰封 '+beltCapAtRank(i2)+' 格'):'';
+  h+='<div class="rpItem"><b>'+RKLAD[i2][0]+'</b><span>'+RKLAD[i2][1]+' 分 · 还需 '+(RKLAD[i2][1]-ST.xp)+' 分</span><em>'+
+   (kw.length?('解锁 '+kw.join(' · ')):'')+(kw.length&&bl?' · ':'')+(bl||(kw.length?'':'沿用现有腰封'))+'</em></div>';
+  upN++;
+ }
+ h+='</div>';
+ /* 军衔解锁表：全表直出，不折叠 */
+ h+='<div class="rankSecT">军衔解锁表 <span>每一级的新武器 · 战术腰封容量</span></div>';
+ h+='<div class="rankWeapons">';
  RKLAD.forEach(function(k,i){
   var wl=weaponsAtXp(k[1]);
   h+='<div class="rwRow '+(i===r?'now':'')+(i===pk?' peak':'')+'">'+
@@ -3221,7 +3281,7 @@ function renderRank(){var el=$('rankCard');if(!el)return;
  h+='<div class="rwNote"><b>枪械解锁难度</b>：列兵 → 中士 → 二级军士长 → 中尉 → 中校，每隔两级军衔解锁一批；每把枪只出现一次，上校及以后不再新增枪械。</div>';
  h+='</div>';
  return el.innerHTML=h}
-/* 顶部身份条：代号 / 当前军衔 / 进度 / 距下一级提示（军衔阶梯默认折叠） */
+/* 顶部身份条：代号 / 当前军衔 / 进度 / 距下一级提示（军衔详情已移到情报桌左下角） */
 function renderPbar(){
  var r=rankOf(ST.xp),pk=rankPk(),cur=RKLAD[r],next=RKLAD[r+1],
   pct=next?clamp((ST.xp-cur[1])/(next[1]-cur[1])*100,0,100):100;
@@ -3236,13 +3296,10 @@ function renderPbar(){
   :'已达最高军衔 <b>'+cur[0]+'</b> · 全部枪械解锁';
  var bd=$('bRank');if(bd&&bd.innerHTML.indexOf('<svg')<0)bd.innerHTML=rankBadgeSvg(pk);
  else if(bd)bd.innerHTML=rankBadgeSvg(pk)}
-function toggleRank(force){
- var el=$('rankCard'),b=$('bRank');if(!el)return;
- var open=(force===undefined||force===null)?el.classList.contains('hidden'):!!force;
- el.classList.toggle('hidden',!open);
- if(open)renderRank();
- if(b)b.setAttribute('aria-expanded',open?'true':'false');
- var m=$('bRank2');if(m)m.textContent=open?'军衔详情 ▴':'军衔详情 ▾'}
+/* v138：军衔详情从军械库搬到情报桌左下角的身份铭牌，点开整页直出、不再折叠 */
+function openRank(){
+ show('sRank');setScr('rank');renderRank();
+ var rg=$('sRank');if(rg)rg.scrollTop=0}
 function openSet(){
  show('sSet');setScr('set');
  var t=$('setApiTxt');if(t)t.textContent=lbApi()?('已接通 · '+lbApi()):'尚未接通（排行榜仅本机可见）';
@@ -12905,7 +12962,7 @@ function goMenu(){
  resetCombatFx();
  show('sMenu');setScr('menu');renderLv();
  if(typeof WRC!=='undefined'&&WRC.s>1.002)wrZoomHome()}
-function show(id){['sBoot','sMenu','sArs','sRangeLoad','sBoard','sMail','sSet','sBrief','sRes','sPause','sHelp','sKeys','sMission','sSquad','sArch','sAsk','sName','sTutDone'].forEach(function(s){var e=$(s);if(e)e.classList.remove('on')});
+function show(id){['sBoot','sMenu','sArs','sRangeLoad','sBoard','sMail','sSet','sBrief','sRes','sPause','sHelp','sKeys','sMission','sSquad','sRank','sArch','sAsk','sName','sTutDone'].forEach(function(s){var e=$(s);if(e)e.classList.remove('on')});
  if(id)$(id).classList.add('on');
  if(id==='sMenu'&&typeof wrPaintMenu==='function'){
   setTimeout(wrPaintMenu,30);
@@ -13003,7 +13060,7 @@ function syncMailBadge(){
  var n=mailUnread();
  b.textContent=n>99?'99+':(''+n);
  b.style.display=n?'inline-flex':'none'}
-/* 更新公告：版本号递增即给全体玩家投递一封更新邮件 */
+/* 更新邮件：版本号递增即给全体玩家投递一封更新邮件 */
 var PATCHES=[
  {v:1,d:'2026-11-08',t:'剧情重置 · 音效与配装重做',
   items:[
@@ -14207,12 +14264,20 @@ var PATCHES=[
             '排行榜、邮件连同图标一起移出军械库，放到桌面底部「军械库」按钮旁边，一起排成一行。',
             '军械库界面里原有的军械库图标入口删掉，只保留「打开军械库 ›」这一个入口。'
            ]},
+          {v:138,d:'2026-12-06',t:'军衔详情移回作战室 · 更新邮件改名',
+           items:[
+            '军械库里的「军衔详情」整块移出，改挂到情报桌左下角的玩家信息铭牌上：点铭牌直接进入军衔详情页。',
+            '军衔详情页不再折叠：一进去就同时展开晋升过程（当前军衔、距下一级还差多少分、晋升后解锁什么）和完整军衔解锁表（每一级的分数、新武器、腰封格数）。',
+            '「更新公告」改名为「更新邮件」；以后没写明改动内容的版本，邮件正文只显示「修复了一些已知问题」。'
+           ]},
         ];
 function pushPatchMail(){
  var pv=ST.pv|0,p=null,i;
  for(i=0;i<PATCHES.length;i++)if(PATCHES[i].v>pv)p=PATCHES[i];
  if(!p)return;
- addMail({kind:'patch',v:p.v,title:p.t,date:p.d,items:p.items});
+ /* v138：更新邮件不再强求写改动；没写明内容就只说修复了一些已知问题 */
+ var its=(p.items&&p.items.length)?p.items:['修复了一些已知问题'];
+ addMail({kind:'patch',v:p.v,title:p.t,date:p.d,items:its});
  ST.pv=p.v;save();syncMailBadge()}
 function fmtTs(t){
  var d=new Date(t);
@@ -14242,10 +14307,10 @@ function renderMail(){
   h+='<button class="mlItem'+(m.r?'':' un')+'" data-i="'+i+'">'+
    '<span class="mlIc">'+(m.kind==='patch'?'✦':(isM?'▤':(m.kind==='sweep'?'▣':'✉')))+'</span>'+
    '<span class="mlMid"><b>'+esc(m.kind==='patch'?m.title:m.nm)+'</b><i>'+
-    (m.kind==='patch'?('更新公告 · '+esc(m.date||'')+' · v'+(m.v||1)):
+    (m.kind==='patch'?('更新邮件 · '+esc(m.date||'')+' · v'+(m.v||1)):
      (isM?(esc(m.code)+' · '+esc(m.diff||'')+' · '+(m.win?'完成':'失败')):(esc(m.code)+' · 行动报告')))+
    '</i></span>'+
-   '<span class="mlRt">'+(m.kind==='patch'?('告示<u>'+fmtTs(m.t)+'</u>'):
+   '<span class="mlRt">'+(m.kind==='patch'?('邮件<u>'+fmtTs(m.t)+'</u>'):
     (isM?((m.win?'+':'')+(m.sc|0)+'<u>'+fmtTs(m.t)+'</u>'):('+'+m.xp+'<u>'+fmtTs(m.t)+'</u>')))+'</span></button>'}
  l.innerHTML=h;
  Array.prototype.forEach.call(l.children,function(b){
@@ -14291,12 +14356,12 @@ function openMailItem(i){
   var li='',ii;
   for(ii=0;ii<(m.items||[]).length;ii++)
    li+='<div class="ptLi"><i>'+(ii+1)+'</i><span>'+esc(m.items[ii])+'</span></div>';
-  d.innerHTML='<div class="eyebrow">PATCH NOTES · 更新公告</div>'+
+  d.innerHTML='<div class="eyebrow">PATCH NOTES · 更新邮件</div>'+
    '<h1>'+esc(m.date||'')+' · '+esc(m.title||'版本更新')+'</h1>'+
    '<div class="briefWho"><span class="cmd"><span class="lbl">签发</span><b>UNF 行动指挥部</b>'+
     '<span class="rk">v'+(m.v||1)+'</span></span><span class="sq">全体 UNF 在册特勤</span></div>'+
    '<div class="hr"></div><h3>本次更新内容</h3><div class="ptList">'+li+'</div>'+
-   '<div class="bfNote">公告保存在本机邮箱（最多 30 封）。版本号变化时会自动投递新的公告。</div>';
+   '<div class="bfNote">更新邮件保存在本机邮箱（最多 30 封）。版本号变化时会自动投递新的更新邮件。</div>';
   return}
  d.innerHTML=
   '<div class="eyebrow">AFTER ACTION REPORT · 行动报告</div>'+
@@ -14491,7 +14556,7 @@ function renderOpRow(){
 }
 function renderLvOld(){var l=$('lvList');if(!l)return;l.innerHTML='';
  renderPbar();
- if($('rankCard')&&!$('rankCard').classList.contains('hidden'))renderRank();
+ if($('sRank')&&$('sRank').classList.contains('on'))renderRank();
  renderLvRail();sweepTick();syncMailBadge();renderDiffCard();
  if($('chipW'))$('chipW').textContent=WP.length;
  if($('chipR'))$('chipR').textContent=RKLAD.length;
@@ -14630,7 +14695,7 @@ function renderLvOld(){var l=$('lvList');if(!l)return;l.innerHTML='';
 function renderLv(){var l=$('lvList');if(!l)return;l.innerHTML='';
  if($('qteWalletN'))$('qteWalletN').textContent=ST.qteCoin|0;
  renderPbar();
- if($('rankCard')&&!$('rankCard').classList.contains('hidden'))renderRank();
+ if($('sRank')&&$('sRank').classList.contains('on'))renderRank();
  renderLvRail();sweepTick();syncMailBadge();renderDiffCard();
  if($('chipW'))$('chipW').textContent=WP.length;
  if($('chipR'))$('chipR').textContent=RKLAD.length;
@@ -16456,8 +16521,8 @@ bind('bAlly',function(){ST.ally=ST.ally?0:1;save();brief()});
 function syncHint(){['bHint','bHint2'].forEach(function(id){var el=$(id);if(!el)return;
   el.textContent='键位提示：'+(ST.hint?'开':'关');el.classList.toggle('on',!!ST.hint)});
  var s=$('bSetHint');if(s){s.textContent=ST.hint?'开':'关';s.classList.toggle('on',!!ST.hint)}}
-bind('bRank',function(){toggleRank()});
-bind('bRank2',function(){toggleRank()});
+bind('bRankTag',openRank);
+bind('bRankBack',goMenu);
 bind('bSet',openSet);
 bind('bSetBack',function(){show('sMenu');setScr('menu');renderLv()});
 bind('bRedeem',redeemCode);
@@ -16568,7 +16633,7 @@ setTimeout(function(){try{
 /* 未完成新兵训练时，启动页按钮直接写明「继续训练」，不再让人以为教程已经结束 */
 (function(){var b=$('bEnter');if(!b||ST.tut===1)return;
  b.textContent=ST.name?((ST.tutP|0)>=0?'继续新兵训练':'开始新兵训练'):'新兵报到 · 进入行动'})();
-/* 更新公告：版本有变化就给全体玩家投递一封更新邮件 */
+/* 更新邮件：版本有变化就给全体玩家投递一封更新邮件 */
 try{pushPatchMail()}catch(e){}
 if(W.__sr)showNotice('<b style="color:#a8dcff">剧情与战役进度已重置</b><br>'+
  '请从 OP-01 开始重新推进：公寓→商场→储运站→机场，再进入 QTE-01/02/03 拆弹行动。国产枪族改由军衔逐级解锁；军衔分、已授权枪械与训练场进度保留。');
@@ -17506,6 +17571,7 @@ function buildArchStats(){
    return
   }
   if($('sMission')&&$('sMission').classList.contains('on')){e.preventDefault();mrBack();return}
+  if($('sRank')&&$('sRank').classList.contains('on')){e.preventDefault();goMenu();return}
   if($('sSquad')&&$('sSquad').classList.contains('on')){e.preventDefault();goMenu();return}
   if($('sArch')&&$('sArch').classList.contains('on')){e.preventDefault();goMenu();return}
   if(WRC.s>1.002){e.preventDefault();wrZoomHome()}
