@@ -17523,7 +17523,7 @@ bind('bSqCqb',function(){
 bind('bArs',openArs);
 bind('bGunReset',function(){
  var w=gsel();if(!w)return;ST.gw=ST.gw||{};
- ST.gw[w.id]={muz:0,optic:0,grip:0};
+ ST.gw[w.id]={muz:0,optic:0,grip:0,stock:0};
  save();renderArs();toast('已卸下全部改件 · '+w.n,2000)});
 W.addEventListener('resize',function(){if(ST.scr==='ars')drawGunSide(gsel())});
 bind('bHero',openHero);
