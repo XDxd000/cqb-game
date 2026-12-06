@@ -1997,7 +1997,7 @@ table.rt td:last-child{text-align:right;font-weight:600}
     <span class="chip"><b id="chipW">22</b> 把枪械</span>
     <span class="chip"><b id="chipR">14</b> 级军衔</span>
     <span class="chip">UNF 快反</span>
-    <span class="chip cy" id="chipVer">V155</span>
+    <span class="chip cy" id="chipVer">V156</span>
   </div>
   <p class="bootLead">联合政府组建的 UNF（Unified Nations Force）全球快速反应部队，专门进入危机爆发的第一线：人质事件、城市失控、交通枢纽封锁、爆炸物威胁。你是一名刚完成选拔的 UNF 新兵，编入第 5 特遣队。完成任务、积累军功、晋升军衔，早日成为 UNF 特种作战分队的中坚力量。</p>
   <div class="bootDev">
@@ -2807,7 +2807,7 @@ var MAGS={
  cn58smg:{n:'国产 5.8mm 微声弹匣',opts:[
   {n:'50 发',cap:50,rl:2.90,mb:.01}]},
  mp5:{n:'MP5 弧形弹匣',opts:[
-  {n:'15 发',cap:15,rl:1.80,mb:-.01},{n:'30 发',cap:30,rl:2.00,mb:0},
+  {n:'30 发',cap:30,rl:2.00,mb:0},
   {n:'50 发弹鼓',cap:50,rl:2.75,mb:.04}]},
  p90:{n:'P90 顶置弹匣',opts:[
   {n:'50 发',cap:50,rl:2.90,mb:0}]},
@@ -7290,7 +7290,7 @@ function recKickOf(w,fm){
    rcEff = 基础后坐 × 枪口/枪托/前握把的“后坐”改件系数，与右侧“后坐控制”属性互为倒数。 */
 function rcEff(w){return (w&&w.rc||1)*(mfx(w).rec||1)}
 function shotSpread(w,p,fm){
- var fx=attFx(),rcK=clamp(rcEff(w),.72,1.30);
+ var fx=attFx(),rcK=clamp(rcEff(w),.40,1.30);   /* v156：下限放宽，冲锋枪的制退/消焰改件也能真正压低散布 */
  var mv=clamp(Math.hypot(p.vx||0,p.vy||0)/Math.max(1,p.sp),0,1.5);
  var ads=!!p.aim;
  var adsTime=(w.adsTime||.3)/(fx.ergo||1);
@@ -15529,6 +15529,16 @@ var PATCHES=[
    "斜向前握把：后坐控制由中幅提升改为大幅提升（0.90 → 0.82），移速与移动散布不变。",
    "所有瞄具新增移动散布增大，并随倍率递增：红点 +2%、2 倍镜 +4%、4 倍镜 +7%（机械瞄具不变）。"
   ]
+ },
+ {
+  "v": 156,
+  "d": "2026-12-06",
+  "t": "MP5 弹匣精简 · 冲锋枪后坐改装显示与生效修复",
+  "items": [
+   "MP5 删除 15 发弹匣，只剩 30 发与 50 发弹鼓。",
+   "修复「冲锋枪后坐控制永远是 100%」：军械库那条属性条原来按步枪量程换算，冲锋枪后坐系数本就低于量程下限，直接顶满；现在改成对数映射，并直接显示控制倍数（如 ×1.75 → 装制退器后 ×2.19）。",
+   "同时修复一个实战问题：散布计算里后坐系数的下限原为 0.72，冲锋枪（0.46~0.65）装任何降后坐改件都会被这个下限吞掉，等于白装；现在下限放宽到 0.40，制退器/消焰器对冲锋枪的散布也真正生效。"
+  ]
  }
 ];
 function pushPatchMail(){
@@ -16951,7 +16961,7 @@ function gstats(w,fx){
   view:(w.vr||500)*fx.view,
   cap:Math.max(1,Math.round(mg.cap*(1+fx.cap))),
   wt:3.4+fx.mb,rl:mg.rl*fx.rl}}
-var BARS=[['rec','后坐控制',function(v){return clamp((v-.25)/1.05,0,1)}],
+var BARS=[['rec','后坐控制',function(v){/* v156：改成对数映射，冲锋枪的后坐优势不会再被顶到 100% 而看不出改装 */var q=Math.max(.05,v);return clamp((Math.log(q)-Math.log(.45))/(Math.log(3.2)-Math.log(.45)),0,1)}],
  ['mvspr','移动散布',function(v){return clamp(1-(v-1)/4,0,1)}],
  ['mob','移速机动',function(v){return clamp((v-.80)/.34,0,1)}],
  ['view','有效视野',function(v){return clamp(v/1500,0,1)}],
@@ -16964,6 +16974,7 @@ function renderGunStats(w){
   else if(k==='view')dl=Math.round(c[k])+'px';
   else if(k==='mob')dl=(c[k]>=1?'+':'')+Math.round((c[k]-1)*100)+'%';
   else if(k==='mvspr')dl='×'+c[k].toFixed(2);
+  else if(k==='rec')dl='×'+c[k].toFixed(2);   /* v156：显示控制倍数 */
   else dl=Math.round(vc*100)+'%';
   h+='<div class="gst"><b>'+nm+'</b><span class="gbar"><i class="'+(up?'up':dn?'dn':'')+'" style="width:'+Math.round(vc*100)+'%"></i></span>'+
    '<span class="dl">'+dl+'</span></div>'}
