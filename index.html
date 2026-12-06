@@ -1997,7 +1997,7 @@ table.rt td:last-child{text-align:right;font-weight:600}
     <span class="chip"><b id="chipW">22</b> 把枪械</span>
     <span class="chip"><b id="chipR">14</b> 级军衔</span>
     <span class="chip">UNF 快反</span>
-    <span class="chip cy" id="chipVer">V150</span>
+    <span class="chip cy" id="chipVer">V151</span>
   </div>
   <p class="bootLead">联合政府组建的 UNF（Unified Nations Force）全球快速反应部队，专门进入危机爆发的第一线：人质事件、城市失控、交通枢纽封锁、爆炸物威胁。你是一名刚完成选拔的 UNF 新兵，编入第 5 特遣队。完成任务、积累军功、晋升军衔，早日成为 UNF 特种作战分队的中坚力量。</p>
   <div class="bootDev">
@@ -2662,7 +2662,7 @@ w({id:'p90',n:'FN P90',cls:'smg',cn:'个人防卫武器 PDW',g:'▤',
  mg:'顶部水平 50 发半透明弹匣（弹丸平行枪轴排列）',br:'263 mm（10.4 in）',mz:'约 715 m/s（SS190；部分文献按弹种记 850 m/s）',
  rg:'约 200 m',wt:'约 2.6 kg 空枪／3.2 kg 含弹匣；全长 500 mm',
  it:'世界上第一支配备全新弹药的个人防卫武器，1990 年推出。弹头可穿透同级防弹衣并在软目标内翻滚；50 发弹匣提供最强持续火力，并能小幅击穿木质隔板。',
- dmg:18,rpm:900,cap:50,rl:2.7,sp:.034,bs:1250,rn:1500,au:1,kk:.65,mb:.05,pen:1,pl:1}),
+ dmg:18,rpm:1000,cap:50,rl:2.9,sp:.034,bs:1250,rn:1500,au:1,kk:.65,mb:.05,pen:1,pl:1}),
 w({id:'m870',n:'Remington 870（M870-1）',cls:'shotgun',cn:'泵动霰弹枪',g:'▥',
  mk:'Remington Arms Company（美国·纽约州 伊里昂；军用型 M870-1）',
  cal:'12 号铅径（18.5 mm），2 3/4 in 弹膛',rt:'手动泵动，实用射速取决于射手（约 4 发/分）',
@@ -2708,10 +2708,10 @@ w({id:'m200',n:'CheyTac M200 Intervention',cls:'sniper',cn:'超远程狙击系�
 w({id:'g19',n:'Glock 19',cls:'pistol',cn:'紧凑型半自动手枪',g:'▢',
  mk:'Glock Ges.m.b.H.（奥地利·德伊奇-瓦格拉姆）',
  cal:'9×19mm Parabellum',rt:'Safe Action 击针平移，半自动',
- mg:'15 发标准（10／17／19／33 发可选，可插 G17 弹匣）',br:'102 mm（4.02 in）',mz:'约 375 m/s',
+ mg:'25 发标准（19 发加长可选）',br:'102 mm（4.02 in）',mz:'约 375 m/s',
  rg:'约 50 m',wt:'空枪约 735 g；含满弹匣约 855 g；全长 185 mm',
- it:'Glock 17 的紧凑版，聚合物底把轻量化代表，被美国陆军游骑兵与大量执法机构选为制式。可靠性与维护性极强，本作中换弹最快。',
- dmg:19,rpm:520,cap:15,rl:1.35,sp:.026,bs:1050,rn:1100,au:0,kk:1.0,mb:.08,pen:0,pl:1}),
+ it:'Glock 17 的紧凑版，聚合物底把轻量化代表，被美国陆军游骑兵与大量执法机构选为制式。可靠性与维护性极强，本作中换弹很快。',
+ dmg:18,rpm:520,cap:25,rl:1.35,sp:.026,bs:1050,rn:1100,au:0,kk:1.0,mb:.08,pen:0,pl:1}),
 w({id:'b92fs',n:'Beretta 92FS',cls:'pistol',cn:'半自动手枪',g:'▢',
  mk:'Fabbriche d\u2019Armi Beretta（意大利·加尔代奥内）',
  cal:'9×19mm Parabellum',rt:'单／双动扳机，开顶式套筒',
@@ -2805,15 +2805,14 @@ var MAGS={
  cn762smg:{n:'国产 7.62mm 冲锋枪弹匣',opts:[
   {n:'20 发',cap:20,rl:2.15,mb:0},{n:'50 发弹鼓',cap:50,rl:3.10,mb:.08}]},
  cn58smg:{n:'国产 5.8mm 微声弹匣',opts:[
-  {n:'50 发',cap:50,rl:2.90,mb:.01},{n:'50 发弹鼓',cap:50,rl:3.05,mb:.05}]},
+  {n:'50 发',cap:50,rl:2.90,mb:.01}]},
  mp5:{n:'MP5 弧形弹匣',opts:[
   {n:'15 发',cap:15,rl:1.80,mb:-.01},{n:'30 发',cap:30,rl:2.00,mb:0},
   {n:'50 发弹鼓',cap:50,rl:2.75,mb:.04}]},
  p90:{n:'P90 顶置弹匣',opts:[
   {n:'50 发',cap:50,rl:2.70,mb:0}]},
  mp7:{n:'MP7 弹匣',opts:[
-  {n:'20 发',cap:20,rl:1.85,mb:0},{n:'40 发',cap:40,rl:2.25,mb:.02},
-  {n:'50 发弹鼓',cap:50,rl:2.55,mb:.05}]},
+  {n:'20 发',cap:20,rl:1.85,mb:0},{n:'40 发',cap:40,rl:2.25,mb:.02}]},
  sg12:{n:'12 号管仓',opts:[
   {n:'6 发管仓',cap:6,rl:3.20,mb:0},{n:'8 发延长管',cap:8,rl:3.60,mb:.02}]},
  p9:{n:'9×19 手枪弹匣',opts:[
@@ -2833,7 +2832,13 @@ var MAGTYPE={
  g19:'p9',b92fs:'p9',qsz92g:'p9',type54:'p762'
 };
 function magTypeOf(o){return MAGTYPE[o.id]||(o.cls==='pistol'?'p9':'stanag')}
-function magSet(o){return MAGS[magTypeOf(o)]||MAGS.stanag}
+/* v151：个别枪的弹匣按枪单独定制（不与同口径枪共用） */
+var MAGOVR={
+ g19:{n:'9×19 手枪弹匣',opts:[{n:'25 发',cap:25,rl:1.78,mb:0},{n:'19 发',cap:19,rl:1.74,mb:-.01}]},
+ qsz92g:{n:'9×19 手枪弹匣',opts:[{n:'15 发',cap:15,rl:1.70,mb:0}]},
+ qbs09:{n:'12 号管仓',opts:[{n:'6 发管仓',cap:6,rl:3.20,mb:0}]}
+};
+function magSet(o){return (o&&MAGOVR[o.id])||MAGS[magTypeOf(o)]||MAGS.stanag}
 /* v150：原厂弹匣 = 武器标注容量对应的那一档（如 HK416 的 30 发 STANAG） */
 function magBase(o){var t=magSet(o),i,cap=(o&&o.cap)|0;
  for(i=0;i<t.opts.length;i++)if(t.opts[i].cap===cap)return i;
@@ -3129,7 +3134,7 @@ w({id:'qbs09',n:'QBS-09 军用霰弹枪',cls:'shotgun',cn:'国产军用霰弹枪
  mg:'5 发弹匣',br:'约 380 mm',mz:'公开数据未详',
  rg:'约 50 m',wt:'空枪约 3.3 kg',
  it:'我国军用霰弹枪，破门与近距离压制兼顾，弹丸散布大，室内一发即可压制整扇门洞。',
- dmg:18,rpm:120,cap:5,rl:3.0,sp:.075,bs:900,rn:700,au:0,kk:1.3,mb:.03,pen:0,pl:7,tk:3}),
+ dmg:19,rpm:120,cap:5,rl:3.0,sp:.070,bs:900,rn:700,au:0,kk:1.3,mb:.03,pen:0,pl:7,tk:3}),
 w({id:'qbu88',n:'QBU-88 狙击步枪',cls:'sniper',cn:'国产半自动狙击步枪',g:'◈',
  mk:'中国兵器装备集团（公开资料）',
  cal:'5.8×42mm 重弹',rt:'导气式半自动',
@@ -3195,6 +3200,11 @@ var ERGO_BASE={pistol:1.20,smg:1.05,shotgun:.95,rifle:.90,sniper:.55,launcher:.7
 /* v110：单独覆盖移动散布——QBU-191 略低于另外两把狙击枪（AX50 / CS-LR4），
    MK17 略高于其它步枪。数值直接参与射击时的移动散布计算与军械库显示。 */
 (function(){var O={qbu191:4.02,scarh:2.94};for(var id in O)if(WM[id])WM[id].moveK=O[id]})();
+/* v151：MP5 移动散布小幅提高；XM1014 移动散布小幅提高；
+   QBS-09 的移动散布压到所有霰弹枪之下（任何状态下弹丸都比别人集中）。 */
+(function(){var O={mp5:1.17,benelli:1.43,qbs09:.95};for(var id in O)if(WM[id])WM[id].moveK=O[id]})();
+/* v151：P90 有效视野小幅下调；MP7 小幅提高；QBS-09 中幅提升 */
+(function(){var O={p90:.95,mp7a2:1.05,qbs09:1.12};for(var id in O)if(WM[id])WM[id].vr=Math.round(WM[id].vr*O[id])})();
 /* SECTION: recoil v75 后坐力机制
    rc 是每把枪的「后坐力数值」，HK416A5 = 1.00 为基准。它不直接改单发散布，
    而是同时驱动两件事，两者合起来就是这把枪的后坐力手感：
@@ -3209,14 +3219,14 @@ var RC_T={
  /* 7.62 / 6.8 全威力步枪：明显更大 */
  ak12:1.18,scarh:1.58,spear:1.46,
  /* 冲锋枪：最低 */
- mp5:.54,p90:.44,mp7a2:.50,type79:.62,qcw05:.47,
+ mp5:.57,p90:.46,mp7a2:.53,type79:.65,qcw05:.88,   /* v151：全 SMG 小幅削弱；05 式改到低于所有 SMG、略高于所有步枪 */
  /* 霰弹枪：一次多弹丸，后坐最猛的一类 */
- m870:1.72,benelli:1.58,spas12:1.66,qbs09:1.62,
+ m870:1.64,benelli:1.61,spas12:1.66,qbs09:1.62,   /* v151：M870 小幅加强；XM1014 微弱削弱 */
  /* 狙击枪：单发为主，扫射累积小，但开火减速最重 */
  m24:1.95,qbu88:1.70,qbu191:1.50,cslr4:2.00,ax50:2.15,m200:2.05,
  m107:2.85,qbu10:2.55,
  /* 手枪：轻 */
- g19:.60,b92fs:.56,type54:.86,qsz92g:.65,
+ g19:.62,b92fs:.58,type54:.88,qsz92g:.70,   /* v151：全手枪微弱削弱，QSZ-92G 小幅削弱 */
  /* 火箭筒 */
  at4:1.35
 };
@@ -10423,7 +10433,7 @@ function updRein(dt){var c=L.cfg;if(!c.rein||G.phase!=='live'||G.reinLeft<=0||G.
    基础机动按枪型操控换算成 1 左右（步枪 1.00、冲锋枪 1.075、手枪 1.15、狙击 0.825），
    改件的移速修正直接乘上去，所以「4 倍镜 −14%」就是实打实的 −14%。 */
 var MOB_CLS={rifle:1,smg:1.05,pistol:1.07,sniper:.92,shotgun:1,launcher:1},
- MOB_ONE={scarh:.97,qbu191:.95};
+ MOB_ONE={scarh:.97,qbu191:.95,p90:1.08,m870:1.05,benelli:.98,qsz92g:1.04};
 function mobBase(w){
  if(!w)return 1;
  if(MOB_ONE[w.id]!=null)return MOB_ONE[w.id];
@@ -15438,6 +15448,22 @@ var PATCHES=[
    "弹匣负面：以武器原厂弹匣为基准，容量每多 10 发移速 −1%（最多 −5%），少 10 发则 +1%（最多 +2%），配件说明里直接标出。",
    "瞄具负面下调（红点除外）：2 倍镜移速 −6% → −3%，4 倍镜 −14% → −7%。",
    "握把调整：斜向前握把移速由大幅降低改为中幅降低（−12% → −7%）；斜角握把由中幅提升改为小幅提升（+5% → +2%）；战术阻手器新增「移动散布中幅提高」（+10%）。"
+  ]
+ },
+ {
+  "v": 151,
+  "d": "2026-12-06",
+  "t": "冲锋枪 / 霰弹枪 / 手枪平衡",
+  "items": [
+   "全部冲锋枪的初始后座控制小幅下调；全部手枪微弱下调（QSZ-92G 为小幅下调）。",
+   "P90：移速机动小幅提高、有效视野小幅下调、初始换弹速度小幅下调，射速 900 → 1000 发/分。",
+   "MP7：有效视野小幅提高；删除 50 发弹鼓，弹匣只保留 20 / 40 发。",
+   "MP5：初始移动散布小幅增大。",
+   "05 式：删除 50 发弹鼓，只保留原厂 50 发；后座控制进一步下调到低于所有冲锋枪，但仍略高于所有步枪。",
+   "M870：初始后座控制与移速机动小幅加强。",
+   "XM1014：移动散布小幅增大，移速机动与后座控制微弱下调。",
+   "QBS-09：有效视野中幅提升，取消 8 发延长枪管，弹丸散布在任何状态下都低于其他霰弹枪，伤害小幅提升。",
+   "QSZ-92G：取消 19 发弹匣，初始移速小幅下调；格洛克 19：15 发弹匣改为 25 发，19 发加长保留且换弹更快，伤害小幅下调。"
   ]
  }
 ];
