@@ -2036,7 +2036,7 @@ table.rt td:last-child{text-align:right;font-weight:600}
     <span class="chip"><b id="chipW">22</b> 把枪械</span>
     <span class="chip"><b id="chipR">14</b> 级军衔</span>
     <span class="chip">UNF 快反</span>
-    <span class="chip cy" id="chipVer">V172</span>
+    <span class="chip cy" id="chipVer">V173</span>
   </div>
   <p class="bootLead">联合政府组建的 UNF（Unified Nations Force）全球快速反应部队，专门进入危机爆发的第一线：人质事件、城市失控、交通枢纽封锁、爆炸物威胁。你是一名刚完成选拔的 UNF 新兵，编入第 5 特遣队。完成任务、积累军功、晋升军衔，早日成为 UNF 特种作战分队的中坚力量。</p>
   <div class="bootDev">
@@ -4362,6 +4362,7 @@ var ST={scr:'menu',low:0,fx:'auto',aud:1,vol:.7,gw:{},mst:{},unl:1,best:{},load:
 try{var rraw=localStorage.getItem('ta5_v2');
  if(rraw){var jd=JSON.parse(rraw);
   if(jd&&jd.u)ST.unl=clamp(jd.u|0,1,LS6.length);
+  if(jd&&jd.qu!=null)ST.qteUnl=clamp(jd.qu|0,0,LV_QTE3);
   if(jd&&jd.b)ST.best=jd.b;
  if(jd&&jd.lit&&typeof jd.lit==='object')ST.lit=jd.lit;
   if(jd&&jd.x)ST.xp=Math.max(0,jd.x|0);
@@ -4430,7 +4431,7 @@ if(jd&&jd.gw&&typeof jd.gw==='object')ST.gw=jd.gw;
 /* ---- 剧情版本：这个数字加一，所有玩家的剧情与战役进度会在下次打开时重置 ---- */
 var STORY_VER=2;
 function storyReset(){
- ST.hero=0;ST.storyDone=0;ST.unl=1;ST.best={};ST.clr=[];ST.lit={};
+ ST.hero=0;ST.storyDone=0;ST.unl=1;ST.qteUnl=0;ST.best={};ST.clr=[];ST.lit={};
  ST.op='norm';ST.inStory=0;ST.sv=STORY_VER;save()}
 if((ST.sv|0)<STORY_VER){storyReset();W.__sr=1}
 /* 地图改版（v8）：删去 KTV / 港口 / 沙漠地堡，主线重排为
@@ -4551,7 +4552,7 @@ function save(){try{localStorage.setItem('ta5_v2',JSON.stringify({u:ST.unl,b:ST.
  sd:ST.storyDone,cl:ST.clr,hl:ST.heroLoad,rl:ST.rgLoad,mg:ST.mag,fm:ST.fm,at:ST.att,t0:ST.t0,sv:ST.sv,pv:ST.pv,df:ST.diff,dv3:ST.dv3,
  gd:ST.gd,of:ST.outfit,a:ST.ally,h:ST.hint,hr:ST.hero,h2:ST.hero2,hl2:ST.hero2Load,duo:ST.duo,dp:ST.duoPend,op:ST.op,tcf:ST.tcf,pos:ST.tcf&&ST.tcf.pos,
  nm:ST.name,tu:ST.tut,tp:ST.tutP,tc:ST.tutC,ui:ST.ui,hw:ST.hw,hu:ST.hu,mv:ST.mv,s4:ST.s4,s5:ST.s5,
- qc:ST.qteCoin,vol:ST.vol,ms:ST.mst,gw:ST.gw,v42:ST.v42,v49:ST.v49,v84:ST.v84,lit:ST.lit}))}catch(e){}}
+ qc:ST.qteCoin,qu:ST.qteUnl,vol:ST.vol,ms:ST.mst,gw:ST.gw,v42:ST.v42,v49:ST.v49,v84:ST.v84,lit:ST.lit}))}catch(e){}}
 /* 军衔分增减：正数晋升、负数降级；峰值 xpm 只增不减，用来锁住已解锁的装备 */
 /* 计算从峰值 a 升到峰值 b 时「真正新增」的解锁项。
    已经达到过的峰值不再重复播报；枪械与腰封按名称去重。 */
@@ -6926,6 +6927,22 @@ function diffLevelCount(){return (typeof LS6!=='undefined'&&LS6&&LS6.length)?LS6
 function diffAllCleared(d){var i,n=diffLevelCount();for(i=1;i<=n;i++)if(!isCleared(i,d))return false;return true}
 function diffUnlocked(k){if(ST.dev)return true;if(!(k>1))return true;return diffAllCleared(k-1)}
 function diffLockTxt(k){return k===2?'需全部关卡通关新兵难度':'需全部关卡通关老兵难度'}
+/* v173：拆弹行动（QTE）独立解锁链——和主线一样「通关上一关解锁下一关」，
+   主线只把机场（OP-04）当作分支入口；之后不再看主线进度，也不再看军衔。 */
+function qteLevel(i){return i>=6&&i<=8}
+function qteCleared(m){return (clrMask(m)&1)!==0}
+function qteUnlN(){var q=ST.qteUnl|0;
+ if(!q)q=((ST.unl||1)>LV_AIR)?LV_QTE1:0;
+ if(q>=LV_QTE1&&qteCleared(LV_QTE1))q=Math.max(q,LV_QTE2);
+ if(q>=LV_QTE2&&qteCleared(LV_QTE2))q=Math.max(q,LV_QTE3);
+ return q}
+function qteOk(i){if(!qteLevel(i))return true;if(ST.dev)return true;return qteUnlN()>=(i+1)}
+function qteWhy(i){
+ if(i===6)return '通关「机场」后开启拆弹行动';
+ if(i===7)return '先通关 QTE-01 · 拆弹行动 I';
+ if(i===8)return '先通关 QTE-02 · 拆弹行动 II';
+ return ''}
+function qteProgress(){var n=0,i;for(i=LV_QTE1;i<=LV_QTE3;i++)if(qteCleared(i))n++;return n}
 
 function diffPar(c,d){return Math.max(40,Math.round((c.par||120)*diffDef(d).t))}
 /* 任务经济系数 v14：实际执行任务的结算分与军衔分整体下调，旧基准保持不变 */
@@ -13852,9 +13869,11 @@ function setScr(s){ST.scr=s;
  if(s!=='play')stopLoop();else{LT0=performance.now();ACC2=0;if(!RAF)RAF=requestAnimationFrame(frame)}}
 function stopLoop(){if(RAF){cancelAnimationFrame(RAF);RAF=0}}
 function fmt(s){s=Math.max(0,Math.round(s));return (s/60|0)+':'+('0'+(s%60)).slice(-2)}
-function lvPlayable(i){if(ST.dev)return i>=0&&i<LS.length;
+function lvPlayable(i){if(ST.dev)return i>=0&&i<(typeof LS6!=='undefined'?LS6.length:LS.length);
+ if(qteLevel(i))return qteOk(i);   /* v173：拆弹行动走独立解锁链 */
  var c=LS[i];return (i+1)<=ST.unl&&rankPk()>=(c.rq||0)}
 function lvLockWhy(i){if(ST.dev)return '';
+ if(qteLevel(i))return qteWhy(i);
  var c=LS[i];
  if((i+1)>ST.unl)return '完成 OP-0'+i+' 后解锁';
  if(rankPk()<(c.rq||0))return '需晋升 '+RKLAD[c.rq][0]+'（还需 '+Math.max(0,c.rq?RKLAD[c.rq][1]-ST.xp:0)+' 分）';
@@ -15974,6 +15993,17 @@ var PATCHES=[
    "触屏默认布局按电脑 HUD 重排：开火与换弹贴右下弹药栏，医疗贴左下体力条，疾跑靠左摇杆，平板/模式/主副武器排在右侧边栏。",
    "设置里新增「调整手机键位」：一键切到触屏界面并打开键位页，可拖动每个圆钮、开关显隐、调大小与摇杆半径，保存后长期生效。"
   ]
+ },
+ {
+  "v": 173,
+  "d": "2026-12-07",
+  "t": "拆弹行动独立解锁链",
+  "items": [
+   "拆弹行动（QTE）不再用军衔解锁，改成与主线相同的算法：通关上一关，下一关才开。",
+   "入口只有一条：机场（OP-04）通关后拆弹行动开放；之后 QTE-01 → QTE-02 → QTE-03 各自独立推进，不受主线进度和军衔影响。",
+   "进度单独记录（qteUnl），存档读档都会保留；老存档按已通关的拆弹关卡自动补算。",
+   "城区区域图标题会显示「拆弹行动 X/3」，能直接看到拆弹分支的进度。"
+  ]
  }
 ];
 function pushPatchMail(){
@@ -17131,6 +17161,8 @@ function showRes(win){stopLoop();resetCombatFx();
   $('rTtl').textContent='机场行动完成 · QTE 拆弹模式已解锁';}
 
  if(win){ST.unl=Math.min(LS6.length,Math.max(ST.unl,ST.lv+1));
+  if(ST.lv>=LV_QTE1&&ST.lv<=LV_QTE3)ST.qteUnl=Math.max(ST.qteUnl|0,ST.lv+1);
+  if(ST.lv===LV_AIR)ST.qteUnl=Math.max(ST.qteUnl|0,LV_QTE1);
   var key=''+ST.lv,ob=ST.best[key];
   if(!ob||ob.sc<sc){ST.best[key]={sc:sc,rate:rate,time:sec}}
   save();snd.cheer()}else snd.dead()
@@ -18850,12 +18882,12 @@ function wrPaintMenu(){
 /* 任务解锁：QTE 三关（6/7/8）走军衔门槛，其余按主线 */
 function wrMissionOk(i){
  if(ST.dev)return true;
- if(i>=6&&i<=8)return rankPk()>=8;
+ if(qteLevel(i))return qteOk(i);
  return lvPlayable(i);
 }
 function wrMissionWhy(i){
  if(ST.dev)return '';
- if(i>=6&&i<=8)return '需晋升「少尉」解锁';
+ if(qteLevel(i))return qteWhy(i);
  return lvLockWhy(i);
 }
 function wrZoneBy(k){for(var i=0;i<WRZ.length;i++)if(WRZ[i].k===k)return WRZ[i];return null}
@@ -18885,7 +18917,7 @@ function zrPrepare(a){
  $('zrName').textContent=a.nm;
  var n=a.lv.length,ok=0,i;
  for(i=0;i<n;i++)if(wrMissionOk(a.lv[i]))ok++;
- $('zrSub').textContent=(a.codes||'')+' · '+n+' 个任务 · 已开放 '+ok;
+ $('zrSub').textContent=(a.codes||'')+' · '+n+' 个任务 · 已开放 '+ok+((a.k==='city')?(' · 拆弹行动 '+qteProgress()+'/3'):'');
  zrPaint(a);
  var bx=$('zrMarks');bx.innerHTML='';
  var list=ZRT[a.k]||[];
