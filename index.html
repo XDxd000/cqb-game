@@ -2036,7 +2036,7 @@ table.rt td:last-child{text-align:right;font-weight:600}
     <span class="chip"><b id="chipW">22</b> 把枪械</span>
     <span class="chip"><b id="chipR">14</b> 级军衔</span>
     <span class="chip">UNF 快反</span>
-    <span class="chip cy" id="chipVer">V176</span>
+    <span class="chip cy" id="chipVer">V177</span>
   </div>
   <p class="bootLead">联合政府组建的 UNF（Unified Nations Force）全球快速反应部队，专门进入危机爆发的第一线：人质事件、城市失控、交通枢纽封锁、爆炸物威胁。你是一名刚完成选拔的 UNF 新兵，编入第 5 特遣队。完成任务、积累军功、晋升军衔，早日成为 UNF 特种作战分队的中坚力量。</p>
   <div class="bootDev">
@@ -3302,6 +3302,8 @@ var RC_T={
 /* v176：所有枪的初始后座控制中幅下调（rc ×1.12），QBZ-191 大幅下调（×1.35） */
 var RC_MUL={qbz191:1.35};
 (function(){var id,o;for(id in WM){o=WM[id];o.rc=(RC_T[id]!=null?RC_T[id]:1.0)*(RC_MUL[id]||1.12)}})();
+/* v177：所有手枪的初始后坐力中幅下调（rc ×0.85） */
+(function(){var id,o;for(id in WM){o=WM[id];if(o.cls==='pistol')o.rc*=.85}})();
 /* v20 军械库精简：突击步枪只保留 HK416A5 / AK-12 / SCAR-H / QBZ-191，
    狙击枪只保留 AX50 / CS/LR4 / QBU-191。M200 定义仍留在 WM 里作为旧存档兜底，
    但 WP 不再收录，军械库、随机配枪与解锁列表都不会再出现。
@@ -7566,7 +7568,7 @@ function shotSpread(w,p,fm){
  var hip=ads?1:(fx.hip||1);
  var opAim=ads?(p.aimK||1):1;
  var auto=(fm==='auto')?(fx.auto||1):1;
- var hipPenalty=ads?1:(w.cls==='sniper'?3.0:(w.cls==='rifle'?1.45:(w.cls==='smg'?1.12:(w.cls==='pistol'?1.12:1))));   /* v174：未据枪惩罚 */
+ var hipPenalty=ads?1:1.15*((w.cls==='sniper'?3.0:(w.cls==='rifle'?1.45:(w.cls==='smg'?1.12:(w.cls==='pistol'?1.12:1)))));   /* v174 未据枪惩罚 · v177 全体再 ×1.15 */
  var stunF=1+Math.min(1.8,(p.stunT||0)*1.1);
  var clsF=w.cls==='rifle'?1.18:(w.cls==='smg'?1.16:(w.cls==='pistol'?1.15:1));   /* v174：单发精度中幅削弱 */
  var adsF=(ads&&w.cls==='rifle'&&w.id!=='scarh')?1.15:1;   /* v176：步枪据枪散布中幅增大，SCAR-H 不变 */
@@ -10724,8 +10726,9 @@ var MOB_CLS={rifle:1,smg:1.05,pistol:1.07,sniper:.92,shotgun:1,launcher:1},
  MOB_ONE={scarh:.97,qbu191:.95,p90:1.08,m870:1.05,benelli:.98,qsz92g:1.04};
 function mobBase(w){
  if(!w)return 1;
- if(MOB_ONE[w.id]!=null)return MOB_ONE[w.id];
- return MOB_CLS[w.cls]||1}
+ var v=(MOB_ONE[w.id]!=null)?MOB_ONE[w.id]:(MOB_CLS[w.cls]||1);
+ if(w.cls==='sniper')v*=.94;   /* v177：狙击枪初始移速机动小幅下调 */
+ return v}
 function ergoMob(w){
  if(!w)return 1;
  return clamp(mobBase(w)*(mfx(w).move||1),.70,1.30)}
@@ -16043,6 +16046,16 @@ var PATCHES=[
    "冲锋枪兵血量小幅提高（52 → 56）。",
    "所有武器的初始后座控制中幅下调（rc ×1.12），QBZ-191 大幅下调（×1.35）——连射时散布涨得更快、上限更高。",
    "步枪据枪状态下的射击散布中幅增大（×1.15）；SCAR-H 保持不变。"
+  ]
+ },
+ {
+  "v": 177,
+  "d": "2026-12-08",
+  "t": "狙击机动 · 手枪后坐 · 腰射精度调整",
+  "items": [
+   "所有狙击枪的初始移速机动小幅下调（约 −6%），包括 QBU-191。",
+   "所有手枪的初始后坐力中幅下调（rc ×0.85），连射时散布涨得更慢。",
+   "所有武器未据枪（腰射）的精度中幅削弱（散布 ×1.15），与原有按枪型的腰射惩罚叠加。"
   ]
  }
 ];
