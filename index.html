@@ -2036,7 +2036,7 @@ table.rt td:last-child{text-align:right;font-weight:600}
     <span class="chip"><b id="chipW">22</b> 把枪械</span>
     <span class="chip"><b id="chipR">14</b> 级军衔</span>
     <span class="chip">UNF 快反</span>
-    <span class="chip cy" id="chipVer">V174</span>
+    <span class="chip cy" id="chipVer">V175</span>
   </div>
   <p class="bootLead">联合政府组建的 UNF（Unified Nations Force）全球快速反应部队，专门进入危机爆发的第一线：人质事件、城市失控、交通枢纽封锁、爆炸物威胁。你是一名刚完成选拔的 UNF 新兵，编入第 5 特遣队。完成任务、积累军功、晋升军衔，早日成为 UNF 特种作战分队的中坚力量。</p>
   <div class="bootDev">
@@ -2297,7 +2297,7 @@ table.rt td:last-child{text-align:right;font-weight:600}
 
   <div class="armLower">
     <div class="gunPanel"><h3>战术装备</h3><div id="gdList"></div></div>
-    <div class="gunPanel"><h3>作战服</h3><div id="ofList"></div></div>
+    
   </div>
 
   <details class="gunPanel armDet">
@@ -3534,21 +3534,13 @@ var GD=[
   info:'EOTech EXPS3 全息与 Aimpoint Micro T-2 红点为 CQB 主流；据枪时散布额外 −15%（本作效果），瞄具视线更稳。',
   opts:[{n:'机械瞄具',d:'无附加'},{n:'红点瞄具',d:'据枪散布 −15%'}]},
  {id:'plate',n:'防弹插板',mk:'3M（美国）／ESAI（美国）／Hesco（加拿大）',
-  info:'IIIA 软板为芳纶／超高分子量聚乙烯软质插板，重量轻、可藏在背心内（移速 +6%），主要挡手枪弹与破片，但抗步枪弹能力有限，新兵/老兵难度只能承受 4 次命中；IV 硬板为氧化铝／碳化硼陶瓷复合硬板，可挡 7.62 AP，能承受 8 次命中，但重量大、明显拖慢移动。新兵/老兵难度下插板没有“护甲数值”，只看剩余可承受命中次数；打碎后进入体力格（新兵 8 格、老兵 4 格）。现实难度另算：插板变成「格甲」——IIIA 软板 1 格、IV 陶瓷板 2 格，每格硬吃一次致命命中，打完才一枪毙命；爆炸、坦克主炮与毒气不吃插板。普通命中扣 1 格，首领扣 2 格，医疗/血包按难度回复。',
-  opts:[{n:'NIJ IIIA 软板',d:'可防弹 4 次 · 移速 +6%',mob:.06,hits:4,mat:'芳纶/PE 软质'},
-   {n:'NIJ IV 陶瓷板',d:'可防弹 8 次 · 移速 −14%',mob:-.14,hits:8,mat:'氧化铝/碳化硼陶瓷'}]}];
+  info:'IIIA 软板为芳纶／超高分子量聚乙烯软质插板，重量轻、可藏在背心内（移速 +4%），主要挡手枪弹与破片，但抗步枪弹能力有限，新兵/老兵难度只能承受 4 次命中；IV 硬板为氧化铝／碳化硼陶瓷复合硬板，可挡 7.62 AP，能承受 8 次命中，但重量大、拖慢移动。新兵/老兵难度下插板没有“护甲数值”，只看剩余可承受命中次数；打碎后进入体力格（新兵 8 格、老兵 4 格）。现实难度另算：插板变成「格甲」——IIIA 软板 1 格、IV 陶瓷板 2 格，每格硬吃一次致命命中，打完才一枪毙命；爆炸、坦克主炮与毒气不吃插板。普通命中扣 1 格，首领扣 2 格，医疗/血包按难度回复。',
+  opts:[{n:'NIJ IIIA 软板',d:'可防弹 4 次 · 移速 +4%',mob:.04,hits:4,mat:'芳纶/PE 软质'},
+   {n:'NIJ IV 陶瓷板',d:'可防弹 8 次 · 移速 −12%',mob:-.12,hits:8,mat:'氧化铝/碳化硼陶瓷'}]}];
 function gdDef(id){for(var i=0;i<GD.length;i++)if(GD[i].id===id)return GD[i];return null}
 function gdHas(id,oi){return (ST.gd[id]||0)===oi}
 function gdOpt(id){var g=gdDef(id);if(!g)return null;return g.opts[ST.gd[id]||0]}
-var OUTF=[
- {id:'stryke',n:'5.11 Stryke 轻量战术服',mk:'5.11 Tactical（美国·加州  莫德斯托）',
-  info:'Flex-Tac 双向弹力面料 + Teflon 抗污整理，轻量、散热快、关节活动范围大；为追求速度牺牲了面料厚度与低可视处理，近距离更容易被敌方辨认。',
-  look:'#3c3c42',mob:.16,hide:1.12,note:'强机动 / 弱隐蔽：移速 +16%、敌方识别距离 +12%'},
- {id:'g3',n:'Crye Precision G3 低可视战斗服',mk:'Crye Precision（美国·纽约州  纽堡）',
-  info:'Mil-Spec 50/50 NYCO 防撕裂格纹布 + 四面弹力拼接，G3 作战裤 10 袋布局、可调腰廓与内置护膝袋；哑光低可视剪裁与 MultiCam 体系，代价是面料更厚、机动性下降。',
-  look:'#4a4f3f',mob:-.06,hide:.72,note:'低机动 / 高隐蔽：移速 −6%、敌方识别距离 −28%'}
-];
-function ofDef(id){for(var i=0;i<OUTF.length;i++)if(OUTF[i].id===id)return OUTF[i];return OUTF[0]}
+
 /* SECTION: data-levels */
 function ring(a,W2,H2,t){a.push([0,0,W2,t],[0,H2-t,W2,t],[0,0,t,H2],[W2-t,0,t,H2])}
 var LS=[
@@ -4356,7 +4348,7 @@ var RANGEMODE=0;   /* 1 = 训练场模式：枪械全开放、不计分 */
 var ST={scr:'menu',low:0,fx:'auto',aud:1,vol:.7,gw:{},mst:{},unl:1,best:{},load:['hk416','g19'],sel:'hk416',lv:1,
  xp:0,xpm:0,legacyTk:0,pid:'',tw:0,tl:0,tk:0,lbapi:'',belt:null,dev:0,mail:null,
  storyDone:0,clr:null,heroLoad:null,rgLoad:null,mag:null,att:null,fm:null,cqb:0,t0:0,sv:0,pv:0,diff:1,dv3:0,
- gd:{muzzle:1,optic:1,grip:1,plate:1},outfit:'g3',ally:1,hint:1,hero:0,h2:0,hero2Load:null,duo:0,duoPend:0,op:'norm',
+ gd:{muzzle:1,optic:1,grip:1,plate:1},ally:1,hint:1,hero:0,h2:0,hero2Load:null,duo:0,duoPend:0,op:'norm',
  name:'',tut:0,tutP:-1,tutC:0,ui:'auto',hw:null,hu:null,inStory:0,mv:0,s4:0,s5:0,
  qteCoin:0,v42:0,v49:0,lit:{}};
 try{var rraw=localStorage.getItem('ta5_v2');
@@ -4413,8 +4405,7 @@ if(jd&&jd.gw&&typeof jd.gw==='object')ST.gw=jd.gw;
   if(jd&&jd.hw&&typeof jd.hw==='object')ST.hw=jd.hw;
   if(jd&&jd.hu&&typeof jd.hu==='object')ST.hu=jd.hu;
   if(jd&&jd.gd)for(var gdi in ST.gd)if(typeof jd.gd[gdi]==='number')ST.gd[gdi]=clamp(jd.gd[gdi]|0,0,1);
-  if(jd&&jd.of&&ofDef(jd.of).id===jd.of)ST.outfit=jd.of;
-  if(jd&&jd.l&&WM[jd.l[0]]&&WM[jd.l[1]])ST.load=[jd.l[0],jd.l[1]];
+   if(jd&&jd.l&&WM[jd.l[0]]&&WM[jd.l[1]])ST.load=[jd.l[0],jd.l[1]];
   if(jd&&jd.k)ST.kraw=jd.k;
   if(jd&&typeof jd.a==='number')ST.ally=jd.a?1:0;
   if(jd&&typeof jd.h==='number')ST.hint=jd.h?1:0;
@@ -4550,7 +4541,7 @@ function gunOk(id){var o=WM[id];if(!o)return false;
 function save(){try{localStorage.setItem('ta5_v2',JSON.stringify({u:ST.unl,b:ST.best,l:ST.load,k:KM,
  x:ST.xp,xm:ST.xpm,lw:ST.legacyTk,pid:ST.pid,tw:ST.tw,tl:ST.tl,tk:ST.tk,lb:ST.lbapi,bl:ST.belt,dv:ST.dev,cq:ST.cqb,ml:ST.mail,
  sd:ST.storyDone,cl:ST.clr,hl:ST.heroLoad,rl:ST.rgLoad,mg:ST.mag,fm:ST.fm,at:ST.att,t0:ST.t0,sv:ST.sv,pv:ST.pv,df:ST.diff,dv3:ST.dv3,
- gd:ST.gd,of:ST.outfit,a:ST.ally,h:ST.hint,hr:ST.hero,h2:ST.hero2,hl2:ST.hero2Load,duo:ST.duo,dp:ST.duoPend,op:ST.op,tcf:ST.tcf,pos:ST.tcf&&ST.tcf.pos,
+ gd:ST.gd,a:ST.ally,h:ST.hint,hr:ST.hero,h2:ST.hero2,hl2:ST.hero2Load,duo:ST.duo,dp:ST.duoPend,op:ST.op,tcf:ST.tcf,pos:ST.tcf&&ST.tcf.pos,
  nm:ST.name,tu:ST.tut,tp:ST.tutP,tc:ST.tutC,ui:ST.ui,hw:ST.hw,hu:ST.hu,mv:ST.mv,s4:ST.s4,s5:ST.s5,
  qc:ST.qteCoin,qu:ST.qteUnl,vol:ST.vol,ms:ST.mst,gw:ST.gw,v42:ST.v42,v49:ST.v49,v84:ST.v84,lit:ST.lit}))}catch(e){}}
 /* 军衔分增减：正数晋升、负数降级；峰值 xpm 只增不减，用来锁住已解锁的装备 */
@@ -6825,17 +6816,17 @@ g.restore();
  guns=guns.map(function(o){return modGun(magGun(o))});
  var om=opMods();
  var DFb=diffDef(c.diff||ST.diff||1),
-  of=ofDef(ST.outfit),po=gdOpt('plate')||{mob:0,hits:0,n:''},
+  po=gdOpt('plate')||{mob:0,hits:0,n:''},
   brk=DFb.brk||1,hpMax=Math.max(1,brk);
  G={t:0,phase:'go',goT:3.2,lastG:9,over:0,wt:0,asked:0,abandon:0,alerted:0,zoom:1,reinLeft:(c.rein?c.rein.cap:0),rt:(c.rein?c.rein.iv:9),
   nc:0,shootCap:c&&c.cqb?1:(idx>=4?2:1),bossDown:0,alertMod:1,
   dn2:0,allyOn:0,cqb:c.cqb?1:0,
   killed:0,disarmed:0,sec2:0,civD:0,roe:0,dmg:0,hits:0,sc:0,exit:c.ex,exitOpen:0,
   p:{x:c.st[0],y:c.st[1],r:14,a:0,aa:0,hp:hpMax,mhp:hpMax,
-   sp:Math.round(208*(1+of.mob+om.move+(po.mob||0))),vx:0,vy:0,
+   sp:Math.round(190*(1+om.move+(po.mob||0))),vx:0,vy:0,
    recK:om.recoil,relK:om.reload,aimK:om.ads,viewK:om.view,brK:om.breach,
    brD:null,brT:0,adsT:0,
-   wi:0,md:1,rl:0,aim:0,run:0,sT:2.2,kd:0,sw:0,bob:0,aimT:0,stunT:0,blindT:0,paraT:0,hide:(of.hide||1),fireMoveT:0,
+   wi:0,md:1,rl:0,aim:0,run:0,sT:2.2,kd:0,sw:0,bob:0,aimT:0,stunT:0,blindT:0,paraT:0,hide:1,fireMoveT:0,
    plateHits:plateHitsFor(po,DFb),plateMax:plateHitsFor(po,DFb),plateName:(po.n||''),
    press:0,prevL:0,fm:'',heat:0,burstN:0,
    act:null,gid:'',sx:0,sy:0,gx:0,gy:0,tx:0,ty:0,gt:0,travel:.06,landed:0,fuseT:0,
@@ -7576,7 +7567,7 @@ function shotSpread(w,p,fm){
  var hipPenalty=ads?1:(w.cls==='sniper'?3.0:(w.cls==='rifle'?1.45:(w.cls==='smg'?1.12:(w.cls==='pistol'?1.12:1))));   /* v174：未据枪惩罚 */
  var stunF=1+Math.min(1.8,(p.stunT||0)*1.1);
  var clsF=w.cls==='rifle'?1.18:(w.cls==='smg'?1.16:(w.cls==='pistol'?1.15:1));   /* v174：单发精度中幅削弱 */
- return w.sp*clsF*aimF*moveF*modeF*heat*hip*opAim*auto*hipPenalty*stunF*(fx.spr||1)*rcK*(sprF?3.2:1)}
+ return w.sp*clsF*aimF*moveF*modeF*heat*hip*opAim*auto*hipPenalty*stunF*(fx.spr||1)*rcK*(sprF?2.8:1)}
 /* v88：枪口出膛点。
    旧逻辑只看「身体中心 + 18px」那一点是否在墙里：墙体比枪管还薄时，那个点已经落到墙的
    另一侧，在墙后是空的，于是子弹直接在墙后出生——贴掩体开枪就能把子弹送过墙。
@@ -7594,6 +7585,10 @@ function fire(){var p=G.p;if(!p||G.phase!=='live'||G.over||G.qte)return;
  /* 震爆强干扰期：抬枪动作被打断，短暂无法射击；随后仍可射击但散布很大。 */
  if(p.stunT>1.25)return;
  var g=cur(),w1=g.w,fx=attFx();
+ /* v175：狙击枪在疾跑状态下扣扳机，先有一个微小的抬枪延迟再出膛 */
+ if(w1.cls==='sniper'&&p.run&&Math.hypot(p.vx||0,p.vy||0)/Math.max(1,p.sp)>.15&&!p.sprByp){
+  if(!p.sprQ)p.sprQ={t:.16,id:w1.id};
+  return}
  /* v59：所有副武器（手枪）射击不触发枪声惊动，也不因枪口噪声打断潜入；
     只有步枪/冲锋枪/霰弹枪/狙击枪等主武器才会按枪声暴露。 */
  var pistolQuiet=w1.cls==='pistol';
@@ -10774,7 +10769,7 @@ function updatePlayer(dt){var p=G.p,i;
  var fireK=(p.fireMoveT>0)?(1-rcMoveSlow(aw)*(p.recK||1)*(p.aim?.85:1)):1;
  /* v72：副武器（手枪）持枪移速大幅提高；据枪/疾跑惩罚仍照常叠乘。 */
  var secMove=(aw.cls==='pistol')?1.40:1;
- var want=p.sp*(1+mob(p))*(p.aim?adsMove:1)*(p.gren?.6:1)*(spr?1.4:1)*(p.rl>0?.75:1)*(p.stunT>0?.55:1)*(p.paraT>0?.45:1)*fireK*secMove*((p.run&&p.fireMoveT>0)?.70:1);   /* v168：边疾跑边开火移速再降 */
+ var want=p.sp*(1+mob(p))*(p.aim?adsMove:1)*(p.gren?.6:1)*(spr?1.34:1)*(p.rl>0?.75:1)*(p.stunT>0?.55:1)*(p.paraT>0?.45:1)*fireK*secMove*((p.run&&p.fireMoveT>0)?.78:1);   /* v175：疾跑开火移速惩罚小幅降低 */
  var acc=want*8;
  p.vx+=((mx*acc)-(p.vx*8))*dt;p.vy+=((my*acc)-(p.vy*8))*dt;
  if(ml<.06){var df=Math.pow(.0016,dt);p.vx*=df;p.vy*=df}
@@ -10788,6 +10783,9 @@ function updatePlayer(dt){var p=G.p,i;
   if(p.footD>=sl0){p.footD-=sl0;footStep(spr?1.15:(p.aim?.5:.8))}}
  else p.footD=Math.max(0,(p.footD||0)-dt*40);
  p.kd-=dt;if(p.kd<0)p.kd=0;
+ /* v175：延迟到点后补发这一枪 */
+ if(p.sprQ){p.sprQ.t-=dt;if(p.sprQ.t<=0){var sq=p.sprQ.id;p.sprQ=null;
+  if(G.phase==='live'&&!G.over&&!G.qte&&G.p&&cur().w.id===sq){p.sprByp=1;try{fire()}catch(e){}p.sprByp=0}}}
  p.heat=Math.max(0,(p.heat||0)-dt*rcHeatDecay(aw));
  if(p.rl>0||p.sw>0)p.burstN=0;
  if(p.throwT>0)p.throwT=Math.max(0,p.throwT-dt);
@@ -12514,7 +12512,7 @@ function drawSightMask(){
  ctx.closePath();
  ctx.fillStyle='rgba(3,6,10,.58)';ctx.fill('evenodd');
  ctx.restore()}
-function drawP(){var p=G.p,w1=cur().w,of=ofDef(ST.outfit),hb=heroActive()||curOp()==='duo',gb=greyActive(),bd=gb?'#3d4450':(hb?'#41503b':of.look);
+function drawP(){var p=G.p,w1=cur().w,hb=heroActive()||curOp()==='duo',gb=greyActive(),bd=gb?'#3d4450':(hb?'#41503b':'#4a4f3f');
  drawSoldier(p.x,p.y,p.aa,{body:bd,helm:shade(bd,-.02),cls:w1.cls,clampGun:1,
   mv:Math.hypot(p.vx,p.vy)>10,accent:'#e2a93e'});
  /* v107：激光一体式握把——不据枪时也能看到激光与落点 */
@@ -14318,10 +14316,10 @@ var PATCHES=[
  {
   "v": 35,
   "d": "2026-11-22",
-  "t": "作战服重做 · 防弹插板材质实装",
+  "t": "防弹插板材质实装",
   "items": [
-   "作战服精简为两套：5.11 Stryke 轻量战术服（移速 +16%、敌方识别距离 +12%、护甲 +16）与 Crye G3 低可视战斗服（移速 −6%、敌方识别距离 −28%、护甲 +26）；原 UF PRO Striker 与 LEAF 已移除。",
-   "高隐蔽不再只是文字：会实际缩短敌人发现玩家的视野距离（G3 约 −28%，Stryke 约 +12%），高机动则直接提高玩家移动速度；两套衣服形成明确的“跑得快但更容易被看见 / 走得慢但更难被发现”取舍。",
+   "插板材质实装：IIIA 软板与 IV 陶瓷板按材质区分可承受命中数与移动代价。",
+   "插板与武器改件共同决定移动速度与防护，不再有额外的服装取舍。",
    "IIIA 软板：护甲 +30、可防弹 3 次、移速 −2%，芳纶/PE 软质，轻便但抗步枪弹有限。",
    "IV 陶瓷硬板：护甲 +60、可防弹 8 次、移速 −14%，氧化铝/碳化硼陶瓷复合，防护更强但明显拖慢移动。",
    "插板按实际命中次数消耗：每次中弹消耗 1 次，耗尽后插板失效并扣除护甲上限；HUD 显示“插板 x/x”。软板更早失效，硬板更耐打但更慢。",
@@ -15251,7 +15249,7 @@ var PATCHES=[
   "d": "2026-12-04",
   "t": "军械库重做 · 改枪台并入主界面",
   "items": [
-   "军械库整屏重做，旧的「枪械列表 + 参数表 + 打开改枪台」两段式界面全部废弃：现在左栏选枪、中栏看枪与配装、右栏调改装，配件、属性、弹匣、战术装备、作战服、现实参数都在同一屏完成。",
+   "军械库整屏重做，旧的「枪械列表 + 参数表 + 打开改枪台」两段式界面全部废弃：现在左栏选枪、中栏看枪与配装、右栏调改装，配件、属性、弹匣、战术装备、现实参数都在同一屏完成。",
    "改枪台不再是单独一页：原来藏在「打开改枪台」按钮后面的预览画布、改装槽位、属性条、配件网格全部搬到军械库主界面，点任意一把枪立刻切换枪模与改装项。",
    "枪械列表升级：每把枪显示「已装几件改件」，锁定的枪按军衔标出所需等级，当前选中项金色高亮；分类页签与列表联动。",
    "实时结算：每装 / 卸一件改件，中间枪模、右侧属性条与「改装效果」文字即时更新，枪口装置会直接改变枪口外形。",
@@ -16019,6 +16017,18 @@ var PATCHES=[
    "全部步枪、冲锋枪、手枪的单发精度中幅削弱（步枪最明显）。",
    "未据枪射击进一步惩罚：突击步枪大幅、狙击枪更大；冲锋枪与手枪小幅。",
    "移动散布：AX50 与 CS/LR4 极大增加，QBU-191 中幅增加；其余枪械不变。"
+  ]
+ },
+ {
+  "v": 175,
+  "d": "2026-12-07",
+  "t": "装备栏精简 · 移速与开火延迟微调",
+  "items": [
+   "装备栏精简：军械库不再有额外的服装选项，移速与隐蔽只由武器改件和防弹插板决定；老存档里的相关字段会被忽略。",
+   "防弹插板移速调整：NIJ IIIA 软板 +6% → +4%，NIJ IV 陶瓷板 −14% → −12%。",
+   "角色基础移速小幅下调，疾跑倍率 1.40 → 1.34。",
+   "疾跑开火的散布惩罚 3.2× → 2.8×、移速惩罚 −30% → −22%。",
+   "狙击枪在疾跑状态下扣扳机会有约 0.16 秒的抬枪延迟，停稳或减速后立即恢复。"
   ]
  }
 ];
@@ -17358,18 +17368,7 @@ function renderGear(){var gl=$('gdList');if(gl){gl.innerHTML='';
    '同一个投掷物可以放在<b>不同槽位</b>，每一格算一次使用；投出后需要<b>重新握雷</b>，不会连投。<br>'+
    '对局中<b>长按投掷键</b>可随时重新挑选，短按切换握持；投掷落点就是<b>枪械准星</b>所指的位置。';
   gl.appendChild(ip2)}
- var ol=$('ofList');if(ol){ol.innerHTML='';
-  if(!OUTF.some(function(o){return o.id===ST.outfit}))ST.outfit=OUTF[0].id;
-  OUTF.forEach(function(o){var bt=mk('button','kbd'+(ST.outfit===o.id?' on':''));
-   bt.style.cssText='flex:1 1 46%';bt.textContent=o.n.split(' ')[0]+'·'+(o.id===ST.outfit?'用':'选');
-   bt.addEventListener('click',function(e){e.preventDefault();snd.ui();ST.outfit=o.id;save();renderGear()});
-   ol.appendChild(bt)});
-  var of=ofDef(ST.outfit),ofi=mk('div');
-  ofi.style.cssText='width:100%;font-size:10.5px;color:#8ba0ae;line-height:1.6;margin-top:6px';
-  var hpk=Math.round(((of.hide||1)-1)*100);
-  ofi.innerHTML='<b style="color:#cbb073">'+of.n+'</b> · '+of.mk+'<br>'+of.info+
-   '<br><b>效果</b>：'+of.note+' · 机动'+(of.mob>=0?'+':'')+(of.mob*100|0)+'% · 敌方识别距离'+(hpk>=0?'+':'')+hpk+'%';
-  ol.appendChild(ofi)}
+
  renderAtt()}
 /* 枪械改件：只显示当前枪械平台能装的件（北约 1913 / 国产专用 / AK 侧轨 / 手枪） */
 function renderAtt(){
