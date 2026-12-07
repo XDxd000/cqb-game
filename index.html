@@ -1405,6 +1405,9 @@ table.rt td:last-child{text-align:right;font-weight:600}
 .wrEnt:hover .wrTxt b{color:#fffaea}
 .wrEnt:hover .wrIrb{border-color:#ffd98a;box-shadow:inset 0 0 18px rgba(255,206,120,.42),0 0 20px rgba(226,180,90,.42)}
 .wrEnt:active{transform:translate(0,-50%) scale(.985)}
+.wrEntPhone{width:250px;height:150px;padding:0;gap:0;border:0;pointer-events:auto; transform:translate(-50%,-50%);border-radius:18px;background:transparent}
+.wrEntPhone:hover{background:radial-gradient(ellipse at 50% 50%,rgba(255,214,130,.13),rgba(255,214,130,0) 72%)}
+.wrEntPhone:active{transform:translate(-50%,-50%) scale(.985)}
 .wrTag{position:relative;display:flex;align-items:center;
  gap:10px;padding:7px 14px 7px 8px;border:1px solid rgba(226,180,90,.2);background:rgba(6,9,10,.58);cursor:pointer;
  border-radius:2px;color:#c9b58c;font-size:12px;letter-spacing:.06em;text-align:left}
@@ -1680,7 +1683,7 @@ table.rt td:last-child{text-align:right;font-weight:600}
 .zrBack{position:absolute;left:4.5vw;bottom:5.5vh;z-index:4;background:rgba(9,13,16,.85);border:1px solid #2b3a44;color:#c9d6de;
  padding:8px 14px;border-radius:4px;cursor:pointer;font:inherit;font-size:12px;letter-spacing:.1em}
 .zrBack:hover{border-color:#e2a93e;color:#f4ead4}
-.wrPistolHot{position:fixed;z-index:4;width:120px;height:74px;margin:-37px 0 0 -60px;border:0;padding:0;background:transparent;
+.wrPistolHot{position:fixed;z-index:4;width:224px;height:142px;margin:-95px 0 0 -112px;border:0;padding:0;background:transparent;
  border-radius:10px;cursor:pointer;transition:background .18s,box-shadow .18s}
 .wrPistolHot:hover{background:radial-gradient(ellipse at 50% 50%,rgba(255,214,130,.14),rgba(255,214,130,0) 72%);
  box-shadow:0 0 22px rgba(226,180,90,.28) inset}
@@ -2023,7 +2026,7 @@ table.rt td:last-child{text-align:right;font-weight:600}
     <span class="chip"><b id="chipW">22</b> 把枪械</span>
     <span class="chip"><b id="chipR">14</b> 级军衔</span>
     <span class="chip">UNF 快反</span>
-    <span class="chip cy" id="chipVer">V169</span>
+    <span class="chip cy" id="chipVer">V170</span>
   </div>
   <p class="bootLead">联合政府组建的 UNF（Unified Nations Force）全球快速反应部队，专门进入危机爆发的第一线：人质事件、城市失控、交通枢纽封锁、爆炸物威胁。你是一名刚完成选拔的 UNF 新兵，编入第 5 特遣队。完成任务、积累军功、晋升军衔，早日成为 UNF 特种作战分队的中坚力量。</p>
   <div class="bootDev">
@@ -2088,11 +2091,7 @@ table.rt td:last-child{text-align:right;font-weight:600}
   </div>
   <div class="wrEnts" id="wrEnts">
 
-    <button class="wrEnt" id="bArch" title="行动密档 · 作战档案与复战">
-      <span class="wrIrb"><svg aria-hidden="true"><use href="#ic-file"/></svg></span>
-      <span class="wrTxt"><b>行动密档</b><span class="wrSub">任务档案 · 战绩 · 复战</span></span>
-      <span class="wrCirc" aria-hidden="true">›</span>
-    </button>
+    <button class="wrEnt wrEntPhone" id="bArch" title="行动密档 · 作战档案与复战" aria-label="行动密档"></button>
   </div>
   <div class="wrFoot">
     <button class="wrTag" id="bRankTag" title="军衔详情 · 晋升过程与军衔解锁表">
@@ -15904,6 +15903,16 @@ var PATCHES=[
    "电台与它的点击动画已移除，原位置换成一把手枪；点手枪直接进入军械库（选枪 + 改枪），不再经过小队整备栏。",
    "作战室布局调整：名字右侧的军械库按钮移除，底部栏改为「手册 / 训练 / 拆弹币 / 排行 / 邮件」；拆弹币数量直接显示在按钮上。"
   ]
+ },
+ {
+  "v": 170,
+  "d": "2026-12-07",
+  "t": "行动密档挂到座机电话 · 手枪模型重绘",
+  "items": [
+   "行动密档改由桌面上的座机电话作为入口：按钮文字与图标全部移除，只在电话上保留悬停高亮与提示。",
+   "重画了桌面上的手枪：套筒、照门准星、防滑纹、抛壳口、扳机护圈与握把纹理都单独绘制，并加了投影与高光，不再是一块剪影。",
+   "两件物品的位置都跟随镜头：推近其他区域时会自动隐藏，返回大地图后恢复可点。"
+  ]
  }
 ];
 function pushPatchMail(){
@@ -18499,23 +18508,62 @@ function wrRadioSet(c){
 /* 照片 */
 /* v169：桌面上原来放电台的位置改成一把手枪（军械库入口） */
 function wrPistolOnDesk(c){
- c.save();c.translate(-636,56);c.rotate(-.03);
- c.fillStyle='rgba(0,0,0,.55)';c.fillRect(-92,-2,190,44);
- var g=c.createLinearGradient(0,-30,0,34);
- g.addColorStop(0,'#a3b0b7');g.addColorStop(.42,'#6e7b83');g.addColorStop(1,'#333c42');
+ c.save();c.translate(-636,58);c.rotate(-.1);
+ /* 桌面投影 */
+ c.fillStyle='rgba(0,0,0,.45)';
+ c.beginPath();c.ellipse(2,26,102,24,0,0,TAU);c.fill();
+ /* 枪身剪影：套筒 + 机匣 + 握把 */
+ var g=c.createLinearGradient(0,-30,0,54);
+ g.addColorStop(0,'#b6c3ca');g.addColorStop(.34,'#7f8d95');g.addColorStop(.7,'#4a565d');g.addColorStop(1,'#262f35');
  c.fillStyle=g;
  c.beginPath();
- c.moveTo(-84,-10);c.lineTo(66,-10);c.quadraticCurveTo(76,-10,76,-3);c.lineTo(76,4);
- c.lineTo(66,9);c.lineTo(-8,9);c.lineTo(-24,36);c.lineTo(-56,36);c.lineTo(-48,9);c.lineTo(-84,9);
+ c.moveTo(-96,-15);
+ c.lineTo(50,-15);
+ c.quadraticCurveTo(70,-15,74,-6);
+ c.lineTo(74,2);
+ c.quadraticCurveTo(72,9,60,9);
+ c.lineTo(-2,9);
+ c.quadraticCurveTo(-14,9,-17,17);
+ c.lineTo(-33,45);
+ c.quadraticCurveTo(-39,54,-52,54);
+ c.lineTo(-70,52);
+ c.quadraticCurveTo(-84,50,-84,37);
+ c.lineTo(-84,10);
  c.closePath();c.fill();
- c.strokeStyle='rgba(214,226,234,.4)';c.lineWidth=1.6;c.stroke();
- c.fillStyle='#1e262c';c.fillRect(58,-16,10,6);c.fillRect(-78,-14,6,5);
- c.fillStyle='rgba(18,24,28,.5)';
- var i;for(i=0;i<5;i++)c.fillRect(-52+i*4,14+i*4.4,12,2.2);
- c.fillStyle='rgba(200,214,222,.18)';
- for(i=0;i<6;i++)c.fillRect(6+i*6,-6,2.6,12);
+ c.strokeStyle='rgba(12,18,22,.88)';c.lineWidth=2;c.stroke();
+ /* 套筒顶面高光与底边暗线 */
+ c.strokeStyle='rgba(230,242,248,.5)';c.lineWidth=2.2;
+ c.beginPath();c.moveTo(-92,-11);c.lineTo(46,-11);c.stroke();
+ c.strokeStyle='rgba(10,16,20,.5)';c.lineWidth=1.6;
+ c.beginPath();c.moveTo(-90,6);c.lineTo(55,6);c.stroke();
+ /* 后照门 / 准星 */
+ c.fillStyle='#1b2228';
+ c.fillRect(-92,-21,11,6);c.fillRect(56,-21,9,6);
+ c.fillStyle='rgba(226,238,244,.35)';
+ c.fillRect(-91,-20,3,3);c.fillRect(58,-20,2,3);
+ /* 套筒防滑纹（后段） */
+ c.fillStyle='rgba(16,22,26,.55)';
+ var i;for(i=0;i<5;i++)c.fillRect(-80+i*6,-6,3.2,12);
+ /* 抛壳口 */
+ c.fillStyle='rgba(8,12,16,.72)';c.fillRect(-4,-8,20,7);
+ c.fillStyle='rgba(200,214,222,.18)';c.fillRect(-4,-8,20,1.6);
+ /* 扳机护圈 */
+ c.strokeStyle='#39444c';c.lineWidth=3.6;
+ c.beginPath();c.moveTo(-27,10);c.quadraticCurveTo(-9,31,-27,39);c.stroke();
+ /* 扳机 */
+ c.strokeStyle='#161d22';c.lineWidth=2.6;
+ c.beginPath();c.moveTo(-23,17);c.lineTo(-21,31);c.stroke();
+ /* 握把纹理 + 弹匣底 */
+ c.fillStyle='rgba(12,17,21,.5)';
+ for(i=0;i<6;i++){c.fillRect(-72+i*6.4,20+i*5,12.4,2.2)}
+ c.fillStyle='#161d23';c.fillRect(-76,47,28,7);
+ c.strokeStyle='rgba(190,204,212,.28)';c.lineWidth=1;c.strokeRect(-76,47,28,7);
+ /* 局部高光 */
+ c.fillStyle='rgba(255,255,255,.14)';
+ c.beginPath();c.moveTo(-96,-15);c.lineTo(-40,-15);c.lineTo(-56,20);c.lineTo(-84,10);c.closePath();c.fill();
  c.restore();
 }
+
 function wrPhoto(c){
  c.save();c.translate(-372,214);c.rotate(-.13);
  c.fillStyle='rgba(0,0,0,.55)';c.fillRect(-42,-28,92,62);
@@ -18675,14 +18723,14 @@ function wrLayout(){
  var w=window.innerWidth,h=window.innerHeight,i,f=wrFit(w,h),el,box=$('wrEnts');
  if(box){
   el=box.children;
-  if(w<820||h>w*1.12){
-   for(i=0;i<el.length;i++){el[i].style.left='6vw';el[i].style.top=(25+i*11)+'%'}
-  }else{
-   for(i=0;i<el.length;i++){
-    var s1=wrV2S(f,WRE[i][0],WRE[i][1]);
-    el[i].style.left=s1[0].toFixed(1)+'px';
-    el[i].style.top=s1[1].toFixed(1)+'px';
-   }
+  var narrow=(w<820||h>w*1.12);
+  for(i=0;i<el.length;i++){
+   var s1;
+   if(el[i].id==='bArch'){var lv=wrLocal2V(706,-16);s1=wrV2S(f,lv[0],lv[1])}
+   else if(narrow){el[i].style.left='6vw';el[i].style.top=(25+i*11)+'%';continue}
+   else s1=wrV2S(f,WRE[i][0],WRE[i][1]);
+   el[i].style.left=s1[0].toFixed(1)+'px';
+   el[i].style.top=s1[1].toFixed(1)+'px';
   }
  }
  /* 大地图的可点区域：跟随相机定位 */
