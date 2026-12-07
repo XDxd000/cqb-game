@@ -1663,14 +1663,18 @@ table.rt td:last-child{text-align:right;font-weight:600}
 }
 
 /* v169：区域放大图 */
-.zrWrap{position:fixed;inset:0;z-index:6;display:none;background:#060a0c}
-.zrWrap.on{display:block}
-#zrCv{position:absolute;inset:0;width:100%;height:100%;display:block}
+.zrWrap{position:fixed;inset:0;z-index:6;background:#060a0c;opacity:0;visibility:hidden;pointer-events:none;
+ transition:opacity .26s ease,visibility 0s linear .26s}
+.zrWrap.on{opacity:1;visibility:visible;pointer-events:auto;transition:opacity .26s ease,visibility 0s}
+#zrCv{position:absolute;inset:0;width:100%;height:100%;display:block;transform:scale(1.05);
+ transition:transform .58s cubic-bezier(.2,.72,.2,1);will-change:transform}
+.zrWrap.on #zrCv{transform:scale(1)}
 .zrTop{position:absolute;left:4.5vw;top:4.5vh;z-index:3;pointer-events:none}
 .zrTop b{font-size:clamp(22px,2.6vw,36px);letter-spacing:.2em;color:#f2e8d2;text-shadow:0 2px 18px rgba(0,0,0,.8)}
 .zrTop i{display:block;font-style:normal;margin-top:8px;font-size:11px;letter-spacing:.26em;color:#94a7ac}
 .zrMarks{position:absolute;inset:0;z-index:3;pointer-events:none}
-.zrMark{position:absolute;transform:translate(-50%,-50%);pointer-events:auto;cursor:pointer;border:1px solid rgba(226,169,62,.42);
+.zrMark{position:absolute;transform:translate(-50%,-50%);pointer-events:auto;cursor:pointer;opacity:0;animation:zrMarkIn .3s ease forwards;
+ border:1px solid rgba(226,169,62,.42);
  background:linear-gradient(180deg,rgba(16,22,26,.95),rgba(8,12,14,.92));color:#e9f0f4;padding:7px 12px 7px 11px;border-radius:4px;
  box-shadow:0 8px 22px rgba(0,0,0,.6);transition:border-color .15s,transform .15s,box-shadow .15s;text-align:left}
 .zrMark b{display:block;font-size:13.5px;letter-spacing:.06em;color:#f4ead4}
@@ -1683,6 +1687,7 @@ table.rt td:last-child{text-align:right;font-weight:600}
 .zrBack{position:absolute;left:4.5vw;bottom:5.5vh;z-index:4;background:rgba(9,13,16,.85);border:1px solid #2b3a44;color:#c9d6de;
  padding:8px 14px;border-radius:4px;cursor:pointer;font:inherit;font-size:12px;letter-spacing:.1em}
 .zrBack:hover{border-color:#e2a93e;color:#f4ead4}
+@keyframes zrMarkIn{from{opacity:0}to{opacity:1}}
 .wrPistolHot{position:fixed;z-index:4;width:224px;height:142px;margin:-95px 0 0 -112px;border:0;padding:0;background:transparent;
  border-radius:10px;cursor:pointer;transition:background .18s,box-shadow .18s}
 .wrPistolHot:hover{background:radial-gradient(ellipse at 50% 50%,rgba(255,214,130,.14),rgba(255,214,130,0) 72%);
@@ -2026,7 +2031,7 @@ table.rt td:last-child{text-align:right;font-weight:600}
     <span class="chip"><b id="chipW">22</b> 把枪械</span>
     <span class="chip"><b id="chipR">14</b> 级军衔</span>
     <span class="chip">UNF 快反</span>
-    <span class="chip cy" id="chipVer">V170</span>
+    <span class="chip cy" id="chipVer">V171</span>
   </div>
   <p class="bootLead">联合政府组建的 UNF（Unified Nations Force）全球快速反应部队，专门进入危机爆发的第一线：人质事件、城市失控、交通枢纽封锁、爆炸物威胁。你是一名刚完成选拔的 UNF 新兵，编入第 5 特遣队。完成任务、积累军功、晋升军衔，早日成为 UNF 特种作战分队的中坚力量。</p>
   <div class="bootDev">
@@ -15913,6 +15918,17 @@ var PATCHES=[
    "重画了桌面上的手枪：套筒、照门准星、防滑纹、抛壳口、扳机护圈与握把纹理都单独绘制，并加了投影与高光，不再是一块剪影。",
    "两件物品的位置都跟随镜头：推近其他区域时会自动隐藏，返回大地图后恢复可点。"
   ]
+ },
+ {
+  "v": 171,
+  "d": "2026-12-07",
+  "t": "大地图点击卡顿优化 · 动画衔接",
+  "items": [
+   "推近/拉回镜头时不再每帧重排 UI：只重绘场景画布，并按约 40fps 节流，收尾帧强制补画，掉帧明显减少。",
+   "区域图与任务标记改为在镜头推进之前就预构建好，推镜结束只做一次类切换，不会在动画最后一帧突然卡一下。",
+   "区域图加入淡入与轻微推镜收束（0.26s 淡入 + 画布 1.05→1 缩放），标记点按顺序渐显；关闭时先淡出再拉回镜头，两段动画交叉进行。",
+   "区域图在隐藏时不再参与点击与合成（visibility + pointer-events），避免背景层持续重绘。"
+  ]
  }
 ];
 function pushPatchMail(){
@@ -18097,7 +18113,8 @@ D.addEventListener('touchstart',function(){if(touchUI)return;
  toast('已自动切换为触屏操作',2200)},{passive:true});
 
 /* ================= v134：战争地图桌 · 任务简报室 ================= */
-var WR_DPR=function(){return Math.min(2,window.devicePixelRatio||1)};
+var WRLOD=1;   /* v171：推镜期间临时降采样，结束后复位 */
+var WR_DPR=function(){return Math.min(2,window.devicePixelRatio||1)*WRLOD};
 function wrCtx(cv){
  var d=WR_DPR(),w=cv.clientWidth||window.innerWidth,h=cv.clientHeight||window.innerHeight;
  if(cv.width!==Math.round(w*d)||cv.height!==Math.round(h*d)){cv.width=Math.round(w*d);cv.height=Math.round(h*d)}
@@ -18111,7 +18128,8 @@ function wrNoise(c,w,h,a){
  var p=c.createPattern(n,'repeat');c.fillStyle=p;c.fillRect(0,0,w,h);c.restore();
 }
 /* ================= v135：作战室桌面（Canvas 实时绘制） ================= */
-var WR_DPR=function(){return Math.min(2,window.devicePixelRatio||1)};
+var WRLOD=1;   /* v171：推镜期间临时降采样，结束后复位 */
+var WR_DPR=function(){return Math.min(2,window.devicePixelRatio||1)*WRLOD};
 function wrCtx(cv){
  var d=WR_DPR(),w=cv.clientWidth||window.innerWidth,h=cv.clientHeight||window.innerHeight;
  if(cv.width!==Math.round(w*d)||cv.height!==Math.round(h*d)){cv.width=Math.round(w*d);cv.height=Math.round(h*d)}
@@ -18799,6 +18817,7 @@ function wrZoneOpen(k){
  aInit&&aInit();
  if(wrZoneLocked(a)){toast('该区域尚未解锁',1800);return}
  snd.ui&&snd.ui();
+ zrPrepare(a);
  var p=wrZoneC(a,-548,-214,1096,414),v=wrLocal2V(p[0],p[1]);
  wrZoomTo(v[0],v[1],2.35,function(){zrOpen(a)},.5,.47);
 }
@@ -18812,13 +18831,13 @@ var ZRT={
  theater:[[4,.50,.52]],
  embassy:[[5,.50,.48]]
 };
-function zrOpen(a){
+/* 预构建：在推镜开始前就把区域图画好、标记点建好，推镜结束只做一次类切换，避免收尾卡顿 */
+function zrPrepare(a){
  ZRA=a;var box=$('zrWrap');if(!box)return;
  $('zrName').textContent=a.nm;
  var n=a.lv.length,ok=0,i;
  for(i=0;i<n;i++)if(wrMissionOk(a.lv[i]))ok++;
  $('zrSub').textContent=(a.codes||'')+' · '+n+' 个任务 · 已开放 '+ok;
- box.classList.add('on');
  zrPaint(a);
  var bx=$('zrMarks');bx.innerHTML='';
  var list=ZRT[a.k]||[];
@@ -18828,6 +18847,7 @@ function zrOpen(a){
   d.type='button';
   var lx=((ZRP.x+m[1]*ZRP.w)*100).toFixed(2)+'%',ty=((ZRP.y+m[2]*ZRP.h)*100).toFixed(2)+'%';
   d.style.left=lx;d.style.top=ty;
+  d.style.animationDelay=(0.06+i*0.05).toFixed(2)+'s';
   d.innerHTML='<b>'+esc((c.code||'').split(' · ')[0])+' · '+esc(c.nm)+'</b><span>'+(isOk?(best?('已完成 · '+best.rate):(c.qte?'拆弹模式':'待执行')):wrMissionWhy(idx))+'</span>';
   var dot=mk('span','zrDot');dot.style.left=lx;dot.style.top=ty;bx.appendChild(dot);
   d.addEventListener('click',function(ev){ev.preventDefault();ev.stopPropagation();
@@ -18836,15 +18856,21 @@ function zrOpen(a){
   bx.appendChild(d);
  })(list[i]);
 }
+function zrOpen(a){
+ var box=$('zrWrap');if(!box)return;
+ if(!ZRA||ZRA!==a)zrPrepare(a);
+ requestAnimationFrame(function(){box.classList.add('on')});   /* v171：让推镜最后一帧先落屏，再触发淡入 */
+}
 function zrClose(){
  var box=$('zrWrap');if(box)box.classList.remove('on');
  var e=$('mrEnv');if(e){e.className='mrEnv';e.innerHTML=''}
  var dw=$('docWrap');if(dw)dw.classList.remove('on');
- ZRA=null;wrZoomHome();
+ wrZoomHome();
+ setTimeout(function(){if($('zrWrap')&&!$('zrWrap').classList.contains('on'))ZRA=null},320);
 }
 function zrPaint(a){
  var cv=$('zrCv');if(!cv)return;
- var w=W.innerWidth,h=W.innerHeight,dpr=Math.min(2,W.devicePixelRatio||1);
+ var w=W.innerWidth,h=W.innerHeight,dpr=Math.min(1.5,W.devicePixelRatio||1);   /* v171：区域图 1.5x 足够，减半填充率 */
  cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr);
  var c=cv.getContext('2d');c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,w,h);
  c.fillStyle='#060a0c';c.fillRect(0,0,w,h);
@@ -18996,6 +19022,8 @@ function wrZoneGo(a,i){
  var ax=(window.innerWidth<820)?.5:.28;
  wrZoomTo(v[0],v[1],2.15,function(){mrOpenDoc(i,1)},ax,.5);
 }
+/* 推镜期间只重绘场景，避免每帧再做一遍布局与文字同步 */
+function wrPaintCam(){var cv=$('wrCv');if(cv)wrScene(cv)}
 function wrZoomTo(vx,vy,zs,cb,ax,ay){
  var w=window.innerWidth,h=window.innerHeight,f=wrFit(w,h);
  ax=(ax==null)?.5:ax;ay=(ay==null)?.5:ay;
@@ -19004,6 +19032,7 @@ function wrZoomTo(vx,vy,zs,cb,ax,ay){
  /* 把该点摆到屏幕 (ax,ay) 的位置 */
  var to={s:zs,x:bx-(ax*w-w/2)/zs,y:by-(ay*h-h/2)/zs};
  WRC.busy=1;wrLayout();
+ WRLOD=.7;wrPaintCam();
  var t0=performance.now(),dur=620;
  function step(){
   var p=Math.min(1,(performance.now()-t0)/dur);
@@ -19011,9 +19040,9 @@ function wrZoomTo(vx,vy,zs,cb,ax,ay){
   WRC.s=from.s+(to.s-from.s)*e;
   WRC.x=from.x+(to.x-from.x)*e;
   WRC.y=from.y+(to.y-from.y)*e;
-  wrPaintMenu();
+  wrPaintCam();
   if(p<1)requestAnimationFrame(step);
-  else{WRC.busy=0;wrLayout();if(cb)cb()}
+  else{WRC.busy=0;WRLOD=1;wrLayout();if(cb)cb()}   /* v171：结束帧不再全分辨率重绘，区域图马上会盖住场景 */
  }
  requestAnimationFrame(step);
 }
@@ -19022,6 +19051,7 @@ function wrZoomHome(cb){
  var from={s:WRC.s,x:WRC.x,y:WRC.y},to=wrHomeCam();
  if(Math.abs(from.s-to.s)<.002&&Math.abs(from.x-to.x)<1&&Math.abs(from.y-to.y)<1){if(cb)cb();return}
  WRC.busy=1;
+ WRLOD=.7;wrPaintCam();
  var t0=performance.now(),dur=520;
  function step(){
   var p=Math.min(1,(performance.now()-t0)/dur);
@@ -19029,9 +19059,9 @@ function wrZoomHome(cb){
   WRC.s=from.s+(to.s-from.s)*e;
   WRC.x=from.x+(to.x-from.x)*e;
   WRC.y=from.y+(to.y-from.y)*e;
-  wrPaintMenu();
+  wrPaintCam();
   if(p<1)requestAnimationFrame(step);
-  else{WRC.busy=0;wrLayout();if(cb)cb()}
+  else{WRC.busy=0;WRLOD=1;wrPaintCam();wrLayout();if(cb)cb()}
  }
  requestAnimationFrame(step);
 }
