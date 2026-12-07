@@ -2036,7 +2036,7 @@ table.rt td:last-child{text-align:right;font-weight:600}
     <span class="chip"><b id="chipW">22</b> 把枪械</span>
     <span class="chip"><b id="chipR">14</b> 级军衔</span>
     <span class="chip">UNF 快反</span>
-    <span class="chip cy" id="chipVer">V175</span>
+    <span class="chip cy" id="chipVer">V176</span>
   </div>
   <p class="bootLead">联合政府组建的 UNF（Unified Nations Force）全球快速反应部队，专门进入危机爆发的第一线：人质事件、城市失控、交通枢纽封锁、爆炸物威胁。你是一名刚完成选拔的 UNF 新兵，编入第 5 特遣队。完成任务、积累军功、晋升军衔，早日成为 UNF 特种作战分队的中坚力量。</p>
   <div class="bootDev">
@@ -3299,7 +3299,9 @@ var RC_T={
  /* 火箭筒 */
  at4:1.35
 };
-(function(){var id,o;for(id in WM){o=WM[id];o.rc=(RC_T[id]!=null?RC_T[id]:1.0)}})();
+/* v176：所有枪的初始后座控制中幅下调（rc ×1.12），QBZ-191 大幅下调（×1.35） */
+var RC_MUL={qbz191:1.35};
+(function(){var id,o;for(id in WM){o=WM[id];o.rc=(RC_T[id]!=null?RC_T[id]:1.0)*(RC_MUL[id]||1.12)}})();
 /* v20 军械库精简：突击步枪只保留 HK416A5 / AK-12 / SCAR-H / QBZ-191，
    狙击枪只保留 AX50 / CS/LR4 / QBU-191。M200 定义仍留在 WM 里作为旧存档兜底，
    但 WP 不再收录，军械库、随机配枪与解锁列表都不会再出现。
@@ -6040,8 +6042,8 @@ var TANK_STAT={
  mgBurst:6, mgRate:.085, mgPause:1.5, mgSpread:.075, mgSpeed:1120, mgDm:22
 };
 var FOE={grunt:{hp:56,r:14,sp:95,acc:1,dm:1,intel:1,nearR:88},
- rush:{hp:52,r:13,sp:112,acc:1,dm:1,intel:1,nearR:84},
- heavy:{hp:178,r:16,sp:56,acc:.72,dm:1,intel:.55,nearR:78,ar:.35},
+ rush:{hp:56,r:13,sp:112,acc:1,dm:1,intel:1,nearR:84},
+ heavy:{hp:152,r:16,sp:56,acc:.72,dm:1,intel:.55,nearR:78,ar:.35},
  sniper:{hp:42,r:14,sp:34,acc:2,dm:2,intel:1.5,nearR:112},
  boss:{hp:262,r:17,sp:94,acc:1.25,dm:2.0,intel:1.5,nearR:100},
  /* 巷战征召兵：30 秒一波的消耗品，精度和体力都低于正规步兵 */
@@ -7567,7 +7569,8 @@ function shotSpread(w,p,fm){
  var hipPenalty=ads?1:(w.cls==='sniper'?3.0:(w.cls==='rifle'?1.45:(w.cls==='smg'?1.12:(w.cls==='pistol'?1.12:1))));   /* v174：未据枪惩罚 */
  var stunF=1+Math.min(1.8,(p.stunT||0)*1.1);
  var clsF=w.cls==='rifle'?1.18:(w.cls==='smg'?1.16:(w.cls==='pistol'?1.15:1));   /* v174：单发精度中幅削弱 */
- return w.sp*clsF*aimF*moveF*modeF*heat*hip*opAim*auto*hipPenalty*stunF*(fx.spr||1)*rcK*(sprF?2.8:1)}
+ var adsF=(ads&&w.cls==='rifle'&&w.id!=='scarh')?1.15:1;   /* v176：步枪据枪散布中幅增大，SCAR-H 不变 */
+ return w.sp*clsF*adsF*aimF*moveF*modeF*heat*hip*opAim*auto*hipPenalty*stunF*(fx.spr||1)*rcK*(sprF?2.8:1)}
 /* v88：枪口出膛点。
    旧逻辑只看「身体中心 + 18px」那一点是否在墙里：墙体比枪管还薄时，那个点已经落到墙的
    另一侧，在墙后是空的，于是子弹直接在墙后出生——贴掩体开枪就能把子弹送过墙。
@@ -8080,10 +8083,10 @@ function heavyShots(w){
  /* v112：SCAR-H 全威力弹对重甲兵中幅加强——按弹匣容量折算（10 发匣 4 发、20 发匣 7 发） */
  if(w.id==='scarh')return Math.max(1,Math.ceil(cap*0.35));
  if(w.cls==='sniper')return w.id==='qbu191'?3:(w.id==='cslr4'?2:1);
- if(w.cls==='smg')return Math.max(1,Math.ceil(cap*2/3));
- if(w.cls==='rifle')return Math.max(1,Math.ceil(cap/2));
+ if(w.cls==='smg')return Math.max(1,Math.ceil(cap*.57));
+ if(w.cls==='rifle')return Math.max(1,Math.ceil(cap*.43));
  if(w.cls==='shotgun')return 3;
- if(w.cls==='pistol')return Math.max(1,Math.ceil(cap*.75));
+ if(w.cls==='pistol')return Math.max(1,Math.ceil(cap*.64));
  return Math.max(1,Math.ceil(cap/2));
 }
 function hitEnemy(e,dm,head,wp,src,quiet){if(e.dead)return;
@@ -16029,6 +16032,17 @@ var PATCHES=[
    "角色基础移速小幅下调，疾跑倍率 1.40 → 1.34。",
    "疾跑开火的散布惩罚 3.2× → 2.8×、移速惩罚 −30% → −22%。",
    "狙击枪在疾跑状态下扣扳机会有约 0.16 秒的抬枪延迟，停稳或减速后立即恢复。"
+  ]
+ },
+ {
+  "v": 176,
+  "d": "2026-12-07",
+  "t": "敌兵血量与后坐控制调整",
+  "items": [
+   "重甲兵血量中幅下调（178 → 152），同时步枪/冲锋枪/手枪对重甲兵需要的命中数同步减少（步枪约少打 1–2 发）。",
+   "冲锋枪兵血量小幅提高（52 → 56）。",
+   "所有武器的初始后座控制中幅下调（rc ×1.12），QBZ-191 大幅下调（×1.35）——连射时散布涨得更快、上限更高。",
+   "步枪据枪状态下的射击散布中幅增大（×1.15）；SCAR-H 保持不变。"
   ]
  }
 ];
