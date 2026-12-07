@@ -781,6 +781,7 @@ body.noc #hud,body.noc #hud *{cursor:none}
 @media (max-width:520px){#rExit .rxRow{flex-direction:column}}
 /* SECTION: style-touch */
 #touch{position:fixed;top:0;left:0;right:0;bottom:0;z-index:22;display:none;pointer-events:none}
+body.touch #tabletBtn{display:none!important}
 body.touch #touch.on{display:block}
 .stick{position:absolute;width:112px;height:112px;border-radius:50%;opacity:0;transition:opacity .12s;
  border:1px solid rgba(180,210,230,.28);background:rgba(120,170,190,.07)}
@@ -1987,6 +1988,10 @@ table.rt td:last-child{text-align:right;font-weight:600}
   <button class="tb" id="tAim">据枪</button>
   <button class="tb" id="tSpr">疾跑</button>
   <button class="tb" id="tMed">医疗</button>
+  <button class="tb" id="tG1">主武</button>
+  <button class="tb" id="tG2">副武</button>
+  <button class="tb" id="tMdl">模式</button>
+  <button class="tb" id="tTab">平板</button>
 </div>
 
 <!-- SECTION: markup-boot -->
@@ -2031,7 +2036,7 @@ table.rt td:last-child{text-align:right;font-weight:600}
     <span class="chip"><b id="chipW">22</b> 把枪械</span>
     <span class="chip"><b id="chipR">14</b> 级军衔</span>
     <span class="chip">UNF 快反</span>
-    <span class="chip cy" id="chipVer">V171</span>
+    <span class="chip cy" id="chipVer">V172</span>
   </div>
   <p class="bootLead">联合政府组建的 UNF（Unified Nations Force）全球快速反应部队，专门进入危机爆发的第一线：人质事件、城市失控、交通枢纽封锁、爆炸物威胁。你是一名刚完成选拔的 UNF 新兵，编入第 5 特遣队。完成任务、积累军功、晋升军衔，早日成为 UNF 特种作战分队的中坚力量。</p>
   <div class="bootDev">
@@ -2356,6 +2361,12 @@ table.rt td:last-child{text-align:right;font-weight:600}
       <button class="btn sm on" id="bSetFx">自适应</button></div>
     <div class="setRow"><div><b>操作布局</b><i>自动识别设备，也可手动指定</i></div>
       <div class="seg"><button id="bSetUiA">自动</button><button id="bSetUiK">键鼠</button><button id="bSetUiT">触屏</button></div></div>
+    <div class="setRow"><div><b>自动全屏</b><i>手机/平板点「进入战场」时自动切到浏览器全屏并尝试锁横屏，隐藏地址栏</i></div>
+      <button class="btn sm on" id="bSetFS">开</button></div>
+    <div class="setRow"><div><b>全屏</b><i>立即进入 / 退出浏览器全屏（浏览器要求点击触发）</i></div>
+      <button class="btn sm" id="bSetFSNow">切换全屏</button></div>
+    <div class="setRow"><div><b>手机键位</b><i>触屏界面下可拖动每个圆钮、开关显隐、调大小；键鼠玩家用上面的「键位设置」</i></div>
+      <button class="btn sm" id="bSetTpKeys">调整手机键位</button></div>
     <div class="setRow"><div><b>新兵训练</b><i>重打一遍靶场教学：不扣分、不给分、不动进度</i></div>
       <button class="btn sm" id="bSetTut">重新训练</button></div>
     <div class="setRow"><div><b>剧情与战役进度</b><i>清空剧情通关、区域解锁与成绩记录，从 OP-01 重新推一遍（军衔分与已解锁枪械保留）</i></div>
@@ -4589,16 +4600,19 @@ function isTouchDev(){
  return false}
 var isTouch=isTouchDev(),touchUI=isTouch;
 if(isTouch){ST.load=['hk416','g19']}
-var TPD={fire:{xp:89,yp:86},reload:{xp:88,yp:66},swap:{xp:71,yp:82},
- gren:{xp:55,yp:86},act:{xp:40,yp:80},
- aim:{xp:71,yp:66},spr:{xp:55,yp:68},med:{xp:71,yp:50},
+/* v172：按电脑 HUD 的位置排——右下开火/换弹贴弹药栏，左下医疗贴体力条，左上角留给平板/模式/主副武器 */
+var TPD={fire:{xp:88,yp:85},reload:{xp:89,yp:63},swap:{xp:73,yp:85},
+ gren:{xp:57,yp:85},act:{xp:41,yp:80},
+ aim:{xp:73,yp:63},spr:{xp:15,yp:60},med:{xp:71,yp:47},
+ mode:{xp:93,yp:25},gun1:{xp:93,yp:34},gun2:{xp:93,yp:43},tablet:{xp:93,yp:16},
  stickL:{xp:17,yp:74},stickR:{xp:60,yp:38}};
-var TPD_B={fire:{xp:84,yp:72},reload:{xp:94,yp:86},swap:{xp:70,yp:88},
- gren:{xp:80,yp:90},act:{xp:58,yp:80},
- aim:{xp:70,yp:60},spr:{xp:58,yp:66},med:{xp:84,yp:52},
+var TPD_B={fire:{xp:84,yp:74},reload:{xp:93,yp:63},swap:{xp:70,yp:86},
+ gren:{xp:56,yp:85},act:{xp:41,yp:78},
+ aim:{xp:70,yp:62},spr:{xp:22,yp:66},med:{xp:17,yp:86},
+ mode:{xp:93,yp:24},gun1:{xp:93,yp:33},gun2:{xp:93,yp:42},tablet:{xp:93,yp:15},
  stickL:{xp:16,yp:78},stickR:{xp:52,yp:34}};
 var TR={fire:36,reload:26,swap:26,gren:26,act:26,
- aim:26,spr:24,med:24,stickL:56,stickR:56};
+ aim:26,spr:24,med:24,mode:16,gun1:16,gun2:16,tablet:16,stickL:56,stickR:56};
 var TP=null,editMode=false;
 function cloneTP(base){var o={},k;for(k in TR)o[k]={xp:base[k].xp,yp:base[k].yp,r:TR[k],vis:1};return o}
 if(!ST.tcf)ST.tcf={sx:52,sy:52,btn:1,lay:'A',stickFix:0,pos:null};
@@ -4607,7 +4621,7 @@ TP=cloneTP(ST.tcf.lay==='B'?TPD_B:TPD);
 if(ST.tcf.pos){for(var pk0 in ST.tcf.pos)if(TP[pk0]){TP[pk0].xp=ST.tcf.pos[pk0][0];TP[pk0].yp=ST.tcf.pos[pk0][1];TP[pk0].r=ST.tcf.pos[pk0][2];TP[pk0].vis=ST.tcf.pos[pk0][3]}}
 function saveTcf(){ST.tcf.pos={};for(var k in TP)ST.tcf.pos[k]=[TP[k].xp,TP[k].yp,TP[k].r,TP[k].vis];save()}
 function tElOf(k){return $({fire:'tF',reload:'tR',swap:'tS',gren:'tG',act:'tE',
- aim:'tAim',spr:'tSpr',med:'tMed',stickL:'stM',stickR:'stA'}[k])}
+ aim:'tAim',spr:'tSpr',med:'tMed',mode:'tMdl',gun1:'tG1',gun2:'tG2',tablet:'tTab',stickL:'stM',stickR:'stA'}[k])}
 function applyTP(){if(!TP||!ST.tcf)return;var sc=ST.tcf.btn?1:1.35;
  for(var k in TP){var el=tElOf(k);if(!el)continue;var T=TP[k];
   if(k==='stickL'||k==='stickR'){
@@ -4621,6 +4635,19 @@ function applyTP(){if(!TP||!ST.tcf)return;var sc=ST.tcf.btn?1:1.35;
   el.style.top=(T.yp/100*(W.innerHeight||600)-T.r*sc)+'px';
   el.style.width=(T.r*2*sc)+'px';el.style.height=(T.r*2*sc)+'px';
   el.style.display=T.vis?'':'none'}}
+/* SECTION: v172 手机端全屏：进入战场时自动切到浏览器全屏并尝试锁横屏 */
+function isFS(){return !!(D.fullscreenElement||D.webkitFullscreenElement)}
+function fsOK(){var e=D.documentElement;return !!(e&&(e.requestFullscreen||e.webkitRequestFullscreen))}
+function lockOrient(){try{if(screen.orientation&&screen.orientation.lock)screen.orientation.lock('landscape').then(function(){}).catch(function(){})}catch(e){}}
+function enterFS(force){
+ if(isFS()||!fsOK())return;
+ if(!force&&(!touchUI||ST.afs===0))return;
+ try{var e=D.documentElement,p=e.requestFullscreen?e.requestFullscreen({navigationUI:'hide'}):e.webkitRequestFullscreen();
+  if(p&&p.then)p.then(lockOrient).catch(function(){});else setTimeout(lockOrient,160)}catch(err){}
+}
+function exitFS(){try{if(isFS()){(D.exitFullscreen||D.webkitExitFullscreen).call(D)}}catch(e){}}
+function toggleFS(){if(isFS())exitFS();else enterFS(1)}
+if(ST.afs===undefined)ST.afs=1;
 /* SECTION: ui-mode 电脑键鼠 / 触屏 两套界面分离 */
 function applyUI(quiet){
  var mode=ST.ui||'auto';
@@ -4633,7 +4660,10 @@ function applyUI(quiet){
  try{syncHint()}catch(e){}
  try{renderUiMode()}catch(e){}
  if(!quiet)toast(touchUI?'操作界面：触屏 · 虚拟摇杆 + 屏幕按钮':'操作界面：电脑键鼠 · WASD + 鼠标瞄准',2400)}
+function renderFSBtn(){var b=$('bSetFS');if(b){b.textContent=ST.afs?'开':'关';b.classList.toggle('on',!!ST.afs)}
+ var n=$('bSetFSNow');if(n)n.textContent=isFS()?'退出全屏':'切换全屏'}
 function renderUiMode(){
+ renderFSBtn();
  var mode=ST.ui||'auto',ids={bUiAuto:'auto',bUiKb:'kb',bUiTouch:'touch',bSetUiA:'auto',bSetUiK:'kb',bSetUiT:'touch'},id;
  for(id in ids){var el=$(id);if(el)el.classList.toggle('on',mode===ids[id])}
  var d=$('uiDet');
@@ -4698,7 +4728,7 @@ function renderTp(){var l=$('tpList');if(!l)return;l.innerHTML='';
    tg2('放弃更改',0,function(){tpRevert();editMode=false;
    var tc3=$('touch');if(tc3&&tc3.children)Array.prototype.forEach.call(tc3.children,function(x){if(x.style)x.style.outline=''});applyTP()})],TP_draft?'拖动后必须点保存才长期生效':'拖动键位或摇杆后这里会变成待保存');}
  var names={fire:'开火',reload:'换弹',swap:'切枪',gren:'投掷',act:'互动',
-  aim:'据枪',spr:'疾跑',med:'医疗'};
+  aim:'据枪',spr:'疾跑',med:'医疗',mode:'模式',gun1:'主武',gun2:'副武',tablet:'平板'};
  var vr=row('按钮显隐',[]);
  for(var kk in TP){if(kk==='stickL'||kk==='stickR')continue;
   (function(k){vr.appendChild(tg2(names[k],TP[k].vis,function(){
@@ -7380,6 +7410,10 @@ bindT('tE',function(v){BF.act=v;if(v)interact()},1);
 bindT('tAim',function(v){BF.ads=v},1);
 bindT('tSpr',function(v){BF.sp=v},1);
 bindT('tMed',function(){com('med')});
+bindT('tG1',function(){if(G&&G.p)swGun(0)});
+bindT('tG2',function(){if(G&&G.p)swGun(1)});
+bindT('tMdl',function(){cycleFireMode()});
+bindT('tTab',function(){toggleTablet()});
 
 /* SECTION: actions */
 function toast(s,ms){var e=$('roes');e.textContent=s;e.style.opacity='1';
@@ -15929,6 +15963,17 @@ var PATCHES=[
    "区域图加入淡入与轻微推镜收束（0.26s 淡入 + 画布 1.05→1 缩放），标记点按顺序渐显；关闭时先淡出再拉回镜头，两段动画交叉进行。",
    "区域图在隐藏时不再参与点击与合成（visibility + pointer-events），避免背景层持续重绘。"
   ]
+ },
+ {
+  "v": 172,
+  "d": "2026-12-07",
+  "t": "手机端全屏 · 触屏键位补齐 · 布局对齐电脑",
+  "items": [
+   "手机/平板点「进入行动」或「进入战场」时自动切到浏览器全屏（隐藏地址栏），并尝试锁定横屏；设置里新增「自动全屏」开关与「切换全屏」按钮。",
+   "触屏补齐桌面全部按键：新增「主武 / 副武 / 模式 / 平板」四个圆钮，对应电脑的 1 / 2 / V / T，战术平板不再依赖右上角的小按钮。",
+   "触屏默认布局按电脑 HUD 重排：开火与换弹贴右下弹药栏，医疗贴左下体力条，疾跑靠左摇杆，平板/模式/主副武器排在右侧边栏。",
+   "设置里新增「调整手机键位」：一键切到触屏界面并打开键位页，可拖动每个圆钮、开关显隐、调大小与摇杆半径，保存后长期生效。"
+  ]
  }
 ];
 function pushPatchMail(){
@@ -16940,7 +16985,7 @@ function brief(){if(ST.tut!==1&&!ST.dev){startTut((ST.tutP|0)>=0);return}
  if(c.recruit&&!ST.storyDone){playDrama();return}
  if(c.recruit){brief2Exam();return}
  show('sBrief');setScr('brief')}
-function startLv(){resetCombatFx();show(null);setScr('play');aInit();
+function startLv(){try{enterFS()}catch(e){}resetCombatFx();show(null);setScr('play');aInit();
  var qe=$('qte');if(qe){qe.classList.remove('on');qe.setAttribute('aria-hidden','true')}
  if($('tut'))$('tut').classList.add('hidden');
  TUT.on=false;
@@ -17836,7 +17881,7 @@ function drawGunSide(w){
 /* SECTION: bind */
 function bind(id,fn){var el=$(id);if(!el)return;
  el.addEventListener('click',function(e){e.preventDefault();aInit();snd.ui();fn()})}
-bind('bEnter',function(){if(!ST.name){askName();return}
+bind('bEnter',function(){try{enterFS()}catch(e){}if(!ST.name){askName();return}
  /* 没练完新兵训练就绝不放进任务：关网页再打开会从这里接着练 */
  if(ST.tut!==1&&!ST.dev){startTut((ST.tutP|0)>=0);return}
  playIntro(goMenu)});
@@ -17978,6 +18023,9 @@ bind('bRedeem',redeemCode);
 (function(){var ri=$('redeemIn');if(!ri)return;
  ri.addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();redeemCode()}})})();
 bind('bSetKeys',openKm);
+bind('bSetFS',function(){ST.afs=ST.afs?0:1;save();renderFSBtn();toast(ST.afs?'自动全屏：开':'自动全屏：关',1600)});
+bind('bSetFSNow',function(){toggleFS();setTimeout(renderFSBtn,350)});
+bind('bSetTpKeys',function(){if(!touchUI){ST.ui='touch';applyUI(1)}openKm()});
 bind('bSetHint',function(){ST.hint=ST.hint?0:1;save();syncHint();updKbar()});
 bind('bSetAud',togAud);
 /* v98：音量滑杆（设置页 + 暂停菜单共用） */
