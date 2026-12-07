@@ -1997,7 +1997,7 @@ table.rt td:last-child{text-align:right;font-weight:600}
     <span class="chip"><b id="chipW">22</b> 把枪械</span>
     <span class="chip"><b id="chipR">14</b> 级军衔</span>
     <span class="chip">UNF 快反</span>
-    <span class="chip cy" id="chipVer">V167</span>
+    <span class="chip cy" id="chipVer">V168</span>
   </div>
   <p class="bootLead">联合政府组建的 UNF（Unified Nations Force）全球快速反应部队，专门进入危机爆发的第一线：人质事件、城市失控、交通枢纽封锁、爆炸物威胁。你是一名刚完成选拔的 UNF 新兵，编入第 5 特遣队。完成任务、积累军功、晋升军衔，早日成为 UNF 特种作战分队的中坚力量。</p>
   <div class="bootDev">
@@ -2924,7 +2924,7 @@ var MP={
   {n:'补偿器',d:'后坐控制中幅提升 · 移速微弱降低 · 移动散布微弱降低',ef:{rec:.88,move:.99,msp:.97},rq:2},
   {n:'大型制退器',d:'后坐控制大幅提升 · 移速小幅降低 · 移动散布小幅降低 · 敌方感知小幅提升',ef:{rec:.80,move:.97,msp:.97,detect:1.08},rq:4},
   {n:'延长枪管',d:'视野小幅提升 · 后坐控制微弱提升 · 移速降低 · 移动散布微弱降低',ef:{rec:.97,move:.96,msp:.98,view:1.03},rq:3},
-  {n:'枪口助退器',d:'射速 +50 发/分 · 后坐控制小幅降低 · 移动散布小幅增加 · 移速略微降低',ef:{rec:1.06,move:.98,msp:1.05,rpm:50},rq:5}],
+  {n:'枪口助退器',d:'射速 +50 发/分 · 后坐控制小幅降低 · 移动散布小幅增加 · 移速略微降低',ef:{rec:1.06,move:.98,msp:1.05,rpm:50},rq:5,noCls:['shotgun','sniper']}],
  optic:[{n:'机械瞄具',d:'基础视野',ef:{},rq:0},
   {n:'红点瞄具',d:'视野 +2% · 移速 −1% · 移动散布 +2%',ef:{view:1.02,move:.99,msp:1.02},rq:1},
   {n:'2 倍镜',d:'视野 +10% · 移速 −3% · 移动散布 +4%',ef:{view:1.10,move:.97,msp:1.04},rq:3},
@@ -2942,12 +2942,14 @@ var MP={
   {n:'骨架式伸缩枪托',d:'移速机动大幅提高 · 后坐控制大幅降低 · 移动散布中幅提高 · 据枪移速中幅提高',ef:{move:1.10,rec:1.20,msp:1.08,am:1.06},rq:4}]
 };
 function mslot(k){for(var i=0;i<MSLOT.length;i++)if(MSLOT[i].k===k)return MSLOT[i];return null}
-function mdef(w){/* v110：手枪只能装弹匣；狙击枪（QBU-191 按精确射手步枪例外）不能装枪口；发射器只留瞄具 */
+/* v168：QBZ-191 / QBU-191 / QBS-09 / P90 / 05 式不能改装枪托 */
+var NOSTOCK={qbz191:1,qbu191:1,qbs09:1,p90:1,qcw05:1};
+function mdef(w){/* v110：手枪只能装弹匣；发射器只留瞄具。v168：所有狙击枪开放枪口；枪托按枪型禁用 */
  var out=[],i,k;
  if(!w)return out;
  for(i=0;i<MSLOT.length;i++){k=MSLOT[i].k;
   if(w.cls==='pistol'&&k!=='mag')continue;
-  if(w.cls==='sniper'&&k==='muz')continue;
+  if(k==='stock'&&NOSTOCK[w.id])continue;
   if(w.cls==='launcher'&&(k==='muz'||k==='grip'||k==='mag'||k==='stock'))continue;
   out.push(k)}
  return out}
@@ -2959,6 +2961,10 @@ function mlist(w,k){
   if(p.hg&&mhgLv(w)<p.hg)continue;
   out.push(i)}
  return out}
+/* v168：个别配件按枪型禁用（枪口助退器不能装在霰弹枪与狙击枪上） */
+function mpartOk(w,k,i){var a=MP[k]||[],p=a[i|0];
+ if(!p||!p.noCls||!w)return true;
+ return p.noCls.indexOf(w.cls)<0}
 function mhgLv(w){
  var m=wmods(w),p=(MP.hg||[])[m.hg|0];
  return (p&&p.hgLv)||0}
@@ -2978,12 +2984,14 @@ function wmods(w){
  if(!mstOk(w,'optic',m.optic|0))m.optic=0;
  if(!mstOk(w,'grip',m.grip|0))m.grip=0;
  if(!mstOk(w,'stock',m.stock|0))m.stock=0;
+ if(!mpartOk(w,'muz',m.muz|0))m.muz=0;
  return m}
 function mpart(w,k){if(k==='mag')return magCur(w)||{n:'—'};
  var m=wmods(w),arr=MP[k]||[],i=m[k]|0;return arr[i]||arr[0]}
 function mset(w,k,i){if(!w)return;
  if(k==='mag'){ST.mag=ST.mag||{};ST.mag[w.id]=i|0;save();return}
  if(!mstOk(w,k,i))return;   /* v150：没解锁的改件装不上 */
+ if(!mpartOk(w,k,i))return;   /* v168：霰弹枪/狙击枪不能装枪口助退器 */
  wmods(w);ST.gw[w.id][k]=i|0;save()}
 
 /* SECTION: v150 武器专精
@@ -4343,6 +4351,7 @@ if(jd&&jd.gw&&typeof jd.gw==='object')ST.gw=jd.gw;
   if(jd&&jd.v84)ST.v84=1;
   
   if(jd&&jd.df){var odf=jd.df|0;ST.diff=odf>=5?3:(odf>=3?2:1)}
+  if(diffUnlocked&&!diffUnlocked(ST.diff))ST.diff=1;
   if(jd&&jd.dv3)ST.dv3=1;
   /* v65：腰封上限 4 格。旧存档的 6 格只保留前 4 格，不足补齐空位。 */
   if(jd&&jd.bl&&jd.bl.length){ST.belt=jd.bl.slice(0,4).map(function(x){
@@ -6847,6 +6856,11 @@ function normalizeClears(){var i,k,mask,top,ch=0;
   mask=ST.clr[i]|0;if(!mask)continue;top=0;
   for(k=1;k<=3;k++)if(mask&(1<<(k-1)))top=k;
   for(k=1;k<=top;k++)if(!(mask&(1<<(k-1)))){ST.clr[i]=(ST.clr[i]|0)|(1<<(k-1));ch=1}}}
+/* v168：难度解锁——老兵要全部关卡（含 QTE 与 CQB）通关新兵，现实要全部关卡通关老兵 */
+function diffLevelCount(){return (typeof LS6!=='undefined'&&LS6&&LS6.length)?LS6.length:10}
+function diffAllCleared(d){var i,n=diffLevelCount();for(i=1;i<=n;i++)if(!isCleared(i,d))return false;return true}
+function diffUnlocked(k){if(ST.dev)return true;if(!(k>1))return true;return diffAllCleared(k-1)}
+function diffLockTxt(k){return k===2?'需全部关卡通关新兵难度':'需全部关卡通关老兵难度'}
 
 function diffPar(c,d){return Math.max(40,Math.round((c.par||120)*diffDef(d).t))}
 /* 任务经济系数 v14：实际执行任务的结算分与军衔分整体下调，旧基准保持不变 */
@@ -7460,6 +7474,9 @@ function shotSpread(w,p,fm){
  var moveF=1+mv*(w.moveK||1.6)*(fx.msp||1)*(ads?.55:1);
  /* v58：只放大移动带来的散布，站定据枪精度不变。 */
  if(w.cls==='sniper')moveF=1+(moveF-1)*2.4;
+ /* v168：边疾跑边开火——移动散布再放大，狙击枪再额外放大 */
+ var sprF=(p.run&&mv>.15)?1:0;
+ if(sprF){moveF=1+(moveF-1)*1.9;if(w.cls==='sniper')moveF=1+(moveF-1)*2.2}
  var modeF=fm==='semi'?.80:(fm==='burst'?.98:1.12);
  /* v75：扫射累积 × 后坐力上限；制退器（改件后坐系数，已计入 rcK）与队员专长同时压低 */
  var heat=1+clamp(p.heat||0,0,1)*rcSpreadCap(w)*(p.recK||1);
@@ -7468,7 +7485,7 @@ function shotSpread(w,p,fm){
  var auto=(fm==='auto')?(fx.auto||1):1;
  var hipPenalty=(w.cls==='sniper'&&!ads)?2.1:1;
  var stunF=1+Math.min(1.8,(p.stunT||0)*1.1);
- return w.sp*aimF*moveF*modeF*heat*hip*opAim*auto*hipPenalty*stunF*(fx.spr||1)*rcK}
+ return w.sp*aimF*moveF*modeF*heat*hip*opAim*auto*hipPenalty*stunF*(fx.spr||1)*rcK*(sprF?3.2:1)}
 /* v88：枪口出膛点。
    旧逻辑只看「身体中心 + 18px」那一点是否在墙里：墙体比枪管还薄时，那个点已经落到墙的
    另一侧，在墙后是空的，于是子弹直接在墙后出生——贴掩体开枪就能把子弹送过墙。
@@ -10666,7 +10683,7 @@ function updatePlayer(dt){var p=G.p,i;
  var fireK=(p.fireMoveT>0)?(1-rcMoveSlow(aw)*(p.recK||1)*(p.aim?.85:1)):1;
  /* v72：副武器（手枪）持枪移速大幅提高；据枪/疾跑惩罚仍照常叠乘。 */
  var secMove=(aw.cls==='pistol')?1.40:1;
- var want=p.sp*(1+mob(p))*(p.aim?adsMove:1)*(p.gren?.6:1)*(spr?1.4:1)*(p.rl>0?.75:1)*(p.stunT>0?.55:1)*(p.paraT>0?.45:1)*fireK*secMove;
+ var want=p.sp*(1+mob(p))*(p.aim?adsMove:1)*(p.gren?.6:1)*(spr?1.4:1)*(p.rl>0?.75:1)*(p.stunT>0?.55:1)*(p.paraT>0?.45:1)*fireK*secMove*((p.run&&p.fireMoveT>0)?.70:1);   /* v168：边疾跑边开火移速再降 */
  var acc=want*8;
  p.vx+=((mx*acc)-(p.vx*8))*dt;p.vy+=((my*acc)-(p.vy*8))*dt;
  if(ml<.06){var df=Math.pow(.0016,dt);p.vx*=df;p.vy*=df}
@@ -12866,16 +12883,26 @@ function crosshair(){var g=cur().w,mx,my,sp,p=G.p;
  var fm=p.fm||modeOf(g),cone=shotSpread(g,p,fm);
  var dq=touchUI?Math.min(g.rn,820):(function(){var mp1=screenToWorld(MS.x,MS.y);return Math.max(40,Math.hypot(mp1.x-p.x,mp1.y-p.y))})();
  sp=clamp(cone*dq*.5,3.5,64);
+ /* v168：现实难度不显示准星，只在据枪时保留一条红色准线 */
+ var reali=clamp((L&&L.cfg&&L.cfg.diff)||ST.diff||1,1,3)>=3;
+ if(reali&&!p.aim)return;
  if(touchUI){
   var lr=Math.min(g.rn,5200),hd=rayHit(p.x,p.y,Math.cos(p.aa)*lr,Math.sin(p.aa)*lr),
    csp=toScreen(p.x+Math.cos(p.aa)*hd,p.y+Math.sin(p.aa)*hd);
   mx=csp.x;my=csp.y;
+  if(reali){ctx.strokeStyle='rgba(214,58,50,.92)';ctx.lineWidth=1.2;
+   ctx.beginPath();ctx.arc(mx,my,Math.max(6,sp*.7),0,TAU);ctx.stroke();
+   ctx.fillStyle='rgba(214,58,50,.95)';ctx.fillRect(mx-1,my-1,2,2);return}
   ctx.strokeStyle='rgba(232,242,248,.8)';ctx.lineWidth=1.4;
   ctx.beginPath();ctx.arc(mx,my,sp,0,TAU);ctx.stroke();
   ctx.beginPath();ctx.moveTo(mx-2,my);ctx.lineTo(mx+2,my);
   ctx.moveTo(mx,my-2);ctx.lineTo(mx,my+2);ctx.stroke();
   ctx.fillStyle='rgba(226,169,62,.9)';ctx.fillRect(mx-1,my-1,2,2);return}
  mx=MS.x;my=MS.y;
+ if(reali){ctx.strokeStyle='rgba(214,58,50,.92)';ctx.lineWidth=1.2;
+  ctx.beginPath();ctx.moveTo(mx,my-sp-8);ctx.lineTo(mx,my-3);ctx.moveTo(mx,my+3);ctx.lineTo(mx,my+sp+8);
+  ctx.moveTo(mx-8,my);ctx.lineTo(mx-3,my);ctx.moveTo(mx+3,my);ctx.lineTo(mx+8,my);ctx.stroke();
+  ctx.fillStyle='rgba(214,58,50,.95)';ctx.fillRect(mx-1,my-1,2,2);return}
  ctx.strokeStyle='rgba(232,242,248,.85)';ctx.lineWidth=1.4;
  ctx.beginPath();ctx.moveTo(mx-sp-7,my);ctx.lineTo(mx-sp,my);ctx.moveTo(mx+sp,my);ctx.lineTo(mx+sp+7,my);
  ctx.moveTo(mx,my-sp-7);ctx.lineTo(mx,my-sp);ctx.moveTo(mx,my+sp);ctx.lineTo(mx,my+sp+7);ctx.stroke();
@@ -15823,6 +15850,18 @@ var PATCHES=[
    "模糊：处理链只保留必要的高通，没有做任何低通；换弹/切枪类的高频瞬态完整保留，震爆弹爆炸额外补了 +3dB @2.5kHz 的存在感，避免只有低频轰隆。",
    "响度仍与行走脚步对齐（±1.5dB 内），震爆弹爆炸不再发闷。"
   ]
+ },
+ {
+  "v": 168,
+  "d": "2026-12-07",
+  "t": "枪托与枪口规则 · 疾跑开火 · 现实难度准星 · 难度解锁链",
+  "items": [
+   "枪托改装范围收窄：QBZ-191、QBU-191、QBS-09、P90、05 式不能改装枪托（其它枪不变）。",
+   "所有狙击枪开放枪口槽；同时霰弹枪与狙击枪不能再装「枪口助退器」，改件列表里会标注不适用。",
+   "新增疾跑开火惩罚：按住疾跑键边跑边打，散布放大到约 3.2 倍并叠加移动惩罚，移速再降 30%；狙击枪的移动散布额外翻倍。",
+   "现实难度去掉准星：腰射没有任何准星，只有据枪时才显示一条红色准线。",
+   "难度解锁改为链式：全部关卡（含 QTE 与 CQB）通关新兵才能选老兵，全部关卡通关老兵才能选现实；未解锁的档位会置灰并提示条件。"
+  ]
  }
 ];
 function pushPatchMail(){
@@ -15965,12 +16004,14 @@ function renderDiffCard(){
  now.textContent=d.n;dd.textContent=d.d;
  list.innerHTML='';
  DIFF.forEach(function(x){
-  var b=mk('button','dfRow'+(ST.diff===x.k?' on':''));
+  var lk=!diffUnlocked(x.k);
+  var b=mk('button','dfRow'+(ST.diff===x.k?' on':'')+(lk?' lk':''));
   var n=mk('span','dfN');n.textContent=x.n;b.appendChild(n);
   var t=mk('span','dfT');t.textContent=x.d;b.appendChild(t);
-  var n5=0,i;for(i=1;i<=LS.length;i++)if(isCleared(i,x.k))n5++;
-  var g=mk('span','dfTag');g.textContent=n5?('已通关 '+n5+'/5'):'未通关';b.appendChild(g);
-  b.addEventListener('click',function(e){e.preventDefault();e.stopPropagation();snd.ui();
+  var n5=0,i;for(i=1;i<=diffLevelCount();i++)if(isCleared(i,x.k))n5++;
+  var g=mk('span','dfTag');g.textContent=lk?('未解锁 · '+diffLockTxt(x.k)):(n5?('已通关 '+n5+'/'+diffLevelCount()):'未通关');if(lk)b.style.opacity=.45;b.appendChild(g);
+   b.addEventListener('click',function(e){e.preventDefault();e.stopPropagation();snd.ui();
+    if(lk){toast(diffLockTxt(x.k),2600);return}
    ST.diff=x.k;save();card.classList.remove('open');
    if($('dfArrow'))$('dfArrow').textContent='展开 ▾';
    renderDiffCard();renderLv();toast('难度：'+x.n+' · '+x.d,2400)});
@@ -16702,9 +16743,10 @@ function renderDiffRow(){
  if(!dr){dr=mk('div','diffRow');dr.id='diffRow';bp.parentNode.insertBefore(dr,bp)}
  dr.classList.remove('hidden');dr.innerHTML='<span class="dfL">难度</span>';
  DIFF.forEach(function(d){
-  var b=mk('button','dfB'+(ST.diff===d.k?' on':''));
-  b.textContent=d.n;b.title=d.d;
-  b.addEventListener('click',function(e){e.preventDefault();snd.ui();ST.diff=d.k;save();
+  var lk=!diffUnlocked(d.k);
+  var b=mk('button','dfB'+(ST.diff===d.k?' on':'')+(lk?' lk':''));
+  b.textContent=d.n;b.title=lk?diffLockTxt(d.k):d.d;if(lk){b.disabled=true;b.style.opacity=.45}
+   b.addEventListener('click',function(e){e.preventDefault();snd.ui();if(lk){toast(diffLockTxt(d.k),2600);return}ST.diff=d.k;save();
    if(ST.rangeSel)briefRange();else brief()});
   dr.appendChild(b)});
  var dl=mk('span','dfD');dl.textContent=diffDef(ST.diff).d;dr.appendChild(dl)}
@@ -16923,7 +16965,7 @@ function showRes(win){stopLoop();resetCombatFx();
   $('r7').textContent='CQB 训练 · 不计军衔分 · 当前军衔分 '+ST.xp;
   var promo0=$('rPromo');if(promo0)promo0.classList.add('hidden');
   $('bNext').classList.add('hidden');
-  if(win){ST.cqb=1;save();snd.cheer()}else snd.dead();
+  if(win){ST.cqb=1;markClear(ST.lv,(L.cfg&&L.cfg.diff)||ST.diff||1);save();snd.cheer()}else snd.dead();
   clearLv(ST.lv);
   return}
  /* 战绩账本：胜/负与累计击毙，排行榜与称号算法都读这三个值 */
@@ -17302,16 +17344,17 @@ function renderGunParts(w){
  else{arr=MP[k]||[];cur=wmods(w)[k]|0}
  if($('gunSlotNm'))$('gunSlotNm').textContent=d?d.n:'';
  var kk=isMag?'mag':k,killed=mstKill(w.id);
- for(i=0;i<arr.length;i++){var p=arr[i],na=(w.cls==='launcher'&&k==='muz'&&i>0),ok=!(p.hg&&mhgLv(w)<p.hg)&&!na,
+  for(i=0;i<arr.length;i++){var p=arr[i],na=(w.cls==='launcher'&&k==='muz'&&i>0),nb=!mpartOk(w,k,i),ok=!(p.hg&&mhgLv(w)<p.hg)&&!na&&!nb,
   mlk=!mstOk(w,kk,i),need=mlk?mstNeedLv(w,kk,i):0,on=i===cur;
   h+='<div class="gpart'+(on?' on':'')+((mlk||!ok)?' lk':'')+'" data-i="'+i+'">'+
    (on?'<span class="eq">已装</span>':'')+'<b>'+esc(p.n)+'</b><i>'+esc(p.d||'')+'</i>'+
-   (!ok?'<em>'+(na?'不适用于发射器':'需要更高等级护木')+'</em>':(mlk?'<em>专精 Lv'+need+' 解锁 · 还需 '+Math.max(0,need*MST_KILL-killed)+' 名步兵</em>':''))+'</div>'}
+    (!ok?'<em>'+(nb?'霰弹枪／狙击枪不适用':(na?'不适用于发射器':'需要更高等级护木'))+'</em>':(mlk?'<em>专精 Lv'+need+' 解锁 · 还需 '+Math.max(0,need*MST_KILL-killed)+' 名步兵</em>':''))+'</div>'}
  $('gunParts').innerHTML=h;
  Array.prototype.forEach.call($('gunParts').children,function(el){
   el.onclick=function(){
    var i=+el.getAttribute('data-i'),p=arr[i];
-   if(w.cls==='launcher'&&GSLOT==='muz'&&i>0){toast('发射器只有原厂发射管可用',2000);return}
+    if(w.cls==='launcher'&&GSLOT==='muz'&&i>0){toast('发射器只有原厂发射管可用',2000);return}
+    if(!mpartOk(w,GSLOT,i)){toast('霰弹枪与狙击枪不能装枪口助退器',2200);return}
    if(!isMag&&p.hg&&mhgLv(w)<p.hg){toast('护木等级不够 · 先换更高等级护木',2200);return}
    if(!mstOk(w,kk,i)){var nd=mstNeedLv(w,kk,i);
     toast('专精 Lv'+nd+' 解锁 · 用这把枪再击倒 '+Math.max(0,nd*MST_KILL-killed)+' 名步兵',2600);return}
