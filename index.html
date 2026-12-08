@@ -2036,7 +2036,7 @@ table.rt td:last-child{text-align:right;font-weight:600}
     <span class="chip"><b id="chipW">22</b> 把枪械</span>
     <span class="chip"><b id="chipR">14</b> 级军衔</span>
     <span class="chip">UNF 快反</span>
-    <span class="chip cy" id="chipVer">V180</span>
+    <span class="chip cy" id="chipVer">V1.0.0</span>
   </div>
   <p class="bootLead">联合政府组建的 UNF（Unified Nations Force）全球快速反应部队，专门进入危机爆发的第一线：人质事件、城市失控、交通枢纽封锁、爆炸物威胁。你是一名刚完成选拔的 UNF 新兵，编入第 5 特遣队。完成任务、积累军功、晋升军衔，早日成为 UNF 特种作战分队的中坚力量。</p>
   <div class="bootDev">
@@ -4384,7 +4384,8 @@ try{var rraw=localStorage.getItem('ta5_v2');
  if(jd&&jd.at&&typeof jd.at==='object')ST.att=jd.at;
  if(jd&&jd.t0)ST.t0=+jd.t0||0;
  if(jd&&jd.sv)ST.sv=jd.sv|0;
- if(jd&&jd.pv)ST.pv=jd.pv|0;
+ if(jd&&jd.pv!=null)ST.pv=jd.pv;
+ if(jd&&jd.pi!=null)ST.pvi=jd.pi|0;
 if(jd&&typeof jd.vol==='number')ST.vol=clamp(jd.vol,0,1);
 if(jd&&jd.gw&&typeof jd.gw==='object')ST.gw=jd.gw;
   if(jd&&jd.ms&&typeof jd.ms==='object')ST.mst=jd.ms;
@@ -4544,7 +4545,7 @@ function gunOk(id){var o=WM[id];if(!o)return false;
  if(!WM[ST.sel]||WP.indexOf(WM[ST.sel])<0)ST.sel='hk416'})();
 function save(){try{localStorage.setItem('ta5_v2',JSON.stringify({u:ST.unl,b:ST.best,l:ST.load,k:KM,
  x:ST.xp,xm:ST.xpm,lw:ST.legacyTk,pid:ST.pid,tw:ST.tw,tl:ST.tl,tk:ST.tk,lb:ST.lbapi,bl:ST.belt,dv:ST.dev,cq:ST.cqb,ml:ST.mail,
- sd:ST.storyDone,cl:ST.clr,hl:ST.heroLoad,rl:ST.rgLoad,mg:ST.mag,fm:ST.fm,at:ST.att,t0:ST.t0,sv:ST.sv,pv:ST.pv,df:ST.diff,dv3:ST.dv3,
+ pi:ST.pvi,sd:ST.storyDone,cl:ST.clr,hl:ST.heroLoad,rl:ST.rgLoad,mg:ST.mag,fm:ST.fm,at:ST.att,t0:ST.t0,sv:ST.sv,pv:ST.pv,df:ST.diff,dv3:ST.dv3,
  gd:ST.gd,a:ST.ally,h:ST.hint,hr:ST.hero,h2:ST.hero2,hl2:ST.hero2Load,duo:ST.duo,dp:ST.duoPend,op:ST.op,tcf:ST.tcf,pos:ST.tcf&&ST.tcf.pos,
  nm:ST.name,tu:ST.tut,tp:ST.tutP,tc:ST.tutC,ui:ST.ui,hw:ST.hw,hu:ST.hu,mv:ST.mv,s4:ST.s4,s5:ST.s5,
  qc:ST.qteCoin,qu:ST.qteUnl,vol:ST.vol,ms:ST.mst,gw:ST.gw,v42:ST.v42,v49:ST.v49,v84:ST.v84,lit:ST.lit}))}catch(e){}}
@@ -16088,16 +16089,29 @@ var PATCHES=[
    "另外修正了降噪门限的包络方向（原先开门太慢，会削弱第一个瞬态），冲锋枪与狙击枪的换弹音效一并按修正后的流程重渲染，起手那一下更实。",
    "三段换弹音的底噪都压到 −70dB 左右，峰值统一限到 0.90，不再有原录音的削波。"
   ]
+ },
+ {
+  "v": "1.0.0",
+  "d": "2026-12-08",
+  "t": "正式版 v1.0.0 · 版本号改为三段式",
+  "items": [
+   "从这一版开始，游戏版本号改用三段式编号：当前为 v1.0.0，之后的更新依次为 v1.0.1、v1.0.2……（功能更新进小数点后第二位，例如 v1.1.0）。",
+   "左上角与作战室顶部的版本角标、更新邮件标题都会同步显示新编号；之前的历史更新记录保持原样，只把编号体系接上。"
+  ]
  }
 ];
 function pushPatchMail(){
- var pv=ST.pv|0,p=null,i;
- for(i=0;i<PATCHES.length;i++)if(PATCHES[i].v>pv)p=PATCHES[i];
- if(!p)return;
+ /* v1.0.0：版本号改成三段式字符串后，不再用「数值大小」判断新旧，改用 PATCHES 下标；
+    老存档只有数值版号 ST.pv，这里按「最后一条数值版号」补算一次下标。 */
+ var seen=(ST.pvi==null?-1:(ST.pvi|0)),p,i;
+ if(seen<0){var pv=ST.pv|0;seen=0;
+  for(i=0;i<PATCHES.length;i++)if(typeof PATCHES[i].v==='number'&&PATCHES[i].v<=pv)seen=i}
+ if(seen>=PATCHES.length-1)return;
+ p=PATCHES[PATCHES.length-1];
  /* v138：更新邮件不再强求写改动；没写明内容就只说修复了一些已知问题 */
  var its=(p.items&&p.items.length)?p.items:['修复了一些已知问题'];
  addMail({kind:'patch',v:p.v,title:p.t,date:p.d,items:its});
- ST.pv=p.v;save();syncMailBadge()}
+ ST.pvi=PATCHES.length-1;ST.pv=p.v;save();syncMailBadge()}
 function fmtTs(t){
  var d=new Date(t);
  return ('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2)+' '+
