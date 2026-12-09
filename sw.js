@@ -1,25 +1,13 @@
 /* UNF 五区行动 · 页面离线缓存（v1.1.1 起启用）
-   第一次打开：照常走网络，同时把整页写进浏览器缓存。
+   第一次打开：照常走网络；装好之后在后台把整页再取一遍存进缓存（多半直接命中浏览器缓存）。
    之后打开：缓存瞬间出画面（不再等那几个 MB），后台再悄悄拉最新版；
    一旦发现版本变化，就把新版本存好并通知页面「刷新即可更新」。 */
 const CACHE = 'cqb-page-2';
 const SCOPE = new URL('./', self.location).href;
 const SCOPE_PATH = new URL(SCOPE).pathname;
+const sleep = function (ms) { return new Promise(function (r) { setTimeout(r, ms); }); };
 
 self.addEventListener('install', function () { self.skipWaiting(); });
-self.addEventListener('activate', function (e) {
-  e.waitUntil((async function () {
-    const keys = await caches.keys();
-    await Promise.all(keys.filter(function (k) { return k !== CACHE; }).map(function (k) { return caches.delete(k); }));
-    await self.clients.claim();
-  })());
-});
-
-function notify() {
-  self.clients.matchAll({ type: 'window' }).then(function (cs) {
-    cs.forEach(function (c) { try { c.postMessage({ type: 'newbuild' }); } catch (e) { } });
-  });
-}
 
 /* 把整页完整下载到内存再返回（必须等 body 下完，不能只看响应头） */
 async function netFull() {
@@ -31,6 +19,29 @@ async function netFull() {
     len: len,
     resp: new Response(buf, { status: 200, headers: { 'Content-Type': 'text/html; charset=utf-8', 'x-net-len': len } })
   };
+}
+
+self.addEventListener('activate', function (e) {
+  e.waitUntil((async function () {
+    try {
+      const keys = await caches.keys();
+      await Promise.all(keys.filter(function (k) { return k !== CACHE; }).map(function (k) { return caches.delete(k); }));
+    } catch (err) { }
+    try { await self.clients.claim(); } catch (err) { }
+    /* 首次访问：等页面自己加载完，再把整页写进缓存（此时多半命中浏览器 HTTP 缓存，不额外耗流量） */
+    try {
+      await sleep(2600);
+      const c = await caches.open(CACHE);
+      const cur = await c.match(SCOPE);
+      if (!cur) { const n = await netFull(); if (n) await c.put(SCOPE, n.resp); }
+    } catch (err) { }
+  })());
+});
+
+function notify() {
+  self.clients.matchAll({ type: 'window' }).then(function (cs) {
+    cs.forEach(function (c) { try { c.postMessage({ type: 'newbuild' }); } catch (e) { } });
+  });
 }
 
 self.addEventListener('fetch', function (event) {
