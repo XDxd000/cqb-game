@@ -2042,7 +2042,7 @@ table.rt td:last-child{text-align:right;font-weight:600}
     <span class="chip"><b id="chipW">22</b> 把枪械</span>
     <span class="chip"><b id="chipR">14</b> 级军衔</span>
     <span class="chip">UNF 快反</span>
-    <span class="chip cy" id="chipVer">V1.1.9</span>
+    <span class="chip cy" id="chipVer">V1.1.10</span>
   </div>
   <p class="bootLead">联合政府组建的 UNF（Unified Nations Force）全球快速反应部队，专门进入危机爆发的第一线：人质事件、城市失控、交通枢纽封锁、爆炸物威胁。你是一名刚完成选拔的 UNF 新兵，编入第 5 特遣队。完成任务、积累军功、晋升军衔，早日成为 UNF 特种作战分队的中坚力量。</p>
   <div class="bootDev">
@@ -16237,6 +16237,16 @@ var PATCHES=[
    "QBZ-191 的瞄具落点朝枪托方向后移 4 个单位，避开前方护木段，坐在机匣导轨的中后段。",
    "AX50 不再提供前握把槽位（枪身自带两脚架，没有可换握把的位置），CS/LR4 不再提供枪托槽位。两把枪的改枪台槽位数相应从 5 个减到 4 个；老存档里已经装上的握把/枪托会自动退回原厂，不会在枪上留一个装不进去的件。"
   ]
+ },
+ {
+  "v": "1.1.10",
+  "d": "2026-12-09",
+  "t": "霰弹枪 8 发延长管",
+  "items": [
+   "M870 与 XM1014 选 8 发弹仓时，枪腹下的管式弹仓会往前接一段延长管：管身直接用照片里弹仓中段的像素横向拉长，颜色和光位与原图一致；接缝处压一道卡箍，前端有平盖和堵头，M870 还多一根连到枪管的卡箍带。",
+   "SPAS-12 是反过来的：它的模型本来就是 8 发，选 6 发时把弹仓前端截短再收口，看着就是短管。",
+   "为了给伸出画布的延长管留位置，照片枪的横向排版改成按「左端最左点 / 右端最右点」统一折算；对没装延长管的枪，结果与上一版逐个数值完全一致（12 把实拍枪 × 6 种枪口 × 5 种枪托全部比对通过）。"
+  ]
  }
 ];
 function pushPatchMail(){
@@ -17793,6 +17803,10 @@ var MAGA={hk416:{pc:30,a:{20:{k:'mag_hk416_20',w:1.00,h:.78,r:0}}},
  qbu191:{pc:20,a:{}}};
 /* v1.1.9：个别枪的瞄具落点按实拍图微调（单位 u：负=朝枪口，正=朝枪托） */
 var OPTDX={qcw05:-6,qbz191:4};
+/* v1.1.10：霰弹枪管式弹仓前端（图片百分比）与「8 发延长管」长度（单位 u）
+   x/y/r：弹管前端 x、管中心 y、管半径；len：延长长度；bot：枪管下沿（画卡箍用） */
+var TUBE={m870:{x:13.8,sy0:26.6,sy1:34.6,sx:14.2,sw:3.4,len:6.5,bot:15.6},
+ benelli:{x:3.6,sy0:39.7,sy1:54.5,sx:13.0,sw:3.0,len:7.5,bot:null}};
 var OPMAXH=0;(function(){for(var q in PPT.optic)if(PPT.optic[q].h>OPMAXH)OPMAXH=PPT.optic[q].h})();
 var MAGIMG={'hk416:20':'mag_hk416','scarh:20':'mag_scarh20','mp5:50':'mag_mp5drum'};
 function parAsp(k){var d=PIMG[k];return (d&&d.h)?d.w/d.h:2.2}
@@ -17869,14 +17883,21 @@ function drawGunSide(w){
   wood=/qbz95|56式|ak/i.test(w.id)?1:0;
  /* v1.1.0：有实拍模型的枪按图片比例排版——横向留出枪口改件的位置，纵向居中，锚点由数据折算 */
  var gi=GIMG[w.id],gim=gi?gimgId(w.id):null,gih=0,PH=null;
+ /* v1.1.10：管式弹仓的 8 发档 = 加一段延长管，照片枪与矢量枪各画各的 */
+ var tbDef=TUBE[w.id]||null,textb=0;
+ try{var magT=magSet(w),capB=magT.opts[magBase(w)].cap,capC=magCur(w)?magCur(w).cap:0;
+  if(capC!==capB)textb=(capC>capB)?(tbDef?tbDef.len:7):-(tbDef?tbDef.len:4)}catch(e){textb=0}
  if(gi){
   /* v1.1.2：改件用「裁掉原厂件 + 贴上改件」的方式接上，照片本体不改，只改绘制范围 */
   var muzE=(mz>0&&PPT.muz[mz]&&gi.mx!=null)?PPT.muz[mz]:null,
    mzp=(muzE&&muzE.k&&muzE.ph!==0)?muzE:null,
    stp=(m.stock>0&&PPT.stock[m.stock]&&gi.sk!=null&&!NOSTOCK[w.id])?PPT.stock[m.stock]:null;
   var mzw=muzE?(mzp?mzp.h*parAsp(mzp.k):(muzE.pw||5.2)):0,stw=(stp&&gi.sh)?gi.sh*PSC.stock*parAsp(stp.k):0;
-  var gresL=(muzE&&mzw>gi.mx*100)?mzw-gi.mx*100:0,
-   gresR=(stp&&stw>(1-gi.sk)*100)?stw-(1-gi.sk)*100:0,gxt=gresL+gresR;
+   /* v1.1.10：左右端点统一按「图片百分比」算，延长管向左伸出时也要留出画布 */
+   var sx0Pct=(mzp?gi.mx*100:0),sx1Pct=(stp?gi.sk*100:100),
+    leftPct=Math.min(sx0Pct-(muzE?mzw:0),sx0Pct),rightPct=sx1Pct+(stp?stw:0);
+   if(textb>0){var tStart=Math.max(sx0Pct,tbDef.x);leftPct=Math.min(leftPct,tStart-textb)}
+   var gxt=(rightPct-leftPct)-100;
   if(L>CW*.80)L=CW*.80;
   if(L*(1+gxt/100)>CW*.92)L=CW*.92/(1+gxt/100);
   var gasp=gi.w/gi.h;
@@ -17887,10 +17908,10 @@ function drawGunSide(w){
   if(gih>CH*.94){L=CH*.94*gasp;gih=L/gasp}
   u=L/100;
   var gsc=L/gi.w,sx0=mzp?gi.mx*gi.w:0,sx1=stp?gi.sk*gi.w:gi.w;
-  var mzrsv=(muzE?mzw*u:0);
-  var gtot=mzrsv+((sx1-sx0)*gsc)+(stp?stw*u:0);
-  x0=(CW-gtot)*.5-sx0*gsc+mzrsv;
-  PH={mz:mzp,vec:(muzE&&!mzp)?1:0,st:stp,sx0:sx0,sx1:sx1,sc:gsc,mg:null};
+  var gtot=(rightPct-leftPct)*u;
+  x0=(CW-gtot)*.5-leftPct*u;
+  PH={mz:mzp,vec:(muzE&&!mzp)?1:0,st:stp,sx0:sx0,sx1:sx1,sc:gsc,mg:null,
+   tube:(textb>0?tbDef:null),tex:(textb>0?textb:0),sx0Pct:sx0Pct};
   try{var ms0=magSet(w),mbc=ms0.opts[magBase(w)].cap,mcc=magCur(w)?magCur(w).cap:0,ma=MAGA[w.id],
    pc0=ma?ma.pc:mbc,ar0=(ma&&ma.a[mcc])||null;
    if(mcc&&MAGB[w.id]&&(mcc!==pc0||ar0))PH.mg={cap:mcc,pc:pc0,art:ar0}}catch(e){}
@@ -18108,6 +18129,20 @@ function drawGunSide(w){
   g.fillStyle='rgba(0,0,0,.2)';for(i=0;i<6;i++)g.fillRect(HX+2*u+i*(HW-4*u)/6,bore-2.4*u,.9*u,4.8*u);
   var BW=(13+rf*4)*u,BX=HX+HW;
   solid(HX+2*u,bore+2*u,BW+HW-2*u,2.4*u,DARK,.5*u);          /* 管式弹仓 */
+  if(textb>0){/* v1.1.10：8 发延长管，套在弹仓前端往枪口方向接出去 */
+   var tex2=textb*u,tey=bore+3.2*u;
+   solid(BX+BW-2.2*u,tey-1.7*u,tex2+2.2*u,3.4*u,[[0,'#69747f'],[.3,'#3d474f'],[1,'#131a20']],.45*u);
+   g.fillStyle='rgba(222,232,242,.15)';g.fillRect(BX+BW-1.5*u,tey-1.24*u,tex2+1.1*u,.45*u);
+   solid(BX+BW-2.55*u,tey-1.95*u,1.25*u,3.9*u,RAILC,.35*u);          /* 接缝卡箍 */
+   g.fillStyle='rgba(210,224,236,.22)';g.fillRect(BX+BW-2.48*u,tey-1.75*u,.26*u,3.5*u);
+   solid(BX+BW+tex2-.85*u,tey-1.8*u,.9*u,3.6*u,DARK,.3*u);           /* 前端盖 */
+   g.fillStyle='rgba(0,0,0,.62)';g.beginPath();g.arc(BX+BW+tex2-.45*u,tey,1.0*u,0,TAU);g.fill()}
+  else if(textb<0){/* v1.1.10：6 发档——把弹仓前端截短再收口 */
+   var tcut=-textb*u,tex1=BX+BW-tcut;
+   g.save();g.globalCompositeOperation='destination-out';g.fillRect(tex1-.5*u,bore+1.5*u,tcut+1.2*u,3.2*u);g.restore();
+   solid(tex1-.7*u,bore+1.78*u,1.0*u,2.85*u,DARK,.35*u);
+   g.fillStyle='rgba(206,220,232,.18)';g.fillRect(tex1-.05*u,bore+2.1*u,.22*u,2.1*u);
+   g.fillStyle='rgba(0,0,0,.5)';g.beginPath();g.arc(tex1-.15*u,bore+3.2*u,.95*u,0,TAU);g.fill()}
   solid(BX,bore-1.3*u,BW,2.6*u,DARK,.4*u);
   solid(BX+BW*.5,bore-2.6*u,1*u,1.4*u,ACC,.3*u);             /* 珠准星 */
   A.muz=BX+BW;A.optic=[RX+5*u,bore];A.grip=[HX+HW*.5,bore+3*u];
@@ -18202,6 +18237,25 @@ function drawGunSide(w){
     g.fillStyle='rgba(0,0,0,.45)';g.fillRect(dx0-3.2*u,bore-1.45*u,.7*u,2.9*u)}
    /* 枪托：左端接在裁切缝上，右端为托底板 */
    if(PH.st)photoPart(PH.st.k,gi.sh*PSC.stock,'l',dx0+dwid,bore,PH.st.cy);
+   /* v1.1.10：8 发延长管：把照片里弹管中段的像素横向拉长接出一段，接缝用卡箍盖住 */
+   if(PH.tube&&PH.tex){
+    var tb2=PH.tube,tbx=Math.max(PH.sx0Pct+.9,tb2.x)*u+x0,tbl=PH.tex*u,tbx0=tbx-tbl,
+     syh=(tb2.sy1-tb2.sy0)*.01*gih,th=syh*1.10,tcy=gdy+(tb2.sy0+tb2.sy1)*.005*gih,
+     MGR=[[0,'#6b7681'],[.36,'#39424b'],[1,'#11171d']];
+    g.drawImage(gim,tb2.sx*.01*gi.w,tb2.sy0*.01*gi.h,tb2.sw*.01*gi.w,(tb2.sy1-tb2.sy0)*.01*gi.h,
+     tbx0,tcy-th*.5,tbl,th);
+    solid(tbx-1.02*u,tcy-th*.53,1.05*u,th*1.06,MGR,.26*u);               /* 接缝卡箍 */
+    g.fillStyle='rgba(214,226,236,.22)';g.fillRect(tbx-.98*u,tcy-th*.46,.26*u,th*.86);
+    g.fillStyle='rgba(0,0,0,.30)';g.fillRect(tbx-.06*u,tcy-th*.5,.34*u,th);
+    solid(tbx0-.06*u,tcy-th*.51,.95*u,th*1.02,MGR,.3*u);                 /* 前端盖 */
+    g.fillStyle='rgba(200,214,226,.24)';g.fillRect(tbx0-.02*u,tcy-th*.44,.22*u,th*.84);
+    g.fillStyle='rgba(0,0,0,.62)';g.beginPath();g.arc(tbx0+.4*u,tcy,th*.15,0,TAU);g.fill();
+    solid(tbx0+th*.5,tcy-th*.53,.72*u,th*1.06,MGR,.24*u);                /* 管卡箍 */
+    if(tb2.bot!=null){var bby=gdy+tb2.bot*.01*gih,bx2=tbx0+th*.5,bh=tcy-th*.5-bby;
+     if(bh>1*u){solid(bx2,bby,.62*u,bh,MGR,.22*u);
+      g.fillStyle='rgba(200,214,226,.30)';g.fillRect(bx2+.04*u,bby,.16*u,bh);
+      g.fillStyle='rgba(190,206,220,.45)';g.beginPath();g.arc(bx2+.31*u,bby+Math.min(bh*.55,3.2*u),1.05,0,TAU);g.fill()}}
+   }
    A.optic=[x0+gi.ox*L+(op>=2?(op===2?3.2:4.6):0)*u+(OPTDX[w.id]||0)*u,gdy+gi.rail*gih+6.4*u];
    A.grip=[x0+gi.gx*L,gdy+gi.hg*gih-0.4*u];
   }
