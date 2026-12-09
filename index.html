@@ -2042,7 +2042,7 @@ table.rt td:last-child{text-align:right;font-weight:600}
     <span class="chip"><b id="chipW">22</b> 把枪械</span>
     <span class="chip"><b id="chipR">14</b> 级军衔</span>
     <span class="chip">UNF 快反</span>
-    <span class="chip cy" id="chipVer">V1.1.3</span>
+    <span class="chip cy" id="chipVer">V1.1.4</span>
   </div>
   <p class="bootLead">联合政府组建的 UNF（Unified Nations Force）全球快速反应部队，专门进入危机爆发的第一线：人质事件、城市失控、交通枢纽封锁、爆炸物威胁。你是一名刚完成选拔的 UNF 新兵，编入第 5 特遣队。完成任务、积累军功、晋升军衔，早日成为 UNF 特种作战分队的中坚力量。</p>
   <div class="bootDev">
@@ -16170,6 +16170,17 @@ var PATCHES=[
    "现在照片枪的瞄具改按各自图片里的导轨高度落座：底座压在导轨面上 1.4 个单位（原来是 0.6，P90／MP5 这类平顶枪会显得悬空），与之前调好的 AK-12／HK416 观感一致。",
    "矢量枪（79 式、54 式、SPAS-12 等 3 把没有实拍模型的）不受影响，仍按枪管轴线定位。"
   ]
+ },
+ {
+  "v": "1.1.4",
+  "d": "2026-12-09",
+  "t": "配件模型统一放大，与枪身比例更协调",
+  "items": [
+   "瞄具放大 20%、前握把放大 40%、枪口件放大 10%、枪托放大 12%，按枪身同一套长度单位等比缩放；属性数值、价格、解锁条件一律未动。",
+   "前握把原来明显偏小（竖直握把只有 7.6 个单位、约合 76mm），现在 10.6 个单位，垂到弹匣一半的位置，像真的握把了；瞄具从 7.2 涨到 8.6 个单位，坐在导轨上不再显得迷你。",
+   "装瞄具时自动给上方留出空间：P90 这种导轨几乎贴着枪顶的枪，镜子不会顶出画布；换不同倍率的镜，枪身大小也不会跳。",
+   "已知未做：实拍枪的弹匣改件仍然不显示（照片里的原厂弹匣没法像枪口、枪托那样裁掉再贴新件），需要的话下一版按同样办法补。"
+  ]
  }
 ];
 function pushPatchMail(){
@@ -17712,6 +17723,11 @@ var PPT={
   3:{k:'stock_thumb',w:17.5,dx:0,dy:0,flip:1,mode:'l',cy:0.221},
   4:{k:'stock_skeleton',w:18.5,dx:0,dy:0,flip:1,mode:'l',cy:0.301}}
 };
+/* v1.1.4：配件模型统一放大，和枪身比例更协调（只改显示尺寸，属性数值不变） */
+var PSC={muz:1.10,optic:1.20,grip:1.40,stock:1.12};
+(function(){var k,i,a;for(k in PSC){a=PPT[k];if(!a)continue;for(i in a){if(a[i].h!=null)a[i].h=+(a[i].h*PSC[k]).toFixed(2);
+ if(a[i].w!=null)a[i].w=+(a[i].w*PSC[k]).toFixed(2)}}})();
+var OPMAXH=0;(function(){for(var q in PPT.optic)if(PPT.optic[q].h>OPMAXH)OPMAXH=PPT.optic[q].h})();
 var MAGIMG={'hk416:20':'mag_hk416','scarh:20':'mag_scarh20','mp5:50':'mag_mp5drum'};
 function parAsp(k){var d=PIMG[k];return (d&&d.h)?d.w/d.h:2.2}
 function pimg(key){var d=PIMG[key];if(!d)return null;var im=PIMG_CACHE[key];
@@ -17792,12 +17808,16 @@ function drawGunSide(w){
   var muzE=(mz>0&&PPT.muz[mz]&&gi.mx!=null)?PPT.muz[mz]:null,
    mzp=(muzE&&muzE.k&&muzE.ph!==0)?muzE:null,
    stp=(m.stock>0&&PPT.stock[m.stock]&&gi.sk!=null&&!NOSTOCK[w.id])?PPT.stock[m.stock]:null;
-  var mzw=muzE?(mzp?mzp.h*parAsp(mzp.k):(muzE.pw||5.2)):0,stw=(stp&&gi.sh)?gi.sh*parAsp(stp.k):0;
+  var mzw=muzE?(mzp?mzp.h*parAsp(mzp.k):(muzE.pw||5.2)):0,stw=(stp&&gi.sh)?gi.sh*PSC.stock*parAsp(stp.k):0;
   var gresL=(muzE&&mzw>gi.mx*100)?mzw-gi.mx*100:0,
    gresR=(stp&&stw>(1-gi.sk)*100)?stw-(1-gi.sk)*100:0,gxt=gresL+gresR;
   if(L>CW*.80)L=CW*.80;
   if(L*(1+gxt/100)>CW*.92)L=CW*.92/(1+gxt/100);
-  var gasp=gi.w/gi.h;gih=L/gasp;
+  var gasp=gi.w/gi.h;
+  /* 装瞄具时按镜高往上留出空间：镜顶不能顶出画布 */
+  if(op>0){var kz=(gi.rail-.5)/gasp+(1.4-OPMAXH)/100;
+   if(kz<-.02){var fmax=(3-CH*.5)/kz;if(L>fmax)L=Math.max(CW*.30,fmax)}}
+  gih=L/gasp;
   if(gih>CH*.94){L=CH*.94*gasp;gih=L/gasp}
   u=L/100;
   var gsc=L/gi.w,sx0=mzp?gi.mx*gi.w:0,sx1=stp?gi.sk*gi.w:gi.w;
@@ -18101,7 +18121,7 @@ function drawGunSide(w){
     solid(dx0-2.4*u,bore-1.85*u,.9*u,3.7*u,DARK,.35*u);
     g.fillStyle='rgba(0,0,0,.45)';g.fillRect(dx0-3.2*u,bore-1.45*u,.7*u,2.9*u)}
    /* 枪托：左端接在裁切缝上，右端为托底板 */
-   if(PH.st)photoPart(PH.st.k,gi.sh,'l',dx0+dwid,bore,PH.st.cy);
+   if(PH.st)photoPart(PH.st.k,gi.sh*PSC.stock,'l',dx0+dwid,bore,PH.st.cy);
    A.optic=[x0+gi.ox*L,gdy+gi.rail*gih+6.4*u];
    A.grip=[x0+gi.gx*L,gdy+gi.hg*gih-0.4*u];
   }
@@ -18191,7 +18211,7 @@ function drawGunSide(w){
  /* ===== 枪托（图片覆盖原厂枪托） ===== */
  if(!gi&&m.stock>0&&PPT.stock[m.stock]&&(lay==='ar'||lay==='ak'||lay==='smg'||lay==='shot'||lay==='semi'||lay==='bolt'||lay==='dmr')){
   var sp=PPT.stock[m.stock];
-  var stw=(lay==='bolt'||lay==='semi'||lay==='dmr')?23.5:(lay==='smg'?13.5:18.5);
+  var stw=((lay==='bolt'||lay==='semi'||lay==='dmr')?23.5:(lay==='smg'?13.5:18.5))*PSC.stock;
   partDraw(g,{k:sp.k,dx:sp.dx,dy:sp.dy,flip:sp.flip,mode:sp.mode,w:stw},x0,bore,u)
  }
  /* ===== 说明 ===== */
