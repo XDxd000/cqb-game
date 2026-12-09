@@ -2042,7 +2042,7 @@ table.rt td:last-child{text-align:right;font-weight:600}
     <span class="chip"><b id="chipW">22</b> 把枪械</span>
     <span class="chip"><b id="chipR">14</b> 级军衔</span>
     <span class="chip">UNF 快反</span>
-    <span class="chip cy" id="chipVer">V1.1.12</span>
+    <span class="chip cy" id="chipVer">V1.1.13</span>
   </div>
   <p class="bootLead">联合政府组建的 UNF（Unified Nations Force）全球快速反应部队，专门进入危机爆发的第一线：人质事件、城市失控、交通枢纽封锁、爆炸物威胁。你是一名刚完成选拔的 UNF 新兵，编入第 5 特遣队。完成任务、积累军功、晋升军衔，早日成为 UNF 特种作战分队的中坚力量。</p>
   <div class="bootDev">
@@ -16269,6 +16269,16 @@ var PATCHES=[
    "【接点】M870 的枪口装置一直浮在枪管下方：它的 bore 锚点写成了弹管中线（0.30），实际枪管在 0.118；XM1014 的接点也偏低，一并校正到枪管中线。",
    "复查方法：把 17 把实拍枪 + 矢量枪的全部槽位、全部配件逐一装上并重新绘制，比对像素是否变化、属性是否结算、有没有抛异常；22 把枪全部通过，仅剩 G19 / B92FS / 54 式 / MP7 换弹匣无画面变化（弹匣在握把里，属已知限制）。"
   ]
+ },
+ {
+  "v": "1.1.13",
+  "d": "2026-12-09",
+  "t": "弹匣井坐标修正 · 接缝重做",
+  "items": [
+   "CS/LR4 的弹匣井坐标标错了：写成了 684-738（图片 76-82%），那是枪托位置，所以换 10 发弹匣时弹匣长在了托腮板上。现按实拍重新标到机匣下方（558-610 / 91-147），5→10 发时弹匣从机匣底部正常加长。",
+   "QBU-191 的井口只从 55% 高度开始，原厂 20 发弹匣的上半截没被擦掉，和重新画的弹匣叠在一起，左侧还留了一块浅色方块。现在井口包住整只弹匣。",
+   "换弹匣的画法也重做了：弹匣变短时不再整只压缩（会把弯曲的弹匣拉变形），改成保留下半段原像素、末端贴回原厂托底板；擦除也改成先量好新弹匣高度、只擦掉它盖不住的那一段，接缝处不会再有擦出来的浅色矩形。"
+  ]
  }
 ];
 function pushPatchMail(){
@@ -17818,7 +17828,7 @@ var PSC={muz:1.10,optic:1.20,grip:1.40,stock:1.12};
 (function(){var k,i,a;for(k in PSC){a=PPT[k];if(!a)continue;for(i in a){if(a[i].h!=null)a[i].h=+(a[i].h*PSC[k]).toFixed(2);
  if(a[i].w!=null)a[i].w=+(a[i].w*PSC[k]).toFixed(2)}}})();
 /* v1.1.6：每把枪「弹匣井」矩形（图片像素：x0,x1,井口y,弹匣底y），换弹匣时擦掉原厂弹匣再重画 */
-var MAGB={hk416:[420,522,124,288],scarh:[450,536,150,257],qbu191:[446,524,138,236],mp5:[262,378,142,348],cslr4:[684,738,90,128]};
+var MAGB={hk416:[420,522,124,288],scarh:[450,536,150,257],qbu191:[446,536,100,249],mp5:[262,378,142,348],cslr4:[558,610,91,147]};
 var MAGA={hk416:{pc:30,a:{20:{k:'mag_hk416_20',w:1.00,h:.78,r:0}}},
  scarh:{pc:20,a:{}},
  mp5:{pc:30,a:{50:{k:'mag_mp550',w:1.34,h:1.02,r:0,ox:.22}}},
@@ -18244,13 +18254,21 @@ function drawGunSide(w){
    /* 弹匣：换装过就把原厂弹匣擦掉，用照片自己的弹匣像素按容量缩放重画（弹鼓用贴图） */
    if(PH.mg){var mb=MAGB[w.id],mk=PH.mg.cap/Math.max(1,PH.mg.pc),mks=Math.pow(mk,.62),
     bx0=x0+mb[0]*PH.sc,bx1=x0+mb[1]*PH.sc,myt=gdy+mb[2]*PH.sc,myb=gdy+mb[3]*PH.sc,mwh=bx1-bx0,mht=myb-myt;
-    g.save();g.globalCompositeOperation='destination-out';g.fillRect(bx0-1,myt,mwh+2,mht+3);g.restore();
     var ar=PH.mg.art,im=ar?pimg(ar.k):null,availH=CH-myt-6,mcx=(bx0+bx1)/2;
+    var dh=(im&&ar)?Math.min(mht*ar.h,availH):Math.min(mht*mks,availH);
+    /* v1.1.13：先量好新弹匣有多高，只擦掉它盖不住的那一段，接缝处不会留浅色方块 */
+    if(dh<mht-1){g.save();g.globalCompositeOperation='destination-out';g.fillRect(bx0,myt+dh,mwh,mht-dh+2);g.restore()}
     if(im&&ar){
-     var aw=mwh*ar.w,ah=Math.min(mht*ar.h,availH);
+     var aw=mwh*ar.w,ah=dh;
      if(ar.r){g.save();g.translate(mcx,myt);g.rotate(ar.r*Math.PI/2);g.drawImage(im,0,-aw/2,ah,aw);g.restore()}
      else g.drawImage(im,mcx-aw/2+aw*(ar.ox||0),myt,aw,ah)
-    }else{var dh=Math.min(mht*mks,availH);g.drawImage(gim,mb[0],mb[2],mb[1]-mb[0],mb[3]-mb[2],bx0,myt,mwh,dh)}
+    }else if(mks<1){
+     /* 弹匣变短：上半段用原像素 1:1 保留（与照片完全对齐），末端再贴回原厂托底板 */
+     var mrows=mb[3]-mb[2],bodyR=mrows*mks*.88,plateR=mrows*mks*.12;
+     g.drawImage(gim,mb[0],mb[2],mb[1]-mb[0],bodyR,bx0,myt,mwh,bodyR*PH.sc);
+     g.drawImage(gim,mb[0],mb[3]-plateR,mb[1]-mb[0],plateR,bx0,myt+bodyR*PH.sc,mwh,plateR*PH.sc)
+    }else{
+     g.drawImage(gim,mb[0],mb[2],mb[1]-mb[0],mb[3]-mb[2],bx0,myt,mwh,dh)}
    }
    /* 枪口装置：右端坐在裁掉的枪管肩部，本体朝枪口方向伸出 */
    if(PH.mz)photoPart(PH.mz.k,PH.mz.h,'r',dx0,bore,.5);
