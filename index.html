@@ -2042,7 +2042,7 @@ table.rt td:last-child{text-align:right;font-weight:600}
     <span class="chip"><b id="chipW">22</b> 把枪械</span>
     <span class="chip"><b id="chipR">14</b> 级军衔</span>
     <span class="chip">UNF 快反</span>
-    <span class="chip cy" id="chipVer">V1.1.5</span>
+    <span class="chip cy" id="chipVer">V1.1.6</span>
   </div>
   <p class="bootLead">联合政府组建的 UNF（Unified Nations Force）全球快速反应部队，专门进入危机爆发的第一线：人质事件、城市失控、交通枢纽封锁、爆炸物威胁。你是一名刚完成选拔的 UNF 新兵，编入第 5 特遣队。完成任务、积累军功、晋升军衔，早日成为 UNF 特种作战分队的中坚力量。</p>
   <div class="bootDev">
@@ -16191,6 +16191,16 @@ var PATCHES=[
    "弹匣改件排查结论：容量、换弹时间、重量这些数值是实装的（换 20／30／50 发，战斗内弹量与换弹速度都会跟着变），但实拍枪上的弹匣模型始终是照片里的原厂弹匣，换了不会变样子。",
    "这一条本次没能修好：照片枪的弹匣与机匣、扳机护圈长在一起，自动量测框不准弹匣区域，程序化画出来的弹匣和实拍质感也对不上。要真正做，需要 6 个弹匣模型（STANAG 20、SCAR 15、QBU 10／20、CSLR 5／10、手枪 19／25），再按枪口／枪托同样的裁切加贴图方式接进去。"
   ]
+ },
+ {
+  "v": "1.1.6",
+  "d": "2026-12-09",
+  "t": "弹匣换装，枪上的弹匣跟着变",
+  "items": [
+   "换弹匣现在看得出变化了：HK416 20↔30、SCAR-H 20↔15、QBU-191 10↔20、CSLR4 5↔10、MP5 30↔50 都会把照片里的原厂弹匣按容量拉长或缩短。",
+   "做法：每把枪标定一个「弹匣井」矩形，换装时把这一块擦掉，再用原弹匣的像素按新容量重画（缩放取 0.62 次方，避免跨度大的档位被拉伸过头），井口接缝保持不动，所以接口处看不出拼缝。",
+   "已知限制：MP5 的 50 发在原厂是弹鼓，目前按加长的直弹匣表现（现成鼓形贴图的位置对不准，暂时没用）；手枪与 MP7 的弹匣在握把内部，看不见变化；霰弹枪的「8 发延长管」这次没做。"
+  ]
  }
 ];
 function pushPatchMail(){
@@ -17737,6 +17747,9 @@ var PPT={
 var PSC={muz:1.10,optic:1.20,grip:1.40,stock:1.12};
 (function(){var k,i,a;for(k in PSC){a=PPT[k];if(!a)continue;for(i in a){if(a[i].h!=null)a[i].h=+(a[i].h*PSC[k]).toFixed(2);
  if(a[i].w!=null)a[i].w=+(a[i].w*PSC[k]).toFixed(2)}}})();
+/* v1.1.6：每把枪「弹匣井」矩形（图片像素：x0,x1,井口y,弹匣底y），换弹匣时擦掉原厂弹匣再重画 */
+var MAGB={hk416:[420,522,124,288],scarh:[450,536,150,257],qbu191:[446,524,138,236],mp5:[262,378,142,348],cslr4:[684,738,90,128]};
+var MAGART={};   /* 50 发弹鼓用现成贴图 */
 var OPMAXH=0;(function(){for(var q in PPT.optic)if(PPT.optic[q].h>OPMAXH)OPMAXH=PPT.optic[q].h})();
 var MAGIMG={'hk416:20':'mag_hk416','scarh:20':'mag_scarh20','mp5:50':'mag_mp5drum'};
 function parAsp(k){var d=PIMG[k];return (d&&d.h)?d.w/d.h:2.2}
@@ -17834,7 +17847,9 @@ function drawGunSide(w){
   var mzrsv=(muzE?mzw*u:0);
   var gtot=mzrsv+((sx1-sx0)*gsc)+(stp?stw*u:0);
   x0=(CW-gtot)*.5-sx0*gsc+mzrsv;
-  PH={mz:mzp,vec:(muzE&&!mzp)?1:0,st:stp,sx0:sx0,sx1:sx1,sc:gsc};
+  PH={mz:mzp,vec:(muzE&&!mzp)?1:0,st:stp,sx0:sx0,sx1:sx1,sc:gsc,mg:null};
+  try{var ms0=magSet(w),mbc=ms0.opts[magBase(w)].cap,mcc=magCur(w)?magCur(w).cap:0;
+   if(mcc&&mcc!==mbc&&MAGB[w.id])PH.mg={cap:mcc,base:mbc}}catch(e){}
  }
  var OUT='rgba(7,11,15,.88)';
  function grad(y,h,s){var q=g.createLinearGradient(0,y,0,y+h),k;for(k=0;k<s.length;k++)q.addColorStop(s[k][0],s[k][1]);return q}
@@ -18123,6 +18138,16 @@ function drawGunSide(w){
    var gdy=(CH-gih)*.5,dx0=x0+PH.sx0*PH.sc,dwid=(PH.sx1-PH.sx0)*PH.sc;
    g.drawImage(gim,PH.sx0,0,PH.sx1-PH.sx0,gi.h,dx0,gdy,dwid,gih);
    bore=gdy+gi.bore*gih;
+   /* 弹匣：换装过就把原厂弹匣擦掉，用照片自己的弹匣像素按容量缩放重画（弹鼓用贴图） */
+   if(PH.mg){var mb=MAGB[w.id],mk=PH.mg.cap/Math.max(1,PH.mg.base),mks=Math.pow(mk,.62),
+    bx0=x0+mb[0]*PH.sc,bx1=x0+mb[1]*PH.sc,myt=gdy+mb[2]*PH.sc,myb=gdy+mb[3]*PH.sc,mwh=bx1-bx0,mht=myb-myt;
+    g.save();g.globalCompositeOperation='destination-out';g.fillRect(bx0-1,myt,mwh+2,mht+3);g.restore();
+    var mart=MAGART[w.id],availH=CH-myt-6;
+    if(mart&&mk>=1.5){var art=pimg(mart.k);
+     if(art){var ah=Math.min(mht*mart.h,availH),aw=ah*(art.naturalWidth/art.naturalHeight);
+      g.drawImage(art,(bx0+bx1)/2-aw/2,myt-mht*.06,aw,ah)}}
+    else{var dh=Math.min(mht*mks,availH);g.drawImage(gim,mb[0],mb[2],mb[1]-mb[0],mb[3]-mb[2],bx0,myt,mwh,dh)}
+   }
    /* 枪口装置：右端坐在裁掉的枪管肩部，本体朝枪口方向伸出 */
    if(PH.mz)photoPart(PH.mz.k,PH.mz.h,'r',dx0,bore,.5);
    else if(PH.vec){/* 助退器：直接贴一个代码绘制的小件（原图视角不对） */
