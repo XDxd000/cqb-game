@@ -2042,7 +2042,7 @@ table.rt td:last-child{text-align:right;font-weight:600}
     <span class="chip"><b id="chipW">22</b> 把枪械</span>
     <span class="chip"><b id="chipR">14</b> 级军衔</span>
     <span class="chip">UNF 快反</span>
-    <span class="chip cy" id="chipVer">V1.1.10</span>
+    <span class="chip cy" id="chipVer">V1.1.11</span>
   </div>
   <p class="bootLead">联合政府组建的 UNF（Unified Nations Force）全球快速反应部队，专门进入危机爆发的第一线：人质事件、城市失控、交通枢纽封锁、爆炸物威胁。你是一名刚完成选拔的 UNF 新兵，编入第 5 特遣队。完成任务、积累军功、晋升军衔，早日成为 UNF 特种作战分队的中坚力量。</p>
   <div class="bootDev">
@@ -16247,6 +16247,15 @@ var PATCHES=[
    "SPAS-12 是反过来的：它的模型本来就是 8 发，选 6 发时把弹仓前端截短再收口，看着就是短管。",
    "为了给伸出画布的延长管留位置，照片枪的横向排版改成按「左端最左点 / 右端最右点」统一折算；对没装延长管的枪，结果与上一版逐个数值完全一致（12 把实拍枪 × 6 种枪口 × 5 种枪托全部比对通过）。"
   ]
+ },
+ {
+  "v": "1.1.11",
+  "d": "2026-12-09",
+  "t": "05 式瞄具避开照门",
+  "items": [
+   "05 式微声冲锋枪的照门立在前照门与机匣之间那段导轨上，上一版把瞄具前移 6 个单位后，高倍镜的镜筒仍然压到了照门。",
+   "现在改成按「右端不越过照门」来落位：先按前移量算出落点，再看镜子的实际宽度（不同倍镜宽度不同），超出就往枪口方向回推，保证镜身整体落在两个机械瞄具之间。全息、3 倍、4 倍都验证过，镜座仍压在导轨面上。"
+  ]
  }
 ];
 function pushPatchMail(){
@@ -17803,6 +17812,8 @@ var MAGA={hk416:{pc:30,a:{20:{k:'mag_hk416_20',w:1.00,h:.78,r:0}}},
  qbu191:{pc:20,a:{}}};
 /* v1.1.9：个别枪的瞄具落点按实拍图微调（单位 u：负=朝枪口，正=朝枪托） */
 var OPTDX={qcw05:-6,qbz191:4};
+/* v1.1.11：个别枪的瞄具右端不许越过某个位置（05 式的照门就立在导轨中段，镜子不能压上去） */
+var OPTR={qcw05:47.6};
 /* v1.1.10：霰弹枪管式弹仓前端（图片百分比）与「8 发延长管」长度（单位 u）
    x/y/r：弹管前端 x、管中心 y、管半径；len：延长长度；bot：枪管下沿（画卡箍用） */
 var TUBE={m870:{x:13.8,sy0:26.6,sy1:34.6,sx:14.2,sw:3.4,len:6.5,bot:15.6},
@@ -18256,7 +18267,11 @@ function drawGunSide(w){
       g.fillStyle='rgba(200,214,226,.30)';g.fillRect(bx2+.04*u,bby,.16*u,bh);
       g.fillStyle='rgba(190,206,220,.45)';g.beginPath();g.arc(bx2+.31*u,bby+Math.min(bh*.55,3.2*u),1.05,0,TAU);g.fill()}}
    }
-   A.optic=[x0+gi.ox*L+(op>=2?(op===2?3.2:4.6):0)*u+(OPTDX[w.id]||0)*u,gdy+gi.rail*gih+6.4*u];
+   var opx=x0+gi.ox*L+(op>=2?(op===2?3.2:4.6):0)*u+(OPTDX[w.id]||0)*u,
+    opLim=OPTR[w.id],opPo=PPT.optic[op];
+   if(opLim&&opPo&&opPo.k){var opw=opPo.h*parAsp(opPo.k)*u,opdx=(opPo.dx||0)*u,opL=x0+opLim*.01*L;
+    if(opx+opdx+opw>opL)opx=opL-opw-opdx}
+   A.optic=[opx,gdy+gi.rail*gih+6.4*u];
    A.grip=[x0+gi.gx*L,gdy+gi.hg*gih-0.4*u];
   }
  }
