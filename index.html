@@ -2042,7 +2042,7 @@ table.rt td:last-child{text-align:right;font-weight:600}
     <span class="chip"><b id="chipW">22</b> 把枪械</span>
     <span class="chip"><b id="chipR">14</b> 级军衔</span>
     <span class="chip">UNF 快反</span>
-    <span class="chip cy" id="chipVer">V1.1.2</span>
+    <span class="chip cy" id="chipVer">V1.1.3</span>
   </div>
   <p class="bootLead">联合政府组建的 UNF（Unified Nations Force）全球快速反应部队，专门进入危机爆发的第一线：人质事件、城市失控、交通枢纽封锁、爆炸物威胁。你是一名刚完成选拔的 UNF 新兵，编入第 5 特遣队。完成任务、积累军功、晋升军衔，早日成为 UNF 特种作战分队的中坚力量。</p>
   <div class="bootDev">
@@ -16160,6 +16160,16 @@ var PATCHES=[
    "枪口助退器的原图是 3/4 视角渲染，贴到侧视图上会变成黑方块，这一件改用代码绘制的矢量小件，其余四件仍是美术贴图。",
    "三叉型消焰器贴图裁掉了右侧多余的枪管残段与杂点，装上后与枪管严丝合缝。"
   ]
+ },
+ {
+  "v": "1.1.3",
+  "d": "2026-12-09",
+  "t": "瞄具按各枪导轨高度就位",
+  "items": [
+   "修复：瞄具的竖直位置原先固定「按枪管轴线往上抬 5 个单位」，对 P90、MP7、MP5 这类枪管低、导轨高的枪，镜子会掉进枪身里（P90 偏了约 15 个单位）。",
+   "现在照片枪的瞄具改按各自图片里的导轨高度落座：底座压在导轨面上 0.6 个单位，与之前调好的 AK-12／HK416 一致。",
+   "矢量枪（79 式、54 式、SPAS-12 等 3 把没有实拍模型的）不受影响，仍按枪管轴线定位。"
+  ]
  }
 ];
 function pushPatchMail(){
@@ -18143,7 +18153,7 @@ function drawGunSide(w){
  /* ===== 瞄具：红点 / 2 倍 / 4 倍 ===== */
  if(op&&A.optic){
   var ox=A.optic[0],oy=A.optic[1];
-  if(PPT.optic[op]&&partDraw(g,PPT.optic[op],ox,bore,u)){}else{
+  if(PPT.optic[op]&&partDraw(g,PPT.optic[op],ox,(gi&&oy!=null)?oy:bore,u)){}else{
   if(op===1){solid(ox,bore-7.4*u,5.2*u,2.8*u,DARK,1*u);
    var lg=g.createRadialGradient(ox+2.6*u,bore-6*u,.3*u,ox+2.6*u,bore-6*u,1.5*u);
    lg.addColorStop(0,'rgba(255,90,70,.95)');lg.addColorStop(1,'rgba(200,40,30,.05)');
