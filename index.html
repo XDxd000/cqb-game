@@ -16167,7 +16167,7 @@ var PATCHES=[
   "t": "瞄具按各枪导轨高度就位",
   "items": [
    "修复：瞄具的竖直位置原先固定「按枪管轴线往上抬 5 个单位」，对 P90、MP7、MP5 这类枪管低、导轨高的枪，镜子会掉进枪身里（P90 偏了约 15 个单位）。",
-   "现在照片枪的瞄具改按各自图片里的导轨高度落座：底座压在导轨面上 0.6 个单位，与之前调好的 AK-12／HK416 一致。",
+   "现在照片枪的瞄具改按各自图片里的导轨高度落座：底座压在导轨面上 1.4 个单位（原来是 0.6，P90／MP5 这类平顶枪会显得悬空），与之前调好的 AK-12／HK416 观感一致。",
    "矢量枪（79 式、54 式、SPAS-12 等 3 把没有实拍模型的）不受影响，仍按枪管轴线定位。"
   ]
  }
@@ -18102,7 +18102,7 @@ function drawGunSide(w){
     g.fillStyle='rgba(0,0,0,.45)';g.fillRect(dx0-3.2*u,bore-1.45*u,.7*u,2.9*u)}
    /* 枪托：左端接在裁切缝上，右端为托底板 */
    if(PH.st)photoPart(PH.st.k,gi.sh,'l',dx0+dwid,bore,PH.st.cy);
-   A.optic=[x0+gi.ox*L,gdy+gi.rail*gih+5.6*u];
+   A.optic=[x0+gi.ox*L,gdy+gi.rail*gih+6.4*u];
    A.grip=[x0+gi.gx*L,gdy+gi.hg*gih-0.4*u];
   }
  }
