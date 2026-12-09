@@ -2042,7 +2042,7 @@ table.rt td:last-child{text-align:right;font-weight:600}
     <span class="chip"><b id="chipW">22</b> 把枪械</span>
     <span class="chip"><b id="chipR">14</b> 级军衔</span>
     <span class="chip">UNF 快反</span>
-    <span class="chip cy" id="chipVer">V1.1.4</span>
+    <span class="chip cy" id="chipVer">V1.1.5</span>
   </div>
   <p class="bootLead">联合政府组建的 UNF（Unified Nations Force）全球快速反应部队，专门进入危机爆发的第一线：人质事件、城市失控、交通枢纽封锁、爆炸物威胁。你是一名刚完成选拔的 UNF 新兵，编入第 5 特遣队。完成任务、积累军功、晋升军衔，早日成为 UNF 特种作战分队的中坚力量。</p>
   <div class="bootDev">
@@ -16181,6 +16181,16 @@ var PATCHES=[
    "装瞄具时自动给上方留出空间：P90 这种导轨几乎贴着枪顶的枪，镜子不会顶出画布；换不同倍率的镜，枪身大小也不会跳。",
    "已知未做：实拍枪的弹匣改件仍然不显示（照片里的原厂弹匣没法像枪口、枪托那样裁掉再贴新件），需要的话下一版按同样办法补。"
   ]
+ },
+ {
+  "v": "1.1.5",
+  "d": "2026-12-09",
+  "t": "倍镜后移 · 弹匣改件排查结论",
+  "items": [
+   "3× 与 4× 倍镜整体往后（枪托方向）挪：3× 后移 3.2 个单位、4× 后移 4.6 个单位，镜筒不再压在护木中段，据枪时眼睛位置更合理；全息红点位置不动。",
+   "弹匣改件排查结论：容量、换弹时间、重量这些数值是实装的（换 20／30／50 发，战斗内弹量与换弹速度都会跟着变），但实拍枪上的弹匣模型始终是照片里的原厂弹匣，换了不会变样子。",
+   "这一条本次没能修好：照片枪的弹匣与机匣、扳机护圈长在一起，自动量测框不准弹匣区域，程序化画出来的弹匣和实拍质感也对不上。要真正做，需要 6 个弹匣模型（STANAG 20、SCAR 15、QBU 10／20、CSLR 5／10、手枪 19／25），再按枪口／枪托同样的裁切加贴图方式接进去。"
+  ]
  }
 ];
 function pushPatchMail(){
@@ -18122,7 +18132,7 @@ function drawGunSide(w){
     g.fillStyle='rgba(0,0,0,.45)';g.fillRect(dx0-3.2*u,bore-1.45*u,.7*u,2.9*u)}
    /* 枪托：左端接在裁切缝上，右端为托底板 */
    if(PH.st)photoPart(PH.st.k,gi.sh*PSC.stock,'l',dx0+dwid,bore,PH.st.cy);
-   A.optic=[x0+gi.ox*L,gdy+gi.rail*gih+6.4*u];
+   A.optic=[x0+gi.ox*L+(op>=2?(op===2?3.2:4.6):0)*u,gdy+gi.rail*gih+6.4*u];
    A.grip=[x0+gi.gx*L,gdy+gi.hg*gih-0.4*u];
   }
  }
