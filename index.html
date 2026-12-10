@@ -2042,7 +2042,7 @@ table.rt td:last-child{text-align:right;font-weight:600}
     <span class="chip"><b id="chipW">22</b> 把枪械</span>
     <span class="chip"><b id="chipR">14</b> 级军衔</span>
     <span class="chip">UNF 快反</span>
-    <span class="chip cy" id="chipVer">V1.2.1</span>
+    <span class="chip cy" id="chipVer">V1.2.2</span>
   </div>
   <p class="bootLead">联合政府组建的 UNF（Unified Nations Force）全球快速反应部队，专门进入危机爆发的第一线：人质事件、城市失控、交通枢纽封锁、爆炸物威胁。你是一名刚完成选拔的 UNF 新兵，编入第 5 特遣队。完成任务、积累军功、晋升军衔，早日成为 UNF 特种作战分队的中坚力量。</p>
   <div class="bootDev">
@@ -16296,6 +16296,16 @@ var PATCHES=[
    "上一版把狙击枪的瞄具槽位关了，但枪身绘制还在读存档里的瞄具序号——之前装过镜的狙击枪会继续把那只旧镜画在机匣上，和新模型自带的镜叠成两个。",
    "现在瞄具和枪口一样按「槽位存在才画」判定；同时读改件时把已关闭槽位里的残留值一并清零，旧存档里的镜会被自动删掉，不需要你手动卸。"
   ]
+ },
+ {
+  "v": "1.2.2",
+  "d": "2026-12-10",
+  "t": "P90 瞄具落到前导轨正中",
+  "items": [
+   "P90 顶部真正能挂镜的导轨只有枪口前方那一小段锯齿导轨（图片 194-272 像素），原来的瞄具落点压在它后面的照门座上，所以看着不在导轨上。",
+   "新增「瞄具中心点」标定：P90 的瞄具改为镜身中心对齐导轨中线（图片宽度 26.5%），镜座底面压在齿面高度（图片高度 21.7%），红点、2 倍镜、4 倍镜都自动居中，不再随镜型左右偏。",
+   "其余枪的瞄具落点不动。"
+  ]
  }
 ];
 function pushPatchMail(){
@@ -17851,9 +17861,12 @@ var MAGA={hk416:{pc:30,a:{20:{k:'mag_hk416_20',w:1.00,h:.78,r:0}}},
  mp5:{pc:30,a:{50:{k:'mag_mp550',w:1.34,h:1.02,r:0,ox:.22}}},
  qbu191:{pc:20,a:{}}};
 /* v1.1.9：个别枪的瞄具落点按实拍图微调（单位 u：负=朝枪口，正=朝枪托） */
-var OPTDX={qcw05:-6,qbz191:4,p90:-3.5,mp5:-3,benelli:3,qbs09:3};
+var OPTDX={qcw05:-6,qbz191:4,mp5:-3,benelli:3,qbs09:3};
 /* v1.1.11：个别枪的瞄具右端不许越过某个位置（05 式的照门就立在导轨中段，镜子不能压上去） */
 var OPTR={qcw05:47.6};
+/* v1.2.2：P90 的瞄具改成「中心点」落在顶部前导轨正中间（x=图片宽度百分比，y=瞄具底面高度百分比）
+   —— P90 顶部只有枪口前方那一小段锯齿导轨，原来的落点压在照门座上，怎么调都对不齐 */
+var OPTC={p90:{x:26.5,y:21.7}};
 /* v1.2.0：握把落点整体右移 1.6u，个别枪反向覆盖 */
 var GRDX={mp7a2:-1.6,qcw05:-1.6},GRD_DEF=1.6;
 /* v1.1.10：霰弹枪管式弹仓前端（图片百分比）与「8 发延长管」长度（单位 u）
@@ -18319,9 +18332,12 @@ function drawGunSide(w){
    }
    var opx=x0+gi.ox*L+(op>=2?(op===2?3.2:4.6):0)*u+(OPTDX[w.id]||0)*u,
     opLim=OPTR[w.id],opPo=PPT.optic[op];
+   var oc=OPTC[w.id];
+   if(oc&&oc.x!=null&&opPo&&opPo.k){var ocw=opPo.h*parAsp(opPo.k)*u,ocd=(opPo.dx||0)*u;
+    opx=x0+oc.x*.01*L-ocw*.5-ocd}
    if(opLim&&opPo&&opPo.k){var opw=opPo.h*parAsp(opPo.k)*u,opdx=(opPo.dx||0)*u,opL=x0+opLim*.01*L;
     if(opx+opdx+opw>opL)opx=opL-opw-opdx}
-   A.optic=[opx,gdy+gi.rail*gih+6.4*u];
+   A.optic=[opx,(oc&&oc.y!=null)?gdy+oc.y*.01*gih:gdy+gi.rail*gih+6.4*u];
    A.grip=[x0+gi.gx*L,gdy+gi.hg*gih-0.4*u];
   }
  }
