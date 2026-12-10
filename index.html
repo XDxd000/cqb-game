@@ -2042,7 +2042,7 @@ table.rt td:last-child{text-align:right;font-weight:600}
     <span class="chip"><b id="chipW">22</b> 把枪械</span>
     <span class="chip"><b id="chipR">14</b> 级军衔</span>
     <span class="chip">UNF 快反</span>
-    <span class="chip cy" id="chipVer">V1.2.0</span>
+    <span class="chip cy" id="chipVer">V1.2.1</span>
   </div>
   <p class="bootLead">联合政府组建的 UNF（Unified Nations Force）全球快速反应部队，专门进入危机爆发的第一线：人质事件、城市失控、交通枢纽封锁、爆炸物威胁。你是一名刚完成选拔的 UNF 新兵，编入第 5 特遣队。完成任务、积累军功、晋升军衔，早日成为 UNF 特种作战分队的中坚力量。</p>
   <div class="bootDev">
@@ -3045,6 +3045,8 @@ function wmods(w){
  if(!mpartOk(w,'muz',m.muz|0))m.muz=0;
  /* v1.1.9：换成不能改的枪时，残留的枪托/握把改件退回原厂 */
  if(m.grip&&mdef(w).indexOf('grip')<0)m.grip=0;
+ if(m.optic&&mdef(w).indexOf('optic')<0)m.optic=0;   /* v1.2.1：狙击枪不许装镜，旧存档里的镜自动删掉 */
+ if(m.muz&&mdef(w).indexOf('muz')<0)m.muz=0;
  if(m.stock&&mdef(w).indexOf('stock')<0)m.stock=0;
  return m}
 function mpart(w,k){if(k==='mag')return magCur(w)||{n:'—'};
@@ -16285,6 +16287,15 @@ var PATCHES=[
    "P90 瞄具左移 3.5、MP5 左移 3；XM1014 与 QBS-09 的瞄具右移 3，落到导轨上；QBS-09 的枪口接点上移到枪管中线（原来比枪管低一截）。",
    "CS-LR4 与 QBU-191 不再换弹匣模型：改成 5↔10、10↔20 发都保持原厂弹匣外观，容量与换弹时间照常生效；M870 的初始移速机动小幅提高（1.05 → 1.09）。"
   ]
+ },
+ {
+  "v": "1.2.1",
+  "d": "2026-12-10",
+  "t": "狙击枪残留瞄具清干净",
+  "items": [
+   "上一版把狙击枪的瞄具槽位关了，但枪身绘制还在读存档里的瞄具序号——之前装过镜的狙击枪会继续把那只旧镜画在机匣上，和新模型自带的镜叠成两个。",
+   "现在瞄具和枪口一样按「槽位存在才画」判定；同时读改件时把已关闭槽位里的残留值一并清零，旧存档里的镜会被自动删掉，不需要你手动卸。"
+  ]
  }
 ];
 function pushPatchMail(){
@@ -17920,7 +17931,7 @@ function drawGunSide(w){
   rf=clamp(bmm/380,.62,1.5),
   bf=lay==='pistol'?.58:lay==='launcher'?.88:lay==='pdw'?.64:lay==='bull'?.74:lay==='smg'?.64:lay==='shot'?.80:(lay==='semi'||lay==='bolt'||lay==='dmr')?.86:.78,
   L=CW*bf*(.94+.06*rf),x0=CW*.5-L/2,y0=CH*.50,u=L/100;
- var m=wmods(w),mz=(mdef(w).indexOf('muz')>=0?(m.muz|0):0),op=m.optic|0,hgLv=0,gp=m.grip|0,st=0,
+ var m=wmods(w),mdefL=mdef(w),mz=(mdefL.indexOf('muz')>=0?(m.muz|0):0),op=(mdefL.indexOf('optic')>=0?(m.optic|0):0),hgLv=0,gp=m.grip|0,st=0,
   ISTK=(m.stock>0&&PPT.stock[m.stock])?1:0,
   wood=/qbz95|56式|ak/i.test(w.id)?1:0;
  /* v1.1.0：有实拍模型的枪按图片比例排版——横向留出枪口改件的位置，纵向居中，锚点由数据折算 */
