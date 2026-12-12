@@ -2042,7 +2042,7 @@ table.rt td:last-child{text-align:right;font-weight:600}
     <span class="chip"><b id="chipW">22</b> 把枪械</span>
     <span class="chip"><b id="chipR">14</b> 级军衔</span>
     <span class="chip">UNF 快反</span>
-    <span class="chip cy" id="chipVer">V1.2.3</span>
+    <span class="chip cy" id="chipVer">V1.2.4</span>
   </div>
   <p class="bootLead">联合政府组建的 UNF（Unified Nations Force）全球快速反应部队，专门进入危机爆发的第一线：人质事件、城市失控、交通枢纽封锁、爆炸物威胁。你是一名刚完成选拔的 UNF 新兵，编入第 5 特遣队。完成任务、积累军功、晋升军衔，早日成为 UNF 特种作战分队的中坚力量。</p>
   <div class="bootDev">
@@ -16316,6 +16316,18 @@ var PATCHES=[
    "现在瞄具中心对齐凸起中线（图片宽度 41.7%），高度沿用原来的导轨标定，镜座正好压在凸起顶面上：红点、2 倍镜、4 倍镜都在凸起上居中，不再往护木那边偏。",
    "其余枪的瞄具落点不动。"
   ]
+ },
+ {
+  "v": "1.2.4",
+  "d": "2026-12-12",
+  "t": "骨架托缩小 · HK416 4 倍镜让位 · 助退器重做",
+  "items": [
+   "骨架式伸缩枪托的贴图特别宽（820×357），以前挂在实拍枪上按「枪托高度」放大，结果比其他枪托长 20~40%（HK416 上能伸到托底板外面）。现在给它单独一个 0.73 的尺寸系数，占位和战术轻型枪托基本对齐；无托/矢量枪本来按宽度对齐，不受影响。",
+   "HK416 的 4 倍镜左移 3.4 个单位，镜筒尾部不再压住导轨上的翻转照门（之前镜筒和照门穿模）。",
+   "枪口助退器重做：那件贴图是前 3/4 视角（能看到枪口正面开口），贴到侧视图上会露馅，旧版只好用代码画了一根灰色圆筒——但圆筒画在枪口外面，原厂消焰器还露着，看着像两个枪口，而且装上去整枪会缩小约 5%。",
+   "现在改成套在枪口上的圆柱：前端盖 + 两道加强环 + 侧面排气槽 + 尾部台肩，长度盖住原厂枪口装置；枪口预留宽度从 5.2 收到 0.6，装助退器后整枪不再缩小，矢量和实拍枪用同一套画法。",
+   "其余配件与枪械外观未改动。"
+  ]
  }
 ];
 function pushPatchMail(){
@@ -17845,7 +17857,7 @@ var PPT={
   2:{k:'muz_comp',h:3.6,dx:-1.2,dy:0,flip:1,mode:'l'},
   3:{k:'muz_brake_big',h:4.6,dx:-1.4,dy:0,flip:1,mode:'l'},
   4:{k:'muz_barrel',h:2.3,dx:-1.2,dy:0,flip:1,mode:'l'},
-  5:{k:'',h:4.4,dx:-1.2,dy:0,flip:1,mode:'l',pw:5.2}},
+  5:{k:'',h:4.4,dx:-1.2,dy:0,flip:1,mode:'l',pw:0.6}},
  /* v1.1.2：枪口助退器的原图是 3/4 视角，贴到侧视照片上会变成一块黑方块，改由代码画矢量小件 */
  optic:{1:{k:'optic_holo',h:7.2,dx:-2.4,dy:-5.0,flip:0,mode:'bl'},
   2:{k:'optic_3x',h:7.3,dx:-1.6,dy:-5.0,flip:0,mode:'bl'},   /* v1.2.0：2 倍镜放大 */
@@ -17862,6 +17874,9 @@ var PPT={
 };
 /* v1.1.4：配件模型统一放大，和枪身比例更协调（只改显示尺寸，属性数值不变） */
 var PSC={muz:1.10,optic:1.20,grip:1.40,stock:1.12};
+/* v1.2.4：骨架式伸缩枪托（4 号）的贴图很宽（820×357），按销高放大后比其他枪托长一大截，
+   这里给它单独一个缩放系数，让它的占位和「战术轻型枪托」差不多 */
+var STKF={4:0.73};
 (function(){var k,i,a;for(k in PSC){a=PPT[k];if(!a)continue;for(i in a){if(a[i].h!=null)a[i].h=+(a[i].h*PSC[k]).toFixed(2);
  if(a[i].w!=null)a[i].w=+(a[i].w*PSC[k]).toFixed(2)}}})();
 /* v1.1.6：每把枪「弹匣井」矩形（图片像素：x0,x1,井口y,弹匣底y），换弹匣时擦掉原厂弹匣再重画 */
@@ -17877,6 +17892,8 @@ var OPTR={qcw05:47.6};
 /* v1.2.3：P90 的瞄具改成「中心点」落在顶部凸起（弹匣上方的照门座）正中央
    x=图片宽度百分比；y 不填就沿用原来的导轨高度标定，镜座正好压住凸起顶面 */
 var OPTC={p90:{x:41.7}};
+/* v1.2.4：个别枪的个别瞄具要单独挪（枪: {瞄具序号: 偏移 u}）——HK416 的 4 倍镜会压到照门 */
+var OPTO={hk416:{3:-3.4}};
 /* v1.2.0：握把落点整体右移 1.6u，个别枪反向覆盖 */
 var GRDX={mp7a2:-1.6,qcw05:-1.6},GRD_DEF=1.6;
 /* v1.1.10：霰弹枪管式弹仓前端（图片百分比）与「8 发延长管」长度（单位 u）
@@ -17968,7 +17985,9 @@ function drawGunSide(w){
   var muzE=(mz>0&&PPT.muz[mz]&&gi.mx!=null)?PPT.muz[mz]:null,
    mzp=(muzE&&muzE.k&&muzE.ph!==0)?muzE:null,
    stp=(m.stock>0&&PPT.stock[m.stock]&&gi.sk!=null&&!NOSTOCK[w.id])?PPT.stock[m.stock]:null;
-  var mzw=muzE?(mzp?mzp.h*parAsp(mzp.k):(muzE.pw||5.2)):0,stw=(stp&&gi.sh)?gi.sh*PSC.stock*parAsp(stp.k):0;
+  var mzw=muzE?(mzp?mzp.h*parAsp(mzp.k):(muzE.pw||5.2)):0,
+   stkH=(gi.sh||0)*PSC.stock*(STKF[m.stock|0]||1),
+   stw=(stp&&gi.sh)?stkH*parAsp(stp.k):0;
    /* v1.1.10：左右端点统一按「图片百分比」算，延长管向左伸出时也要留出画布 */
    var sx0Pct=(mzp?gi.mx*100:0),sx1Pct=(stp?gi.sk*100:100),
     leftPct=Math.min(sx0Pct-(muzE?mzw:0),sx0Pct),rightPct=sx1Pct+(stp?stw:0);
@@ -18314,13 +18333,9 @@ function drawGunSide(w){
    }
    /* 枪口装置：右端坐在裁掉的枪管肩部，本体朝枪口方向伸出 */
    if(PH.mz)photoPart(PH.mz.k,PH.mz.h,'r',dx0,bore,.5);
-   else if(PH.vec){/* 助退器：直接贴一个代码绘制的小件（原图视角不对） */
-    solid(dx0-3.9*u,bore-1.45*u,4.9*u,2.9*u,DARK,.7*u);
-    solid(dx0-5.1*u,bore-1.75*u,1.3*u,3.5*u,DARK,.5*u);g.fillStyle='rgba(255,255,255,.10)';g.fillRect(dx0-5.1*u,bore-1.75*u,1.3*u,.6*u);
-    solid(dx0-2.4*u,bore-1.85*u,.9*u,3.7*u,DARK,.35*u);
-    g.fillStyle='rgba(0,0,0,.45)';g.fillRect(dx0-3.2*u,bore-1.45*u,.7*u,2.9*u)}
+   else if(PH.vec)mzBoost(dx0-.55*u,1);/* v1.2.4：助退器套在枪口上，盖住原厂消焰器 */
    /* 枪托：左端接在裁切缝上，右端为托底板 */
-   if(PH.st)photoPart(PH.st.k,gi.sh*PSC.stock,'l',dx0+dwid,bore,PH.st.cy);
+   if(PH.st)photoPart(PH.st.k,stkH,'l',dx0+dwid,bore,PH.st.cy);
    /* v1.1.10：8 发延长管：把照片里弹管中段的像素横向拉长接出一段，接缝用卡箍盖住 */
    if(PH.tube&&PH.tex){
     var tb2=PH.tube,tbx=Math.max(PH.sx0Pct+.9,tb2.x)*u+x0,tbl=PH.tex*u,tbx0=tbx-tbl,
@@ -18340,7 +18355,8 @@ function drawGunSide(w){
       g.fillStyle='rgba(200,214,226,.30)';g.fillRect(bx2+.04*u,bby,.16*u,bh);
       g.fillStyle='rgba(190,206,220,.45)';g.beginPath();g.arc(bx2+.31*u,bby+Math.min(bh*.55,3.2*u),1.05,0,TAU);g.fill()}}
    }
-   var opx=x0+gi.ox*L+(op>=2?(op===2?3.2:4.6):0)*u+(OPTDX[w.id]||0)*u,
+   var opx=x0+gi.ox*L+(op>=2?(op===2?3.2:4.6):0)*u+(OPTDX[w.id]||0)*u
+    +(((OPTO[w.id]&&OPTO[w.id][op])||0)*u),
     opLim=OPTR[w.id],opPo=PPT.optic[op];
    var oc=OPTC[w.id];
    if(oc&&oc.x!=null&&opPo&&opPo.k){var ocw=opPo.h*parAsp(opPo.k)*u,ocd=(opPo.dx||0)*u;
@@ -18389,11 +18405,27 @@ function drawGunSide(w){
    solid(mx-1*u,bore-2.1*u,sl*u,4.2*u,STEEL,.8*u);
    solid(mx+sl*u-1.6*u,bore-2.4*u,1.6*u,4.8*u,DARK,.5*u);
    g.fillStyle='rgba(0,0,0,.35)';for(var j3=0;j3<3;j3++)rr(mx+2*u+j3*3*u,bore-1.4*u,.7*u,2.8*u,.3*u)}
-  else{/* 枪口助退器 */
-   solid(mx-1*u,bore-2.8*u,4.2*u,5.6*u,STEEL,.9*u);
-   solid(mx+2.4*u,bore-3.3*u,1.4*u,6.6*u,DARK,.5*u);
-   g.fillStyle='rgba(0,0,0,.5)';rr(mx+.3*u,bore-1.8*u,2*u,1.2*u,.3*u);g.fill();
-   rr(mx+.3*u,bore+.5*u,2*u,1.2*u,.3*u);g.fill()}
+  else mzBoost(mx+.55*u,-1);/* v1.2.4：枪口助退器 */
+ }
+ /* v1.2.4：枪口助退器——原来是一根灰色圆筒画在枪口外面，照片里的原厂消焰器还露在外面，
+    看着像「两个枪口」，而且装上去整枪会缩小一截。现在改成套在枪口上的圆柱：
+    前端盖 + 两道加强环 + 侧面排气槽 + 尾部台肩，只比枪口多伸出 0.55u。
+    fx=前端面位置；dir=+1 枪口朝左（照片枪，本体向右）/ -1 枪口朝右（矢量枪，本体向左）。 */
+ function mzBoost(fx,dir){
+  var Ln=5.6*u,H=2.9*u,y0=bore-H*.5,FR=[[0,'#8b98a4'],[.2,'#6a7580'],[.7,'#3a444d'],[1,'#1a2128']],
+   DR=[[0,'#4b5661'],[.5,'#2d363e'],[1,'#141a20']];
+  g.save();
+  if(dir<0){g.translate(fx*2,0);g.scale(-1,1)}
+  solid(fx,y0,Ln,H,STEEL,.7*u);                                   /* 本体 */
+  solid(fx+1.15*u,y0-.20*u,.62*u,H+.40*u,DR,.32*u);               /* 第一道加强环 */
+  solid(fx+2.55*u,y0-.20*u,.62*u,H+.40*u,DR,.32*u);               /* 第二道加强环 */
+  solid(fx,y0-.30*u,.95*u,H+.60*u,FR,.40*u);                      /* 前端盖 */
+  solid(fx+4.85*u,y0-.10*u,.75*u,H+.20*u,DR,.30*u);               /* 尾部台肩 */
+  g.fillStyle='rgba(0,0,0,.80)';rr(fx+.20*u,y0+.55*u,.42*u,H-1.10*u,.35*u);g.fill();   /* 口部 */
+  g.fillStyle='rgba(0,0,0,.45)';for(var q=0;q<3;q++)g.fillRect(fx+3.55*u+q*.42*u,y0+.55*u,.26*u,1.15*u);
+  g.fillStyle='rgba(226,169,62,.30)';g.fillRect(fx+.10*u,y0+H-.40*u,Ln-.2*u,.15*u);    /* 装饰线 */
+  g.fillStyle='rgba(255,255,255,.10)';g.fillRect(fx+.10*u,y0+.12*u,Ln-.2*u,.32*u);
+  g.restore()
  }
  /* ===== 瞄具：红点 / 2 倍 / 4 倍 ===== */
  if(op&&A.optic){
