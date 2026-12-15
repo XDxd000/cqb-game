@@ -2042,7 +2042,7 @@ table.rt td:last-child{text-align:right;font-weight:600}
     <span class="chip"><b id="chipW">22</b> 把枪械</span>
     <span class="chip"><b id="chipR">14</b> 级军衔</span>
     <span class="chip">UNF 快反</span>
-    <span class="chip cy" id="chipVer">V1.2.5</span>
+    <span class="chip cy" id="chipVer">V1.2.6</span>
   </div>
   <p class="bootLead">联合政府组建的 UNF（Unified Nations Force）全球快速反应部队，专门进入危机爆发的第一线：人质事件、城市失控、交通枢纽封锁、爆炸物威胁。你是一名刚完成选拔的 UNF 新兵，编入第 5 特遣队。完成任务、积累军功、晋升军衔，早日成为 UNF 特种作战分队的中坚力量。</p>
   <div class="bootDev">
@@ -16339,6 +16339,18 @@ var PATCHES=[
    "装助退器时枪口只预留 0.6 个单位，整枪不再缩小（此前会缩约 5%）。",
    "其余枪口配件、瞄具落点、枪托尺寸均未改动。"
   ]
+ },
+ {
+  "v": "1.2.6",
+  "d": "2026-12-15",
+  "t": "握把尺寸 · M1014 导轨 · QBS-09 位置 · M870 枪托",
+  "items": [
+   "握把尺寸：垂直握把缩小约 21%（显示高 10.6→8.4），斜角握把缩小约 31%（宽 21.9→15.1），斜向前握把增大 33%（5.4→7.2）；全枪通用。",
+   "M1014（Benelli M4）的瞄具改成按中心点装在机匣顶部导轨中段（图片宽度 59.9%），镜座底面压在导轨齿顶高度（38.7%），红点 / 2 倍 / 4 倍都居中落在导轨上，不再挂在护木那一段。",
+   "QBS-09 所有握把整体右移：落点从 0.195 移到 0.30（护木中段），五个握把一起生效；瞄具再右移 2.6 个单位、上移 1.2 个单位。",
+   "M870 的四个选装枪托统一放大 1.5 倍并下移 1.8 个单位，枪托底部与机匣上缘对齐，不再悬在机匣上方。",
+   "其余枪械与配件未改动。"
+  ]
  }
 ];
 function pushPatchMail(){
@@ -17873,10 +17885,10 @@ var PPT={
  optic:{1:{k:'optic_holo',h:7.2,dx:-2.4,dy:-5.0,flip:0,mode:'bl'},
   2:{k:'optic_3x',h:7.3,dx:-1.6,dy:-5.0,flip:0,mode:'bl'},   /* v1.2.0：2 倍镜放大 */
   3:{k:'optic_4x',h:6.4,dx:-1.6,dy:-5.0,flip:0,mode:'bl'}},  /* v1.2.0：4 倍镜放大 */
- grip:{1:{k:'grip_vertical',h:7.6,dx:0,dy:0.4,flip:0,mode:'tc'},
-  2:{k:'grip_angled',h:6.4,dx:0,dy:0.2,flip:0,mode:'tc'},   /* v1.2.0：斜角握把放大 */
+ grip:{1:{k:'grip_vertical',h:6.0,dx:0,dy:0.4,flip:0,mode:'tc'},   /* v1.2.6：垂直握把缩小 */
+  2:{k:'grip_angled',h:4.4,dx:0,dy:0.2,flip:0,mode:'tc'},     /* v1.2.6：斜角握把缩小 */
   3:{k:'grip_stop',h:3.9,dx:0,dy:0.2,flip:0,mode:'tc'},     /* v1.2.0：阻手器放大 */
-  4:{k:'grip_forward',h:5.4,dx:0,dy:0.2,flip:0,mode:'tc'},
+  4:{k:'grip_forward',h:7.2,dx:0,dy:0.2,flip:0,mode:'tc'},    /* v1.2.6：斜向前握把增大 */
   5:{k:'grip_laser',h:7.2,dx:0,dy:0.2,flip:0,mode:'tc'}},   /* v1.2.0：激光握把放大 */
  stock:{1:{k:'stock_montecarlo',w:18.5,dx:0,dy:0,flip:1,mode:'l',cy:0.277},
   2:{k:'stock_light',w:18.0,dx:0,dy:0,flip:1,mode:'l',cy:0.156},
@@ -17888,6 +17900,8 @@ var PSC={muz:1.10,optic:1.20,grip:1.40,stock:1.12};
 /* v1.2.4：骨架式伸缩枪托（4 号）的贴图很宽（820×357），按销高放大后比其他枪托长一大截，
    这里给它单独一个缩放系数，让它的占位和「战术轻型枪托」差不多 */
 var STKF={4:0.73};
+/* v1.2.6：个别枪的选装枪托整体放大（倍数）与下移（单位 u，正=下） */
+var STKGN={m870:1.5},STKDY={m870:1.8};
 (function(){var k,i,a;for(k in PSC){a=PPT[k];if(!a)continue;for(i in a){if(a[i].h!=null)a[i].h=+(a[i].h*PSC[k]).toFixed(2);
  if(a[i].w!=null)a[i].w=+(a[i].w*PSC[k]).toFixed(2)}}})();
 /* v1.1.6：每把枪「弹匣井」矩形（图片像素：x0,x1,井口y,弹匣底y），换弹匣时擦掉原厂弹匣再重画 */
@@ -17897,16 +17911,19 @@ var MAGA={hk416:{pc:30,a:{20:{k:'mag_hk416_20',w:1.00,h:.78,r:0}}},
  mp5:{pc:30,a:{50:{k:'mag_mp550',w:1.34,h:1.02,r:0,ox:.22}}},
  qbu191:{pc:20,a:{}}};
 /* v1.1.9：个别枪的瞄具落点按实拍图微调（单位 u：负=朝枪口，正=朝枪托） */
-var OPTDX={qcw05:-6,qbz191:4,mp5:-3,benelli:3,qbs09:3};
+var OPTDX={qcw05:-6,qbz191:4,mp5:-3,qbs09:5.6};
 /* v1.1.11：个别枪的瞄具右端不许越过某个位置（05 式的照门就立在导轨中段，镜子不能压上去） */
 var OPTR={qcw05:47.6};
 /* v1.2.3：P90 的瞄具改成「中心点」落在顶部凸起（弹匣上方的照门座）正中央
    x=图片宽度百分比；y 不填就沿用原来的导轨高度标定，镜座正好压住凸起顶面 */
-var OPTC={p90:{x:41.7}};
+/* v1.2.6：benelli(M1014) 瞄具改成按中心点落在机匣顶导轨中段（x 百分比），y 让镜座底面压在导轨齿顶 */
+var OPTC={p90:{x:41.7},benelli:{x:59.9,y:38.7}};
+/* v1.2.6：个别枪瞄具整体上下微调（单位 u，负=上） */
+var OPTY={qbs09:-1.2};
 /* v1.2.4：个别枪的个别瞄具要单独挪（枪: {瞄具序号: 偏移 u}）——HK416 的 4 倍镜会压到照门 */
 var OPTO={hk416:{3:-3.4}};
 /* v1.2.0：握把落点整体右移 1.6u，个别枪反向覆盖 */
-var GRDX={mp7a2:-1.6,qcw05:-1.6},GRD_DEF=1.6;
+var GRDX={mp7a2:-1.6,qcw05:-1.6,qbs09:10.5},GRD_DEF=1.6;  /* v1.2.6：QBS-09 握把右移到护木中段（0.195→0.30） */
 /* v1.1.10：霰弹枪管式弹仓前端（图片百分比）与「8 发延长管」长度（单位 u）
    x/y/r：弹管前端 x、管中心 y、管半径；len：延长长度；bot：枪管下沿（画卡箍用） */
 var TUBE={m870:{x:15.5,sy0:28.8,sy1:38.6,sx:22,sw:3.0,len:6.5,bot:19.8},
@@ -17998,7 +18015,7 @@ function drawGunSide(w){
    mzp=(muzE&&muzE.k&&muzE.ph!==0)?muzE:null,
    stp=(m.stock>0&&PPT.stock[m.stock]&&gi.sk!=null&&!NOSTOCK[w.id])?PPT.stock[m.stock]:null;
   var mzw=(mzp&&mzp.anc==='f')?(mzp.pw||0.6):(muzE?(mzp?mzp.h*parAsp(mzp.k):(muzE.pw||5.2)):0),
-   stkH=(gi.sh||0)*PSC.stock*(STKF[m.stock|0]||1),
+   stkH=(gi.sh||0)*PSC.stock*(STKF[m.stock|0]||1)*(STKGN[w.id]||1),
    stw=(stp&&gi.sh)?stkH*parAsp(stp.k):0;
    /* v1.1.10：左右端点统一按「图片百分比」算，延长管向左伸出时也要留出画布 */
    var sx0Pct=(mzp?gi.mx*100:0),sx1Pct=(stp?gi.sk*100:100),
@@ -18348,7 +18365,7 @@ function drawGunSide(w){
    else if(PH.mz)photoPart(PH.mz.k,PH.mz.h,'r',dx0,bore,.5);
    else if(PH.vec)mzBoost(dx0-.55*u,1);/* v1.2.4：助退器套在枪口上，盖住原厂消焰器 */
    /* 枪托：左端接在裁切缝上，右端为托底板 */
-   if(PH.st)photoPart(PH.st.k,stkH,'l',dx0+dwid,bore,PH.st.cy);
+   if(PH.st)photoPart(PH.st.k,stkH,'l',dx0+dwid,bore+(STKDY[w.id]||0)*u,PH.st.cy);
    /* v1.1.10：8 发延长管：把照片里弹管中段的像素横向拉长接出一段，接缝用卡箍盖住 */
    if(PH.tube&&PH.tex){
     var tb2=PH.tube,tbx=Math.max(PH.sx0Pct+.9,tb2.x)*u+x0,tbl=PH.tex*u,tbx0=tbx-tbl,
@@ -18441,6 +18458,7 @@ function drawGunSide(w){
   g.restore()
  }
  /* ===== 瞄具：红点 / 2 倍 / 4 倍 ===== */
+ if(op&&A.optic&&OPTY[w.id])A.optic[1]+=OPTY[w.id]*u;   /* v1.2.6：个别枪瞄具上下微调 */
  if(op&&A.optic){
   var ox=A.optic[0],oy=A.optic[1];
   if(PPT.optic[op]&&partDraw(g,PPT.optic[op],ox,(gi&&oy!=null)?oy:bore,u)){}else{
