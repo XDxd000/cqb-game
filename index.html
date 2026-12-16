@@ -2042,7 +2042,7 @@ table.rt td:last-child{text-align:right;font-weight:600}
     <span class="chip"><b id="chipW">22</b> 把枪械</span>
     <span class="chip"><b id="chipR">14</b> 级军衔</span>
     <span class="chip">UNF 快反</span>
-    <span class="chip cy" id="chipVer">V1.2.13</span>
+    <span class="chip cy" id="chipVer">V1.2.14</span>
   </div>
   <p class="bootLead">联合政府组建的 UNF（Unified Nations Force）全球快速反应部队，专门进入危机爆发的第一线：人质事件、城市失控、交通枢纽封锁、爆炸物威胁。你是一名刚完成选拔的 UNF 新兵，编入第 5 特遣队。完成任务、积累军功、晋升军衔，早日成为 UNF 特种作战分队的中坚力量。</p>
   <div class="bootDev">
@@ -8019,7 +8019,19 @@ function sayHostageRescued(n){
  n=n||1;
  var c=G&&G.sec2?G.sec2-1:0;
  say('人质',n>1?'谢谢……我们跟着你。':HOST_RESCUE_LINES[c%HOST_RESCUE_LINES.length],'#e6cf6a')}
+/* v1.2.14：人质倒下时的惨叫声字幕；先出惨叫，再由总指挥部发出警告。 */
+var HOST_SCREAM_MAP={
+ exec:'不要——！啊——！',
+ gas:'咳——！救……命……',
+ enemy:'啊——！',
+ escort:'啊——！救救我——！',
+ player:'啊——！别开枪——！',
+ blast:'啊————！！',
+ blast_enemy:'啊————！！'
+};
+function sayHostageScream(kind){say('人质',HOST_SCREAM_MAP[kind]||HOST_SCREAM_MAP.enemy,'#ffd7a0')}
 function sayHostageDown(kind){
+ sayHostageScream(kind);
  var m={
   exec:'警告：人质被处决！立刻突入，不能再等！',
   gas:'警告：毒气正在致命！人质已经倒下，立刻把人带出来！',
@@ -16589,6 +16601,18 @@ var PATCHES=[
    "人质获救新增字幕：玩家按 F 解救时，由获救人质说一句「谢谢……我跟着你。」等台词；在撤离点选择「携带人质撤离」时，按人数补一条字幕。",
    "人质死亡新增总指挥部警告字幕：处决、毒气、敌方火力、跟随人质中弹、玩家误伤、爆炸物波及分别使用不同警告语，字幕栏为红色「总指挥部」；误伤类会明确要求停火、遵守交战规则。",
    "字幕只叠加在现有底部字幕栏上，不改变计分、判定、AI 或其它玩法逻辑。",
+   "其余玩法未改动。"
+  ]
+ }
+,
+ {
+  "v": "1.2.14",
+  "d": "2026-12-16",
+  "t": "人质死亡惨叫字幕",
+  "items": [
+   "人质死亡时新增惨叫字幕：由人质在倒下瞬间发出「啊——！」「不要——！啊——！」「咳——！救……命……」等；按处决、毒气、敌方火力、跟随人质中弹、玩家误伤、爆炸分别使用不同惨叫。",
+   "惨叫字幕显示在原有总指挥部警告字幕之前，两条同时占据底部字幕栏（字幕栏最多显示两行）；爆炸波及同样触发。",
+   "同一瞬间同一原因有多名人质倒下时，沿用原有字幕去重只保留一条惨叫和一条警告；本次未新增音效，未改计分、判定、AI 或其它玩法逻辑。",
    "其余玩法未改动。"
   ]
  }
