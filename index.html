@@ -2042,7 +2042,7 @@ table.rt td:last-child{text-align:right;font-weight:600}
     <span class="chip"><b id="chipW">22</b> 把枪械</span>
     <span class="chip"><b id="chipR">14</b> 级军衔</span>
     <span class="chip">UNF 快反</span>
-    <span class="chip cy" id="chipVer">V1.2.12</span>
+    <span class="chip cy" id="chipVer">V1.2.13</span>
   </div>
   <p class="bootLead">联合政府组建的 UNF（Unified Nations Force）全球快速反应部队，专门进入危机爆发的第一线：人质事件、城市失控、交通枢纽封锁、爆炸物威胁。你是一名刚完成选拔的 UNF 新兵，编入第 5 特遣队。完成任务、积累军功、晋升军衔，早日成为 UNF 特种作战分队的中坚力量。</p>
   <div class="bootDev">
@@ -7911,7 +7911,7 @@ function interact(){var p=G.p;if(!p||G.phase!=='live')return;
   if(dkn){startBreach(dkn);return}
   return}
  if(best.t==='w'){pickupMapGun(best.o);return}
- if(best.t==='c'){best.o.f=1;best.o.fol=1;G.sec2++;var hpv=scorePts(80);G.sc+=hpv;ksAdd('✔','解救平民 · 跟随撤离',hpv,'good');snd.cheer();
+ if(best.t==='c'){best.o.f=1;best.o.fol=1;G.sec2++;var hpv=scorePts(80);G.sc+=hpv;ksAdd('✔','解救平民 · 跟随撤离',hpv,'good');snd.cheer();sayHostageRescued();
   feed('平民已解救 · 跟随撤离',1);toast('平民跟随中')}
  else if(best.t==='s'){var e2=best.o;
   if(e2.sub===2){/* 诈降：一伸手就翻脸 */
@@ -8013,6 +8013,24 @@ function say(who,txt,col){
  while(v.children.length>2)v.removeChild(v.firstChild);
  setTimeout(function(){d.classList.add('out')},4600);
  setTimeout(function(){if(d.parentNode)d.parentNode.removeChild(d)},5700)}
+/* v1.2.13：人质事件字幕——获救时由人质发话；伤亡时由总指挥部向玩家发出警告。 */
+var HOST_RESCUE_LINES=['谢谢……我跟着你。','谢谢……我跟紧你。','太好了……我跟你走。'];
+function sayHostageRescued(n){
+ n=n||1;
+ var c=G&&G.sec2?G.sec2-1:0;
+ say('人质',n>1?'谢谢……我们跟着你。':HOST_RESCUE_LINES[c%HOST_RESCUE_LINES.length],'#e6cf6a')}
+function sayHostageDown(kind){
+ var m={
+  exec:'警告：人质被处决！立刻突入，不能再等！',
+  gas:'警告：毒气正在致命！人质已经倒下，立刻把人带出来！',
+  enemy:'警告：敌方火力击中了一名人质！重新确认射界！',
+  escort:'警告：跟随的人质中弹！立即停止误伤！',
+  player:'警告！我方火力误伤平民！立即停火，遵守交战规则！',
+  blast:'警告：爆炸波及人质！立刻停止使用爆炸物！',
+  blast_enemy:'警告：敌方爆炸物波及人质！压制敌人，别让人质再倒下！'
+ };
+ say('总指挥部',m[kind]||m.player,'#ff6b4a')}
+
 /* 队友语音：带个人冷却，避免刷屏；force=1 时无视冷却（指令应答等） */
 function allySay(a,txt,force){
  if(!a||!G)return;
@@ -8211,6 +8229,7 @@ function killHostage(reason){
  burst(c2.x,c2.y,8,'#6a2a22',120,340);
  feed(reason==='gas'?'人质吸入毒气倒下':'赤隼处决了一名人质',0);
  toast(reason==='gas'?'毒气扩散 · 一名人质倒下':'人质被处决 · 立刻突入',3000);snd.dead();
+ sayHostageDown(reason==='gas'?'gas':'exec');
  return true}
 function storyTick(dt){
  if(!G||!L||!L.cfg||!L.cfg.story)return;
@@ -9436,6 +9455,7 @@ function civHit(c,dm,byEnemy){var wasF=!!c.f;c.down=1;c.f=0;
   toast('跟随的平民被击毙 · 评估受损',3000);feed('平民阵亡',0)}
  else{G.civD++;G.roe++;G.sc-=scorePts(400);snd.dead();
   toast('ROE 违规 · 误伤平民（-400）',3200);feed('警告：平民伤亡',0)}
+ sayHostageDown(byEnemy?'enemy':(wasF?'escort':'player'));
  burst(c.x,c.y,10,'#8c2f24',130,400)}
 /* 投掷物飞行：逐段推进；撞到墙、集装箱、桌柜等实体会被挡住，
    在撞击点向后弹开约 6px 后落地，不会穿墙。 */
@@ -9568,7 +9588,7 @@ function explode(x,y,r,dm,byEnemy,noPlayer,k){var i;snd.boom(clamp(r/120,.7,2.2)
  for(i=0;i<L.civ.length;i++){var c=L.civ[i];if(c.down||c.f)continue;
   var dc=Math.hypot(c.x-x,c.y-y);
   if(dc<r*.85&&los(x,y,c.x,c.y)){c.down=1;if(!byEnemy){G.civD++;G.roe++;G.sc-=scorePts(400);ksAdd('☢','平民伤亡 · 手雷波及',scorePts(-400),'bad');toast('ROE 违规 · 手雷波及平民',3200)}
-   else{feed('敌方手雷波及平民',0)}}}
+   else{feed('敌方手雷波及平民',0)}sayHostageDown(byEnemy?'blast_enemy':'blast');}}
  var dp=Math.hypot(G.p.x-x,G.p.y-y);
  if(!noPlayer&&dp<r&&los(x,y,G.p.x,G.p.y))dmgPlayer(lethal?999999:dm*.55*(1-dp/r),'blast');
  noiseAt(x,y,r+340);
@@ -16560,6 +16580,18 @@ var PATCHES=[
    "其余枪械、配件与玩法未改动。"
   ]
  }
+,
+ {
+  "v": "1.2.13",
+  "d": "2026-12-16",
+  "t": "人质获救 / 伤亡字幕",
+  "items": [
+   "人质获救新增字幕：玩家按 F 解救时，由获救人质说一句「谢谢……我跟着你。」等台词；在撤离点选择「携带人质撤离」时，按人数补一条字幕。",
+   "人质死亡新增总指挥部警告字幕：处决、毒气、敌方火力、跟随人质中弹、玩家误伤、爆炸物波及分别使用不同警告语，字幕栏为红色「总指挥部」；误伤类会明确要求停火、遵守交战规则。",
+   "字幕只叠加在现有底部字幕栏上，不改变计分、判定、AI 或其它玩法逻辑。",
+   "其余玩法未改动。"
+  ]
+ }
 ];
 function pushPatchMail(){
  /* v1.0.0：版本号改成三段式字符串后，不再用「数值大小」判断新旧，改用 PATCHES 下标；
@@ -18909,6 +18941,7 @@ bind('bAskCarry',function(){
   feed('UNF 指挥：先回去，把人带全再撤。',1);toast('返回楼内 · 人质 '+G.sec2+'/'+hn,2800);return}
  show(null);setScr('play');
  var n9=0;L.civ.forEach(function(c){if(!c.down&&!c.f){c.f=1;c.fol=1;G.sec2++;G.sc+=scorePts(80);n9++}});
+ if(n9>0)sayHostageRescued(n9);
  for(var q9=0;q9<Math.min(n9,3);q9++)ksAdd('✔','人质随队获救',scorePts(80),'good');
  G.asked=0;G.wt=0;   /* 允许再次判定撤离 */
  feed('UNF 指挥：收到，人质随队，返回撤离点完成撤离',1);toast('人质已随队 · 返回撤离点完成撤离',2800)});
