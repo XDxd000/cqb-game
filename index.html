@@ -2042,7 +2042,7 @@ table.rt td:last-child{text-align:right;font-weight:600}
     <span class="chip"><b id="chipW">22</b> 把枪械</span>
     <span class="chip"><b id="chipR">14</b> 级军衔</span>
     <span class="chip">UNF 快反</span>
-    <span class="chip cy" id="chipVer">V1.2.9</span>
+    <span class="chip cy" id="chipVer">V1.2.10</span>
   </div>
   <p class="bootLead">联合政府组建的 UNF（Unified Nations Force）全球快速反应部队，专门进入危机爆发的第一线：人质事件、城市失控、交通枢纽封锁、爆炸物威胁。你是一名刚完成选拔的 UNF 新兵，编入第 5 特遣队。完成任务、积累军功、晋升军衔，早日成为 UNF 特种作战分队的中坚力量。</p>
   <div class="bootDev">
@@ -16388,6 +16388,17 @@ var PATCHES=[
    "其余枪械与配件未改动。"
   ]
  }
+,
+ {
+  "v": "1.2.10",
+  "d": "2026-12-16",
+  "t": "垂直握把统一增大",
+  "items": [
+   "所有枪的垂直握把统一放大：显示高 6.6→7.6（约 +15%），宽度随贴图等比放大；贴图与挂点不变，其他四种握把不变。",
+   "05 式的垂直握把夹具对中修正量按新尺寸同步更新（-0.046u→-0.053u），夹具中心仍在导轨中线上。",
+   "其余枪械与配件未改动。"
+  ]
+ }
 ];
 function pushPatchMail(){
  /* v1.0.0：版本号改成三段式字符串后，不再用「数值大小」判断新旧，改用 PATCHES 下标；
@@ -17921,7 +17932,7 @@ var PPT={
  optic:{1:{k:'optic_holo',h:7.2,dx:-2.4,dy:-5.0,flip:0,mode:'bl'},
   2:{k:'optic_3x',h:7.3,dx:-1.6,dy:-5.0,flip:0,mode:'bl'},   /* v1.2.0：2 倍镜放大 */
   3:{k:'optic_4x',h:6.4,dx:-1.6,dy:-5.0,flip:0,mode:'bl'}},  /* v1.2.0：4 倍镜放大 */
- grip:{1:{k:'grip_vertical',h:6.6,dx:0,dy:0.4,flip:0,mode:'tc'},   /* v1.2.7：垂直握把略微增大 */
+ grip:{1:{k:'grip_vertical',h:7.6,dx:0,dy:0.4,flip:0,mode:'tc'},   /* v1.2.10：垂直握把再增大（显示高 6.6→7.6，约 +15%） */
   2:{k:'grip_angled',h:5.0,dx:0,dy:0.2,flip:0,mode:'tc'},     /* v1.2.7：斜角握把略微增大 */
   3:{k:'grip_stop',h:3.9,dx:0,dy:0.2,flip:0,mode:'tc'},     /* v1.2.0：阻手器放大 */
   4:{k:'grip_forward',h:7.2,dx:0,dy:0.2,flip:0,mode:'tc'},    /* v1.2.6：斜向前握把增大 */
@@ -17964,7 +17975,7 @@ var OPTO={hk416:{3:-3.4}};
 /* v1.2.0：握把落点整体右移 1.6u，个别枪反向覆盖 */
 var GRDX={mp7a2:-1.6,qcw05:-1.6,qbs09:10.5},GRD_DEF=1.6;
 /* v1.2.9：05 式所有握把的夹具中心相对贴图几何中心的偏差（单位 u），让夹具正中落在下导轨中点 */
-var GRJP={qcw05:{1:-0.046,2:0.097,3:-0.061,4:0.063,5:-0.644}};  /* v1.2.6：QBS-09 握把右移到护木中段（0.195→0.30） */
+var GRJP={qcw05:{1:-0.053,2:0.097,3:-0.061,4:0.063,5:-0.644}};  /* v1.2.6：QBS-09 握把右移到护木中段（0.195→0.30） */
 /* v1.1.10：霰弹枪管式弹仓前端（图片百分比）与「8 发延长管」长度（单位 u）
    x/y/r：弹管前端 x、管中心 y、管半径；len：延长长度；bot：枪管下沿（画卡箍用） */
 var TUBE={m870:{x:15.5,sy0:28.8,sy1:38.6,sx:22,sw:3.0,len:6.5,bot:19.8},
