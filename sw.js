@@ -127,19 +127,12 @@ self.addEventListener('activate', function (e) {
   e.waitUntil((async function () {
     try { await self.clients.claim(); } catch (e) { }
     try {
-      /* 新缓存先预热：拿到最新整页后写入 cqb-page-3，再清掉旧缓存名的历史缓存。
-         预热失败就保留旧缓存，下次导航再走网络兜底，不把玩家置于离线可用性倒退。 */
-      const f = await fullPage();
-      if (f) {
-        const cache = await caches.open(CACHE);
-        await cache.put(SCOPE, makeResponse(f.buf, f.v));
-        try {
-          const keys = await caches.keys();
-          await Promise.all(keys.filter(function (k) { return k !== CACHE && k.indexOf(OLD_PREFIX) === 0; })
-            .map(function (k) { return caches.delete(k); }));
-        } catch (e) { }
-        try { await notify(f.v); } catch (e) { }
-      }
+      /* 只清旧缓存名的历史缓存，不再主动整页下载预热。
+         首次访问由 fetch 的 !hit 分支「把本次导航正在下载的那份响应」写入缓存，
+         避免第一次打开就重复下载整页（旧实现会多拉一次 4.4MB）。 */
+      const keys = await caches.keys();
+      await Promise.all(keys.filter(function (k) { return k !== CACHE && k.indexOf(OLD_PREFIX) === 0; })
+        .map(function (k) { return caches.delete(k); }));
     } catch (e) { }
   })());
 });
