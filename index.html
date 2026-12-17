@@ -2042,7 +2042,7 @@ table.rt td:last-child{text-align:right;font-weight:600}
     <span class="chip"><b id="chipW">22</b> 把枪械</span>
     <span class="chip"><b id="chipR">14</b> 级军衔</span>
     <span class="chip">UNF 快反</span>
-    <span class="chip cy" id="chipVer">V1.2.15</span>
+    <span class="chip cy" id="chipVer">V1.2.16</span>
   </div>
   <p class="bootLead">联合政府组建的 UNF（Unified Nations Force）全球快速反应部队，专门进入危机爆发的第一线：人质事件、城市失控、交通枢纽封锁、爆炸物威胁。你是一名刚完成选拔的 UNF 新兵，编入第 5 特遣队。完成任务、积累军功、晋升军衔，早日成为 UNF 特种作战分队的中坚力量。</p>
   <div class="bootDev">
@@ -11585,6 +11585,7 @@ function fireSupportBullet(e,p,kind,side){
  b.a=1;b.x=e.x+Math.cos(a)*(e.r+5)+Math.cos(a+PI/2)*off;b.y=e.y+Math.sin(a)*(e.r+5)+Math.sin(a+PI/2)*off;
  b.vx=Math.cos(a)*spd;b.vy=Math.sin(a)*spd;b.lm=Math.max(.35,(WM.hk416.rn||2000)/spd);b.tm=0;b.own=1;
  b.dm=isTank?TANK_STAT.mgDm:6;b.pen=0;b.wp=WM.hk416;b.armorDmg=1;b.tank=0;b.at=0;b.mg=1;b.sup=1;
+ if(isTank)e.mgFlash=.08;
  if(!ST.low)burst(b.x,b.y,isTank?2:1,'#bfe8c0',80,130);
  if(G.t-(e._sndT||-9)>(isTank?TANK_STAT.mgRate:.12)){e._sndT=G.t;snd.fire(WM.hk416,.42,sndPan(e.x))}}
 function uavArmorHit(o){
@@ -12816,7 +12817,7 @@ function drawTank(e){
  ctx.fillStyle=left<=1?'#d8573f':(left===2?'#e2a93e':'#7fb77a');
  ctx.fillRect(bx2,by2,bw*(left/amax),3);
  ctx.fillStyle='#f0e2c4';ctx.font='bold 10px "PingFang SC","Microsoft YaHei",sans-serif';
- ctx.textAlign='center';ctx.fillText((e.side?'我方':'')+'豹1A5 · 装甲 '+left+'/'+amax,e.x,by2-6);ctx.textAlign='left';
+ ctx.textAlign='center';ctx.fillText((e.side?'我方坦克':'敌方坦克')+' · 装甲 '+left+'/'+amax,e.x,by2-6);ctx.textAlign='left';
  if(e.st==='suspect'){
   ctx.save();ctx.translate(e.x,e.y-e.r-36);
   ctx.fillStyle='rgba(20,18,12,.82)';ctx.beginPath();ctx.arc(0,0,10,0,TAU);ctx.fill();
@@ -12900,7 +12901,7 @@ function drawTankSprite(e){
  ctx.fillStyle=left<=1?'#d8573f':(left===2?'#e2a93e':'#7fb77a');
  ctx.fillRect(bx2,by2,bw*(left/amax),3);
  ctx.fillStyle='#f0e2c4';ctx.font='bold 10px "PingFang SC","Microsoft YaHei",sans-serif';
- ctx.textAlign='center';ctx.fillText((e.side?'我方':'')+'豹1A5 · 装甲 '+left+'/'+amax,e.x,by2-6);ctx.textAlign='left';
+ ctx.textAlign='center';ctx.fillText((e.side?'我方坦克':'敌方坦克')+' · 装甲 '+left+'/'+amax,e.x,by2-6);ctx.textAlign='left';
  if(e.st==='suspect'){
   ctx.save();ctx.translate(e.x,e.y-e.r-36);
   ctx.fillStyle='rgba(20,18,12,.82)';ctx.beginPath();ctx.arc(0,0,10,0,TAU);ctx.fill();
@@ -16629,6 +16630,17 @@ var PATCHES=[
    "修正行动密档“战术档案 · 王子门”的任务说明：剧院实际为开场 90 秒后通风口释放毒气、之后每 15 秒倒下一名未带出人质；当前没有 5 分 30 秒广播倒计时与定时处决剧情。",
    "坦克贴图加载判断改为四张（敌方车体/炮塔 + 我方白色车体/炮塔）全部就绪后才切换新贴图，避免白色贴图异常时我方坦克静默显示成绿色。",
    "修复启动页地图数一直显示“8 张地图”的陈旧文案：改为运行时读取 LS6 数量（当前 10 关）。",
+   "其余玩法、数值与存档结构未改动。"
+  ]
+ }
+,
+ {
+  "v": "1.2.16",
+  "d": "2026-12-17",
+  "t": "坦克机枪枪口焰修复 · 坦克血条名称改为我方/敌方坦克",
+  "items": [
+   "修复我方支援坦克机枪开火时没有枪口焰的问题：fireSupportBullet 生成坦克机枪弹时写入 e.mgFlash=.08（与敌方坦克并列机枪一致）。此前机枪双联射击、子弹伤害、音效与 e.mga 转向均正常，但 v1.2.15 新贴图不含机枪实体，缺少枪口焰会让玩家误以为机枪没用。",
+   "坦克血条下方名称不再显示具体型号：我方坦克显示“我方坦克 · 装甲 x/3”，敌方坦克显示“敌方坦克 · 装甲 x/3”。",
    "其余玩法、数值与存档结构未改动。"
   ]
  }
