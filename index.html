@@ -2060,7 +2060,7 @@ table.rt td:last-child{text-align:right;font-weight:600}
     <span class="chip"><b id="chipW">22</b> 把枪械</span>
     <span class="chip"><b id="chipR">14</b> 级军衔</span>
     <span class="chip">UN 维和</span>
-    <span class="chip cy" id="chipVer">V1.2.28</span>
+    <span class="chip cy" id="chipVer">V1.2.29</span>
   </div>
   <p class="bootLead">联合政府组建的 UNF（Unified Nations Force）全球快速反应部队，专门进入危机爆发的第一线：人质事件、城市失控、交通枢纽封锁、爆炸物威胁。你是一名刚完成选拔的 UNF 新兵，编入第 5 特遣队。完成任务、积累军功、晋升军衔，早日成为 UNF 特种作战分队的中坚力量。</p>
   <div class="bootDev">
@@ -16976,6 +16976,15 @@ var PATCHES=[
    "开始界面重做：主标题改为英文「RULES OF ENGAGEMENT」，中文「战术突袭」降为副标题，整体改为黑、白、红冷峻配色。",
    "其余玩法、数值与存档结构未改动。"
   ]
+ },
+ {
+  "v": "1.2.29",
+  "d": "2026-12-18",
+  "t": "CS/LR4 护木下导轨延展",
+  "items": [
+   "CS/LR4 高精度狙击枪的护木下缘补画了一段下导轨延展：原照片护木下缘到折叠脚架/机匣之间缺一段下护木，现补画一条带横槽与导轨齿的下导轨，填补空缺，让前握把改件有连续的实底可完整贴合安装。",
+   "以上仅为显示补画，握把属性数值、玩法与存档结构未改动。"
+  ]
  }
 ];
 function pushPatchMail(){
@@ -18992,6 +19001,20 @@ function drawGunSide(w){
    var gdy=(CH-gih)*.5,dx0=x0+PH.sx0*PH.sc,dwid=(PH.sx1-PH.sx0)*PH.sc;
    g.drawImage(gim,PH.sx0,0,PH.sx1-PH.sx0,gi.h,dx0,gdy,dwid,gih);
    bore=gdy+gi.bore*gih;
+   /* v1.2.29：CS/LR4 护木下导轨延展——原照片护木下缘到折叠脚架/机匣之间缺一段下护木，
+      在这里补画一条下导轨（带横槽与导轨齿），让前握把改件有连续的实底可贴合安装 */
+   if(w.id==='cslr4'){
+    var rx0=x0+0.33*L,rx1=x0+0.40*L,ry0=gdy+0.398*gih,ry1=gdy+0.515*gih;
+    var rw=rx1-rx0,rh=ry1-ry0;
+    var RAIL=[[0,'#33383c'],[.5,'#23272b'],[1,'#14171a']];
+    solid(rx0,ry0,rw,rh,RAIL,.4*u);                      /* 导轨主体 */
+    g.fillStyle='rgba(255,255,255,.06)';g.fillRect(rx0+1,ry0+.3,rw-2,.8*u);  /* 顶高光（弱） */
+    g.fillStyle='rgba(0,0,0,.38)';g.fillRect(rx0+1,ry1-1.1*u,rw-2,.9*u);      /* 底部压暗 */
+    /* 横向导轨槽 */
+    teeth(rx0+1*u,ry0+2.0*u,rw-2*u,Math.max(3,Math.round(rw/(3.2*u))));
+    /* 底部导轨齿 */
+    teeth(rx0+1*u,ry1-1.0*u,rw-2*u,Math.max(3,Math.round(rw/(2.6*u))));
+   }
    /* 弹匣：换装过就把原厂弹匣擦掉，用照片自己的弹匣像素按容量缩放重画（弹鼓用贴图） */
    if(PH.mg){var mb=MAGB[w.id],mk=PH.mg.cap/Math.max(1,PH.mg.pc),mks=(MAGKS[w.id]&&mk<1)?MAGKS[w.id]:Math.pow(mk,.62),
     bx0=x0+mb[0]*PH.sc,bx1=x0+mb[1]*PH.sc,myt=gdy+mb[2]*PH.sc,myb=gdy+mb[3]*PH.sc,mwh=bx1-bx0,mht=myb-myt;
