@@ -2042,7 +2042,7 @@ table.rt td:last-child{text-align:right;font-weight:600}
     <span class="chip"><b id="chipW">22</b> 把枪械</span>
     <span class="chip"><b id="chipR">14</b> 级军衔</span>
     <span class="chip">UNF 快反</span>
-    <span class="chip cy" id="chipVer">V1.2.17</span>
+    <span class="chip cy" id="chipVer">V1.2.18</span>
   </div>
   <p class="bootLead">联合政府组建的 UNF（Unified Nations Force）全球快速反应部队，专门进入危机爆发的第一线：人质事件、城市失控、交通枢纽封锁、爆炸物威胁。你是一名刚完成选拔的 UNF 新兵，编入第 5 特遣队。完成任务、积累军功、晋升军衔，早日成为 UNF 特种作战分队的中坚力量。</p>
   <div class="bootDev">
@@ -11668,6 +11668,17 @@ function supportTarget(e){
   if(e.kind==='tank'&&o.tp==='tank'&&d<td){td=d;tank=o}
   if(d<bd){bd=d;best=o}}
  return tank||best}
+function supportMGTarget(e,mainTgt){
+ var best=null,bd=1e9,i,o,d;
+ for(i=0;i<L.en.length;i++){o=L.en[i];
+  if(!o||o.dead)continue;
+  if(o===mainTgt)continue;
+  if(o.tp==='tank'||o.tp==='uav')continue;
+  d=Math.hypot(o.x-e.x,o.y-e.y);
+  if(d>960)continue;
+  if(!los(e.x,e.y,o.x,o.y))continue;
+  if(d<bd){bd=d;best=o}}
+ return best}
 function fireSupportBullet(e,p,kind,side){
  /* v73：机器狗精度中度提升（散布 0.24 → 0.15）。
     v84：我方坦克机枪改用与敌方坦克同一组参数（散布/弹速/双联偏移），side=±1 表示左右枪管。 */
@@ -11832,15 +11843,19 @@ function updateSupport(dt){
   }
   if(e.tgt){
    var ta=Math.atan2(e.tgt.y-e.y,e.tgt.x-e.x),d=Math.hypot(e.tgt.x-e.x,e.tgt.y-e.y);
-   armorTurn(e,ta,ARMOR_TURN_TURRET,dt,'ta');armorTurn(e,ta,ARMOR_TURN_MG,dt,'mga');
+   /* v1.2.18：我方坦克机枪独立分向——炮塔/主炮锁主目标，并列机枪压制主目标之外的最近可见步兵。 */
+   var smgt=(e.kind==='tank')?supportMGTarget(e,e.tgt):null;
+   var smag=smgt?Math.atan2(smgt.y-e.y,smgt.x-e.x):ta;
+   armorTurn(e,ta,ARMOR_TURN_TURRET,dt,'ta');armorTurn(e,smag,ARMOR_TURN_MG,dt,'mga');
    e.mgFlash=Math.max(0,e.mgFlash-dt);e.tankFlash=Math.max(0,e.tankFlash-dt);
    e.tankCd-=dt;
    /* v84：主炮冷却/射程与敌方坦克一致（TANK_STAT）。 */
    if(e.kind==='tank'&&e.tankCd<=0&&d<1200){e.tankCd=TANK_STAT.mainCd;fireSupportShell(e,e.tgt);e.tankFlash=.18}
    e.burstT-=dt;
+   var smt=smgt||e.tgt;
    if(e.burst>0&&e.burstT<=0){
-    /* 双联机枪：一次两发，与敌方坦克的并列机枪完全同节奏。 */
-    fireSupportBullet(e,e.tgt,e.kind,-1);fireSupportBullet(e,e.tgt,e.kind,1);
+    /* 双联机枪：一次两发，与敌方坦克的并列机枪完全同节奏；目标是机枪独立目标。 */
+    fireSupportBullet(e,smt,e.kind,-1);fireSupportBullet(e,smt,e.kind,1);
     e.burst--;e.burstT=TANK_STAT.mgRate}
    else if(e.burst<=0){e.mgCd-=dt;
     if(e.mgCd<=0){e.burst=TANK_STAT.mgBurst;e.mgCd=TANK_STAT.mgPause;e.burstT=0}}
@@ -16746,6 +16761,17 @@ var PATCHES=[
   "items": [
    "修复首次打开被下载两次的问题：Service Worker 激活时不再重复整页下载预热，首次访问只下载一次（从约 8.8MB 降到 4.4MB）。",
    "把音频采样与枪械/坦克/片头/密档图片的 base64 数据从主脚本抽出，改为惰性数据块按需读取：主脚本体积从约 4MB 降到约 1MB，进入游戏时脚本解析与执行更快，低端设备卡顿明显缓解；音频与图片在真正用到时再解码，功能与画质不变。",
+   "其余玩法、数值与存档结构未改动。"
+  ]
+ }
+,
+ {
+  "v": "1.2.18",
+  "d": "2026-12-18",
+  "t": "我方坦克机枪独立分向",
+  "items": [
+   "我方支援坦克的并列机枪改为独立分向：主炮/炮塔锁主目标（优先敌方坦克），机枪同时压制主目标之外最近的可见步兵；没有额外目标时机枪仍与主炮同向（原行为）。",
+   "机枪独立目标优先 960px 内、有视线、且非坦克/无人机的敌方步兵；机枪转向、开火节奏、双联双发、伤害与枪口焰沿用既有参数，不改变主炮与移动逻辑。",
    "其余玩法、数值与存档结构未改动。"
   ]
  }
