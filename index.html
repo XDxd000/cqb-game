@@ -2060,7 +2060,7 @@ table.rt td:last-child{text-align:right;font-weight:600}
     <span class="chip"><b id="chipW">22</b> 把枪械</span>
     <span class="chip"><b id="chipR">14</b> 级军衔</span>
     <span class="chip">UN 维和</span>
-    <span class="chip cy" id="chipVer">V1.2.31</span>
+    <span class="chip cy" id="chipVer">V1.2.32</span>
   </div>
   <p class="bootLead">联合政府组建的 UNF（Unified Nations Force）全球快速反应部队，专门进入危机爆发的第一线：人质事件、城市失控、交通枢纽封锁、爆炸物威胁。你是一名刚完成选拔的 UNF 新兵，编入第 5 特遣队。完成任务、积累军功、晋升军衔，早日成为 UNF 特种作战分队的中坚力量。</p>
   <div class="bootDev">
@@ -3108,10 +3108,12 @@ var MP={
   {n:'骨架式伸缩枪托',d:'移速机动大幅提高 · 后坐控制大幅降低 · 移动散布中幅提高 · 据枪移速中幅提高',ef:{move:1.10,rec:1.20,msp:1.08,am:1.06},rq:4}]
 };
 function mslot(k){for(var i=0;i<MSLOT.length;i++)if(MSLOT[i].k===k)return MSLOT[i];return null}
-/* v168：QBZ-191 / QBS-09 / P90 / 05 式不能改装枪托；v1.2.30：QBU-191 重新开放枪托 */
+/* v168：QBZ-191 / QBS-09 / P90 / 05 式不能改装枪托；v1.2.30：QBU-191 重新开放枪托；v1.2.32：QBZ-191 重新开放枪托 */
 /* v1.1.12：无托结构的枪托体与机匣一体，换不了枪托（AUG / L85A2 / QBZ-95 / QBZ-951 / X95 补进来；
    这几把以前虽然给了枪托槽位，但绘制代码根本不看这个槽，装了只有数值没有画面） */
-var NOSTOCK={qbz191:1,qbs09:1,p90:1,qcw05:1,cslr4:1,aug:1,l85a2:1,qbz95:1,qbz951:1,x95:1};
+/* v1.2.32：QBZ-191 已从 NOSTOCK 移除——照片枪已有 sk:0.862 / sh:9.33 枪托裁切锚点，
+   开放后走与 QBU-191 相同的 stp 裁切 + sx1=gi.sk*gi.w 逻辑，改件枪托自动接上。 */
+var NOSTOCK={qbs09:1,p90:1,qcw05:1,cslr4:1,aug:1,l85a2:1,qbz95:1,qbz951:1,x95:1};
 /* v1.1.9：AX50 是自带两脚架的重型栓动，没有可换前握把的位置 */
 var NOGRIP={ax50:1};
 function mdef(w){/* v110：手枪只能装弹匣；发射器只留瞄具。v168：所有狙击枪开放枪口；枪托按枪型禁用 */
@@ -3397,7 +3399,9 @@ var ERGO_BASE={pistol:1.20,smg:1.05,shotgun:.95,rifle:.90,sniper:.55,launcher:.7
  }})();
 /* v110：单独覆盖移动散布——QBU-191 略低于另外两把狙击枪（AX50 / CS-LR4），
    MK17 略高于其它步枪。数值直接参与射击时的移动散布计算与军械库显示。 */
-(function(){var O={qbu191:4.02,scarh:3.10};for(var id in O)if(WM[id])WM[id].moveK=O[id]})();   /* v153：SCAR-H 移动散布小幅增大 */
+/* v1.2.32：CS/LR4 基础移动散布 4.20→2.60，配合下方 MVMUL 0.40，实战移动散布大幅降低到略低于步枪，
+   与 AX50 / QBU-191 明显拉开差距。军械库「移动散布」条同步反映（2.60 < 步枪 2.80）。 */
+(function(){var O={qbu191:4.02,scarh:3.10,cslr4:2.60};for(var id in O)if(WM[id])WM[id].moveK=O[id]})();   /* v153：SCAR-H 移动散布小幅增大 · v1.2.32：CS/LR4 大幅降低 */
 /* v151：MP5 移动散布小幅提高；XM1014 移动散布小幅提高；
    QBS-09 的移动散布压到所有霰弹枪之下（任何状态下弹丸都比别人集中）。 */
 (function(){var O={mp5:1.17,benelli:1.43,qbs09:.95};for(var id in O)if(WM[id])WM[id].moveK=O[id]})();
@@ -7677,8 +7681,12 @@ function recKickOf(w,fm){
 /* v106：后坐控制直接决定散布——控制力越高（rcEff 越小）子弹越聚，越低（rcEff 越大）越散。
    rcEff = 基础后坐 × 枪口/枪托/前握把的“后坐”改件系数，与右侧“后坐控制”属性互为倒数。 */
 function rcEff(w){return (w&&w.rc||1)*(mfx(w).rec||1)}
-/* v174：个别枪的移动散布倍率（叠加在狙击枪原有的 2.4 倍之上） */
-var MVMUL={ax50:2.2,cslr4:2.0,qbu191:1.45};
+/* v174：个别枪的移动散布倍率（叠加在狙击枪原有的 2.4 倍之上）
+   v1.2.32：CS/LR4 2.0→0.40，配合 moveK 2.60，使移动散布落到步枪之下、与另外两把狙明显拉开。 */
+var MVMUL={ax50:2.2,cslr4:0.40,qbu191:1.45};
+/* v1.2.32：个别枪的非据枪（腰射）散布倍率，单独作用于 hipPenalty。
+   CS/LR4 从狙击枪的 ×3.45 腰射惩罚降到约 ×1.55（0.45），单独降低其非据枪散布。 */
+var HIPMUL={cslr4:.45};
 function shotSpread(w,p,fm){
  var fx=attFx(),rcK=clamp(rcEff(w),.40,1.30);   /* v156：下限放宽，冲锋枪的制退/消焰改件也能真正压低散布 */
  var mv=clamp(Math.hypot(p.vx||0,p.vy||0)/Math.max(1,p.sp),0,1.5);
@@ -7700,6 +7708,7 @@ function shotSpread(w,p,fm){
  var opAim=ads?(p.aimK||1):1;
  var auto=(fm==='auto')?(fx.auto||1):1;
  var hipPenalty=ads?1:1.15*((w.cls==='sniper'?3.0:(w.cls==='rifle'?1.45:(w.cls==='smg'?1.12:(w.cls==='pistol'?1.12:1)))));   /* v174 未据枪惩罚 · v177 全体再 ×1.15 */
+ if(!ads&&HIPMUL[w.id])hipPenalty*=HIPMUL[w.id];   /* v1.2.32：单独降低 CS/LR4 的非据枪（腰射）散布 */
  var stunF=1+Math.min(1.8,(p.stunT||0)*1.1);
  var clsF=w.cls==='rifle'?1.18:(w.cls==='smg'?1.16:(w.cls==='pistol'?1.15:1));   /* v174：单发精度中幅削弱 */
  var adsF=(ads&&w.cls==='rifle'&&w.id!=='scarh')?1.15:1;   /* v176：步枪据枪散布中幅增大，SCAR-H 不变 */
@@ -17003,6 +17012,17 @@ var PATCHES=[
   "t": "CS/LR4 护木前端缺口位置修正",
   "items": [
    "修正 CS/LR4 护木前端下缘缺口补画的位置：从「护木斜坡上叠加」改为向枪口方向（左侧）延伸，上边水平贴合枪管下沿、向下延到护木前端下缘，包住枪管下半部并消除护木前端下角的悬空突兀。",
+   "其余玩法、数值与存档结构未改动。"
+  ]
+ },
+ {
+  "v": "1.2.32",
+  "d": "2026-12-18",
+  "t": "QBZ-191 开放枪托 · CS/LR4 散布下调",
+  "items": [
+   "QBZ-191 突击步枪重新开放枪托改件槽位：使用照片自带的枪托分界锚点，改件枪托会从正确位置裁掉原厂枪托并衔接安装，与其它可改枪托的武器一致。",
+   "CS/LR4 高精度狙击枪的移动散布大幅降低：基础移动散布 4.20→2.60、个别倍率 2.00→0.40，实战移动散布落到突击步枪之下，与 AX50、QBU-191 明显拉开差距；军械库移动散布条同步反映。",
+   "CS/LR4 的非据枪（腰射）散布单独降低：狙击枪原有的高腰射惩罚单独打 0.45 折，非据枪状态明显更准，但不影响据枪精度。",
    "其余玩法、数值与存档结构未改动。"
   ]
  }
