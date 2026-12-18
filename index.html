@@ -599,31 +599,43 @@ body.noc #hud,body.noc #hud *{cursor:none}
 #intro.wipe{opacity:0;pointer-events:none}
 #intro.fast{transition-duration:.34s}
 #ixCv{position:absolute;top:0;left:0;width:100%;height:100%;display:block}
-.ixWrap{position:absolute;left:0;right:0;top:62%;z-index:2;display:flex;flex-direction:column;align-items:center;
+.ixWrap{position:absolute;left:0;right:0;top:50%;z-index:2;display:flex;flex-direction:column;align-items:center;
  padding:0 18px;opacity:0;transform:translateY(16px);pointer-events:none;
  transition:opacity .85s ease,transform .85s cubic-bezier(.2,.7,.3,1)}
 #intro.who .ixWrap{opacity:1;transform:none}
-.ixWho{display:flex;align-items:center;justify-content:center;gap:11px;flex-wrap:wrap}
-.ixBadge{display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;flex:0 0 36px;border-radius:50%;
- border:1px solid rgba(226,169,62,.5);background:radial-gradient(circle at 50% 38%,#2c3523,#12181d 72%);
- box-shadow:0 0 18px rgba(226,169,62,.26)}
-.ixBadge svg{width:27px;height:27px;display:block}
-.ixWho b{font-size:clamp(19px,2.5vw,28px);font-weight:800;letter-spacing:.12em;color:#f4e9d2;
- text-shadow:0 2px 0 rgba(0,0,0,.55),0 0 28px rgba(255,214,140,.22)}
-.ixWho .ixRk{padding:4px 14px;border-radius:999px;border:1px solid #8a6a2c;font-size:12px;letter-spacing:.2em;
- color:#ffd76a;background:linear-gradient(180deg,rgba(255,215,106,.2),rgba(226,169,62,.04));
- box-shadow:0 0 16px rgba(255,215,106,.18)}
-.ixBar{margin:16px auto 0;width:min(340px,62vw);height:3px;border-radius:2px;background:#151a18;
- overflow:hidden;box-shadow:0 0 0 1px rgba(255,255,255,.05) inset}
-.ixBar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#5f7a43,#e2a93e,#ffd76a);
- box-shadow:0 0 12px rgba(226,169,62,.6);transition:width 1.6s cubic-bezier(.2,.7,.3,1)}
+/* 标题盒：白色故障风大写游戏名，红/青错位切片 + 辉光 */
+.ixTitleBox{position:relative;text-align:center;line-height:.94;margin-bottom:6px}
+.ixTitle{position:relative;z-index:2;font-family:"DIN Condensed","Roboto Condensed","Arial Narrow",Impact,"Arial Black",sans-serif;
+ font-weight:900;font-style:italic;font-size:clamp(44px,9.5vw,104px);letter-spacing:.06em;color:#e8e9ea;
+ text-shadow:0 0 30px rgba(255,255,255,.22),0 0 4px rgba(255,255,255,.5);line-height:.94}
+.ixGlitch{position:absolute;inset:0;z-index:1;pointer-events:none;color:#e8e9ea;
+ font-family:"DIN Condensed","Roboto Condensed","Arial Narrow",Impact,"Arial Black",sans-serif;
+ font-weight:900;font-style:italic;font-size:clamp(44px,9.5vw,104px);letter-spacing:.06em;line-height:.94;
+ text-align:center;animation:ixGlitch 2.2s steps(1) infinite}
+@keyframes ixGlitch{
+ 0%,100%{opacity:0;transform:none}
+ 7%{opacity:.9;transform:translate(-3px,0);clip-path:inset(12% 0 52% 0);text-shadow:-3px 0 #ff2a2a}
+ 9%{opacity:.9;transform:translate(3px,0);clip-path:inset(56% 0 8% 0);text-shadow:3px 0 #2ad4ff}
+ 11%{opacity:0;transform:none}
+ 43%{opacity:.85;transform:translate(2px,0);clip-path:inset(30% 0 40% 0);text-shadow:2px 0 #ff2a2a}
+ 45%{opacity:0;transform:none}
+ 71%{opacity:.8;transform:translate(-2px,0);clip-path:inset(70% 0 4% 0);text-shadow:-2px 0 #2ad4ff}
+ 73%{opacity:0;transform:none}
+}
+/* 红色激光进度条：贯穿全屏，横穿标题中部，左端暗红右端亮红 */
+.ixBar{position:relative;margin:10px auto 0;width:100%;max-width:980px;height:3px;background:rgba(255,255,255,.06);
+ overflow:hidden;box-shadow:0 0 0 1px rgba(255,255,255,.04) inset}
+.ixBar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#7a1414,#e01616 34%,#ff2626 72%,#ff5a4a);
+ box-shadow:0 0 16px rgba(255,45,40,.85),0 0 30px rgba(255,30,26,.4);
+ transition:width 1.8s cubic-bezier(.2,.7,.3,1)}
+.ixSub{margin-top:10px;font-size:clamp(9px,1.3vw,12px);letter-spacing:.42em;color:#6f7478;text-indent:.42em;white-space:nowrap}
 .ixSkip{position:absolute;right:26px;bottom:22px;z-index:4;font:10px/1 ui-monospace,SFMono-Regular,Menlo,monospace;
- letter-spacing:.22em;color:#7a6650;opacity:0;transition:opacity .6s ease;pointer-events:none}
+ letter-spacing:.22em;color:#5f656a;opacity:0;transition:opacity .6s ease;pointer-events:none}
 #intro.live .ixSkip{opacity:.8}
 @media (max-width:760px){
- .ixWho{gap:8px}
- .ixWho b{letter-spacing:.08em}
- .ixBar{width:66vw}
+ .ixTitle{font-size:clamp(34px,12vw,58px)}
+ .ixBar{width:100%}
+ .ixSub{letter-spacing:.24em;text-indent:.24em}
  .ixSkip{right:14px;bottom:14px;font-size:9px}
 }
 /* SECTION: style-unf-intro UNF 30 秒部署动画 */
@@ -797,11 +809,11 @@ body.touch #touch.on{display:block}
 #tG{left:100px;bottom:158px}#tE{left:12px;bottom:148px}
 
 /* SECTION: style-boot */
-#sBoot.on{display:flex;background:#04070a;padding:12px 0}
+#sBoot.on{display:flex;background:#020304;padding:12px 0}
 #sBoot:before{content:'';position:absolute;top:0;left:0;right:0;bottom:0;pointer-events:none;
- background:radial-gradient(58% 46% at 50% 26%,rgba(226,169,62,.13),transparent 72%),
-  radial-gradient(46% 40% at 84% 96%,rgba(216,80,63,.12),transparent 72%),
-  radial-gradient(64% 56% at 8% 84%,rgba(95,168,211,.08),transparent 72%)}
+ background:radial-gradient(58% 46% at 50% 26%,rgba(120,126,132,.12),transparent 72%),
+  radial-gradient(46% 40% at 84% 96%,rgba(190,30,26,.10),transparent 72%),
+  radial-gradient(64% 56% at 8% 84%,rgba(80,90,98,.08),transparent 72%)}
 .bootFx{position:absolute;top:0;left:0;right:0;bottom:0;overflow:hidden;pointer-events:none}
 .bootGrid{position:absolute;top:0;left:0;right:0;bottom:0;pointer-events:none;opacity:.22;
  background-image:linear-gradient(rgba(150,190,210,.15) 1px,transparent 1px),
@@ -811,7 +823,7 @@ body.touch #touch.on{display:block}
  mask-image:radial-gradient(62% 58% at 50% 44%,#000 0%,rgba(0,0,0,.35) 62%,transparent 86%)}
 .bootGlow{position:absolute;left:50%;top:-16%;width:min(78vw,760px);height:min(78vw,760px);
  margin-left:calc(min(78vw,760px) / -2);border-radius:50%;pointer-events:none;
- background:radial-gradient(circle,rgba(226,169,62,.10),rgba(226,169,62,0) 62%)}
+ background:radial-gradient(circle,rgba(120,126,132,.10),rgba(120,126,132,0) 62%)}
 .bootScan{position:absolute;left:0;right:0;height:180px;pointer-events:none;opacity:.05;
  background:linear-gradient(180deg,transparent,rgba(200,230,245,.9),transparent);
  top:0}
@@ -819,25 +831,26 @@ body.touch #touch.on{display:block}
 .bootCard{position:relative;border:1px solid #1b262f;border-radius:6px;padding:clamp(16px,3.4vw,28px) clamp(15px,3.6vw,30px) clamp(14px,3vw,22px);
  background:linear-gradient(180deg,rgba(15,21,27,.94),rgba(6,9,13,.96));
  box-shadow:0 34px 90px rgba(0,0,0,.72),inset 0 1px 0 rgba(255,255,255,.055)}
-.bootCard:before,.bootCard:after{content:'';position:absolute;width:24px;height:24px;border:1px solid var(--amber);opacity:.5}
+.bootCard:before,.bootCard:after{content:'';position:absolute;width:24px;height:24px;border:1px solid #c33b34;opacity:.5}
 .bootCard:before{left:-1px;top:-1px;border-right:0;border-bottom:0}
 .bootCard:after{right:-1px;bottom:-1px;border-left:0;border-top:0}
 .bootTop{display:flex;justify-content:space-between;align-items:center;gap:10px;
  font-size:10px;letter-spacing:.26em;color:#5f7989;text-transform:uppercase}
-.bootTop .dot{display:inline-block;width:6px;height:6px;border-radius:50%;background:#6f9d55;
- box-shadow:0 0 8px rgba(140,200,120,.9);margin-right:6px;vertical-align:1px}
+.bootTop .dot{display:inline-block;width:6px;height:6px;border-radius:50%;background:#c83a34;
+ box-shadow:0 0 8px rgba(220,60,50,.9);margin-right:6px;vertical-align:1px}
 .bootTop .dim{color:#3f5462}
 #emb{display:block;width:clamp(118px,23vw,168px);height:auto;margin:4px auto 0}
 #emb .glow{filter:drop-shadow(0 0 15px rgba(95,168,211,.5))}
-.bootTtl{font-size:clamp(26px,6.6vw,44px);font-weight:800;letter-spacing:.14em;margin:8px 0 0;line-height:1.1;
- background:linear-gradient(180deg,#fffaf0,#f0dcb0 52%,#b99a5e);
- -webkit-background-clip:text;background-clip:text;color:transparent;
- filter:drop-shadow(0 3px 22px rgba(226,169,62,.26))}
-.bootSub{font-size:clamp(10px,2.5vw,12.5px);letter-spacing:.42em;color:#7d929e;margin:7px 0 0;text-indent:.42em}
+.bootTtl{font-family:"DIN Condensed","Roboto Condensed","Arial Narrow",Impact,"Arial Black",sans-serif;
+ font-size:clamp(30px,6.8vw,58px);font-weight:900;font-style:italic;letter-spacing:.08em;margin:10px 0 0;line-height:.96;
+ color:#e8e9ea;text-shadow:0 0 26px rgba(255,255,255,.18),0 0 5px rgba(255,255,255,.35)}
+.bootTtl b{color:#ff3b30}
+.bootSub{font-size:clamp(10px,2.4vw,12.5px);letter-spacing:.36em;color:#6f7478;margin:8px 0 0;text-indent:.36em}
+.bootSub i{font-style:normal;color:#b8403a;letter-spacing:.1em}
 .bootChips{display:flex;gap:7px;flex-wrap:wrap;justify-content:center;margin:13px 0 0}
 .chip{font-size:11px;letter-spacing:.08em;color:#a4b8c5;border:1px solid #26333d;border-radius:999px;
  padding:4px 11px;background:rgba(20,28,35,.72);white-space:nowrap}
-.chip b{color:var(--amber);font-weight:700}
+.chip b{color:#d84a40;font-weight:700}
 .chip.cy{color:#e08a7b;border-color:#5c332b;background:rgba(60,26,22,.42)}
 .bootLead{margin:13px auto 0;max-width:46ch;font-size:12.4px;line-height:1.8;color:#8ea2af;text-align:center}
 .bootDev{margin:15px 0 0;border:1px solid #1c2831;border-radius:5px;background:rgba(9,14,18,.75);
@@ -854,8 +867,8 @@ body.touch #touch.on{display:block}
 .dsCn{color:#7f8fb5;font-size:11px;letter-spacing:.06em}
 .bootAct{display:flex;justify-content:center;margin:16px 0 0}
 .bootBtn{justify-content:center;min-width:190px;letter-spacing:.18em;padding:0 26px;
- box-shadow:0 10px 26px rgba(40,80,36,.35),0 0 0 1px rgba(140,190,110,.25) inset}
-.bootBtn:hover{box-shadow:0 12px 32px rgba(60,110,50,.5)}
+ box-shadow:0 10px 26px rgba(90,20,16,.38),0 0 0 1px rgba(200,60,50,.28) inset}
+.bootBtn:hover{box-shadow:0 12px 32px rgba(140,30,24,.55)}
 .bootTip{margin:13px auto 0;max-width:520px;padding-top:11px;border-top:1px solid #172027;
  font-size:11.5px;line-height:1.8;color:#6d818d;text-align:center}
 @media (prefers-reduced-motion:no-preference){
@@ -1756,12 +1769,17 @@ table.rt td:last-child{text-align:right;font-weight:600}
 <!-- SECTION: canvas -->
 <canvas id="cv"></canvas>
 
-<!-- SECTION: markup-intro v139 片头：黑烟与余烬 → UNF 徽章 → 玩家代号与军衔 → 情报桌 -->
+<!-- SECTION: markup-intro v139 片头：黑烟与余烬 → UNF 徽章 → 玩家代号与军衔 → 情报桌
+     v1.2.28：片头重做为 Ready or Not 式标题画面——黑底 + 白色故障风大写游戏名 + 红色激光进度条 -->
 <div id="intro" class="hidden" aria-hidden="true">
  <canvas id="ixCv" aria-hidden="true"></canvas>
  <div class="ixWrap" id="ixWrap">
-  <div class="ixWho"><span class="ixBadge" id="inBadge"></span><b id="inName">新兵</b><span class="ixRk" id="inRole">列兵</span></div>
+  <div class="ixTitleBox">
+   <div class="ixTitle">RULES OF<br>ENGAGEMENT</div>
+   <div class="ixGlitch" aria-hidden="true">RULES OF<br>ENGAGEMENT</div>
+  </div>
   <div class="ixBar"><i id="inBarF"></i></div>
+  <div class="ixSub">UNF QRF-05 · TACTICAL RESPONSE</div>
  </div>
  <div class="ixSkip">空格 / 点击 跳过</div>
 </div>
@@ -2035,14 +2053,14 @@ table.rt td:last-child{text-align:right;font-weight:600}
     </g>
     <path d="M76 160 Q100 172 124 160" fill="none" stroke="#d8b25a" stroke-width="2.4" stroke-linecap="round"/>
   </svg>
-  <div class="bootTtl">战术突袭</div>
-  <div class="bootSub">RULES OF ENGAGEMENT · 交战规则</div>
+  <div class="bootTtl">RULES OF<br>ENGAGEMENT</div>
+  <div class="bootSub">战术突袭 · UNF QRF-05</div>
   <div class="bootChips">
     <span class="chip"><b id="chipM">8</b> 张地图</span>
     <span class="chip"><b id="chipW">22</b> 把枪械</span>
     <span class="chip"><b id="chipR">14</b> 级军衔</span>
     <span class="chip">UN 维和</span>
-    <span class="chip cy" id="chipVer">V1.2.27</span>
+    <span class="chip cy" id="chipVer">V1.2.28</span>
   </div>
   <p class="bootLead">联合政府组建的 UNF（Unified Nations Force）全球快速反应部队，专门进入危机爆发的第一线：人质事件、城市失控、交通枢纽封锁、爆炸物威胁。你是一名刚完成选拔的 UNF 新兵，编入第 5 特遣队。完成任务、积累军功、晋升军衔，早日成为 UNF 特种作战分队的中坚力量。</p>
   <div class="bootDev">
@@ -12138,17 +12156,17 @@ function drawBreach(d){
   nqx=G&&G.p?clamp(G.p.x,d.x,d.x+d.w):-999,nqy=G&&G.p?clamp(G.p.y,d.y,d.y+d.h):-999,
   near=G&&G.p&&Math.hypot(G.p.x-nqx,G.p.y-nqy)<64,i;
  ctx.save();
- /* 门框 */
- ctx.fillStyle='#2b2620';
+ /* 门框（v1.2.28 灰色化） */
+ ctx.fillStyle='#3a3d40';
  if(d.hor){ctx.fillRect(d.x-3.5,d.y-2,3.5,d.h+4);ctx.fillRect(d.x+d.w,d.y-2,3.5,d.h+4)}
  else{ctx.fillRect(d.x-2,d.y-3.5,d.w+4,3.5);ctx.fillRect(d.x-2,d.y+d.h,d.w+4,3.5)}
  if(d.open){
   /* 破开后：门洞地面碎料 + 突入箭头，没有任何门扇 */
   ctx.save();ctx.globalAlpha=.55;
-  ctx.fillStyle=metal?'#59636c':(glass?'rgba(150,205,220,.25)':'#5b3f28');
+  ctx.fillStyle=metal?'#6a7076':(glass?'rgba(170,185,190,.25)':'#6a6a6a');
   if(d.hor){for(i=0;i<5;i++)ctx.fillRect(d.x+4+Math.random()*Math.max(1,d.w-14),d.y-4+Math.random()*10,4,3)}
   else{for(i=0;i<5;i++)ctx.fillRect(d.x-4+Math.random()*10,d.y+4+Math.random()*Math.max(1,d.h-14),3,4)}
-  ctx.strokeStyle='rgba(150,220,180,.55)';ctx.lineWidth=1.6;
+  ctx.strokeStyle='rgba(160,190,175,.55)';ctx.lineWidth=1.6;
   ctx.beginPath();
   if(d.hor){ctx.moveTo(cx-7,cy-5);ctx.lineTo(cx+3,cy);ctx.lineTo(cx-7,cy+5)}
   else{ctx.moveTo(cx-5,cy-7);ctx.lineTo(cx,cy+3);ctx.lineTo(cx+5,cy-7)}
@@ -12157,15 +12175,15 @@ function drawBreach(d){
  /* 封门板：横向/纵向铺板，外加 X 形支撑，看起来就是「必须破拆」 */
  var w=d.w,h=d.h;
  ctx.save();
- ctx.fillStyle=glass?'rgba(150,205,220,.30)':(metal?'#4b545c':'#5a3d25');
+ ctx.fillStyle=glass?'rgba(170,185,190,.30)':(metal?'#565b60':'#6a665f');
  ctx.fillRect(d.x,d.y,w,h);
- ctx.strokeStyle=glass?'rgba(220,245,255,.55)':(metal?'#9aa6b0':'#8a6238');
+ ctx.strokeStyle=glass?'rgba(215,228,232,.55)':(metal?'#8a9096':'#847f78');
  ctx.lineWidth=1.4;ctx.strokeRect(d.x+1,d.y+1,w-2,h-2);
- ctx.strokeStyle=metal?'rgba(210,220,228,.30)':'rgba(30,18,8,.55)';
+ ctx.strokeStyle=metal?'rgba(190,198,205,.30)':'rgba(40,40,40,.55)';
  ctx.lineWidth=2;
  if(d.hor){for(i=1;i<=3;i++){var yy=d.y+h*i/4;ctx.beginPath();ctx.moveTo(d.x+3,yy);ctx.lineTo(d.x+w-3,yy);ctx.stroke()}}
  else{for(i=1;i<=3;i++){var xx=d.x+w*i/4;ctx.beginPath();ctx.moveTo(xx,d.y+3);ctx.lineTo(xx,d.y+h-3);ctx.stroke()}}
- ctx.strokeStyle=metal?'rgba(230,238,244,.55)':'rgba(226,169,62,.40)';
+ ctx.strokeStyle=metal?'rgba(220,228,235,.55)':'rgba(150,150,150,.40)';
  ctx.lineWidth=2.2;ctx.beginPath();
  ctx.moveTo(d.x+2,d.y+2);ctx.lineTo(d.x+w-2,d.y+h-2);
  ctx.moveTo(d.x+w-2,d.y+2);ctx.lineTo(d.x+2,d.y+h-2);ctx.stroke();
@@ -13871,8 +13889,8 @@ function ixBlobTex(rgb){
 function ixEmberTex(){
  var s=32,cv=document.createElement('canvas');cv.width=cv.height=s;
  var g=cv.getContext('2d'),rg=g.createRadialGradient(s/2,s/2,0,s/2,s/2,s/2);
- rg.addColorStop(0,'rgba(255,206,150,.95)');rg.addColorStop(.35,'rgba(255,120,52,.6)');
- rg.addColorStop(1,'rgba(255,60,20,0)');
+ rg.addColorStop(0,'rgba(210,216,222,.85)');rg.addColorStop(.35,'rgba(140,148,155,.45)');
+ rg.addColorStop(1,'rgba(90,96,102,0)');
  g.fillStyle=rg;g.fillRect(0,0,s,s);
  return cv;
 }
@@ -13909,8 +13927,7 @@ function ixBuildTex(){
 }
 function ixLayoutWho(){
  var w=IXC.w||W.innerWidth,h=IXC.h||W.innerHeight;
- var R=Math.min(h*.19,w*.17,168);
- var wr=$('ixWrap');if(wr)wr.style.top=Math.round(h*.435+R+34)+'px';
+ var wr=$('ixWrap');if(wr)wr.style.top=Math.round(h*.50)+'px';
 }
 function ixInitCv(){
  var cv=$('ixCv');if(!cv)return;
@@ -14031,39 +14048,43 @@ function ixDrawCine(t){
  c.save();
  c.translate(w/2,h/2);c.scale(z,z);c.translate(-w/2,-h/2);
  var sg=c.createLinearGradient(0,0,0,h);
- sg.addColorStop(0,'#03050a');sg.addColorStop(.46,'#070a0d');
- sg.addColorStop(.70,'#100b09');sg.addColorStop(.86,'#170c08');sg.addColorStop(1,'#0b0604');
+ sg.addColorStop(0,'#020304');sg.addColorStop(.46,'#050608');
+ sg.addColorStop(.70,'#090a0b');sg.addColorStop(.86,'#0a0a0b');sg.addColorStop(1,'#050505');
  c.fillStyle=sg;c.fillRect(-60,-60,w+120,h+120);
- /* 地面红光（椭圆光域，边缘自然衰减） */
+ /* 中央灰白光晕（聚光），冷峻黑白灰基调 */
+ var cg=c.createRadialGradient(w*.5,h*.5,0,w*.5,h*.5,w*.62);
+ cg.addColorStop(0,'rgba(120,126,132,.14)');cg.addColorStop(.55,'rgba(90,96,102,.05)');cg.addColorStop(1,'rgba(0,0,0,0)');
+ c.fillStyle=cg;c.fillRect(-60,-60,w+120,h+120);
+ /* 底部暗红微光（警戒感，黑红基调，边缘自然衰减） */
  hz=h*.84;surge=clamp((t-.35)/1.7,0,1);
  fl=1+.06*Math.sin(t*8.3)+.035*Math.sin(t*17.1);
  c.save();c.globalCompositeOperation='lighter';
  c.translate(w*.5,hz);c.scale(1,.40);
  var rg=c.createRadialGradient(0,0,0,0,0,w*.66);
- rg.addColorStop(0,'rgba(255,120,52,'+(.26*surge*fl).toFixed(3)+')');
- rg.addColorStop(.30,'rgba(206,58,22,'+(.16*surge*fl).toFixed(3)+')');
- rg.addColorStop(.62,'rgba(120,22,8,'+(.08*surge*fl).toFixed(3)+')');
- rg.addColorStop(1,'rgba(40,6,2,0)');
+ rg.addColorStop(0,'rgba(150,20,18,'+(.12*surge*fl).toFixed(3)+')');
+ rg.addColorStop(.30,'rgba(110,14,12,'+(.07*surge*fl).toFixed(3)+')');
+ rg.addColorStop(.62,'rgba(60,8,6,'+(.03*surge*fl).toFixed(3)+')');
+ rg.addColorStop(1,'rgba(20,2,1,0)');
  c.fillStyle=rg;c.beginPath();c.arc(0,0,w*.66,0,Math.PI*2);c.fill();
  c.restore();
- /* 地平线上跳动的火光 */
+ /* 底部跳动的红色警戒微光 */
  c.save();c.globalCompositeOperation='lighter';
  for(i=0;i<10;i++){
   var fx=w*(.07+i*.095)+Math.sin(t*(.7+i*.11)+i*2.3)*w*.025;
   var fr=w*(.036+.014*Math.sin(t*(1.3+i*.2)+i));
   var fg=c.createRadialGradient(fx,hz,0,fx,hz,fr);
-  var fa=(.10+.05*Math.sin(t*(2.1+i*.37)+i*1.9))*surge;
-  fg.addColorStop(0,'rgba(255,138,64,'+Math.max(0,fa).toFixed(3)+')');
-  fg.addColorStop(1,'rgba(180,40,12,0)');
+  var fa=(.05+.025*Math.sin(t*(2.1+i*.37)+i*1.9))*surge;
+  fg.addColorStop(0,'rgba(190,26,22,'+Math.max(0,fa).toFixed(3)+')');
+  fg.addColorStop(1,'rgba(90,12,8,0)');
   c.fillStyle=fg;c.beginPath();c.arc(fx,hz,fr,0,Math.PI*2);c.fill();
  }
  c.restore();
- /* 地平线亮边 */
+ /* 地平线亮边（暗红） */
  c.save();c.globalCompositeOperation='lighter';
  var lg=c.createLinearGradient(0,hz-2,0,hz+22);
- lg.addColorStop(0,'rgba(255,140,70,'+(.13*surge*fl).toFixed(3)+')');
- lg.addColorStop(.35,'rgba(255,110,52,'+(.06*surge*fl).toFixed(3)+')');
- lg.addColorStop(1,'rgba(255,80,30,0)');
+ lg.addColorStop(0,'rgba(190,40,36,'+(.06*surge*fl).toFixed(3)+')');
+ lg.addColorStop(.35,'rgba(150,30,26,'+(.03*surge*fl).toFixed(3)+')');
+ lg.addColorStop(1,'rgba(120,20,16,0)');
  c.fillStyle=lg;c.fillRect(0,hz-2,w,24);
  c.restore();
  /* 压在地平线上的黑烟，让红光不整条平铺 */
@@ -14124,17 +14145,26 @@ function ixDrawCine(t){
   c.drawImage(IXC.ember,p.x-es,p.y-es,es*2,es*2);
  }
  c.restore();
- /* 徽章 */
+ /* 一道水平红色激光线扫过（呼应标题画面贯穿全屏的警戒红线） */
  var ek=clamp((t-1.05)/.95,0,1),ee=1-Math.pow(1-ek,3);
- if(ee>.002)ixEmblem(c,w*.5,h*.435,Math.min(h*.19,w*.17,168),t,ee);
+ if(ee>.002){
+  c.save();c.globalCompositeOperation='lighter';
+  var ly=h*.50;
+  var lr=c.createLinearGradient(0,0,w,0);
+  lr.addColorStop(0,'rgba(255,40,34,0)');lr.addColorStop(.12,'rgba(255,40,34,'+(.16*ee).toFixed(3)+')');
+  lr.addColorStop(.5,'rgba(255,60,52,'+(.30*ee).toFixed(3)+')');
+  lr.addColorStop(.88,'rgba(255,40,34,'+(.16*ee).toFixed(3)+')');lr.addColorStop(1,'rgba(255,40,34,0)');
+  c.fillStyle=lr;c.fillRect(0,ly-1,w,2);
+  c.restore();
+ }
  /* 收尾：斜向光带扫过 */
  var sw=(t-4.25)/1.0;
  if(sw>0&&sw<1){
   c.save();c.globalCompositeOperation='lighter';
   c.translate(-w*.45+sw*w*1.9,h*.5);c.rotate(-.22);
   var bg2=c.createLinearGradient(0,-h*.8,0,h*.8);
-  bg2.addColorStop(0,'rgba(255,232,190,0)');bg2.addColorStop(.5,'rgba(255,232,190,.05)');
-  bg2.addColorStop(1,'rgba(255,232,190,0)');
+  bg2.addColorStop(0,'rgba(210,218,224,0)');bg2.addColorStop(.5,'rgba(210,218,224,.04)');
+  bg2.addColorStop(1,'rgba(210,218,224,0)');
   c.fillStyle=bg2;c.fillRect(0,-h*.8,w*.44,h*1.6);
   c.restore();
  }
@@ -14169,11 +14199,6 @@ function playIntro(cb){
  var mR=$('sMenu');if(mR)mR.classList.remove('reveal');
  el.setAttribute('aria-hidden','false');
  void el.offsetWidth;
- var r=rankOf(ST.xp),cur=RKLAD[r],next=RKLAD[r+1],
-  pct=next?clamp((ST.xp-cur[1])/(next[1]-cur[1])*100,3,100):100;
- if($('inName'))$('inName').textContent=ST.name||'新兵';
- if($('inRole'))$('inRole').textContent=rankName(ST.xp);
- if($('inBadge'))$('inBadge').innerHTML=rankBadgeSvg(r);
  var bf=$('inBarF');
  if(bf){bf.style.transition='none';bf.style.width='0%'}
  ixInitCv();
@@ -14183,7 +14208,7 @@ function playIntro(cb){
  var at=function(ms,fn){ixTimers.push(setTimeout(fn,ms))};
  at(900,function(){el.classList.add('live')});
  at(3050,function(){el.classList.add('who');
-  if(bf){bf.style.transition='width 1.6s cubic-bezier(.2,.7,.3,1)';bf.style.width=pct.toFixed(1)+'%'}});
+  if(bf){bf.style.transition='width 1.35s cubic-bezier(.25,.7,.3,1)';bf.style.width='100%'}});
  at(4400,function(){ixFinish()});
  ixKey=function(e){
   if(e.code==='Space'||e.key===' '||e.code==='Escape'||e.key==='Escape'){
@@ -16938,6 +16963,17 @@ var PATCHES=[
    "血迹与弹孔不再随时间消失，会一直保留在场景中。",
    "敌人被击倒后会永久留下尸体，不再 5 秒后消失。",
    "室内场景（公寓/商场/使馆/剧院）开火时新增枪焰闪光：枪口周围出现暖色光晕，照亮附近环境。",
+   "其余玩法、数值与存档结构未改动。"
+  ]
+ },
+ {
+  "v": "1.2.28",
+  "d": "2026-12-18",
+  "t": "地图门灰色化 · 加载与开始界面重做",
+  "items": [
+   "地图内所有门（封门板、门框、X 支撑）改为灰色，与黑白画面统一。",
+   "片头加载界面重做：黑底 + 白色故障风大写游戏名「RULES OF ENGAGEMENT」+ 贯穿全屏的红色激光进度条，氛围更冷峻严肃。",
+   "开始界面重做：主标题改为英文「RULES OF ENGAGEMENT」，中文「战术突袭」降为副标题，整体改为黑、白、红冷峻配色。",
    "其余玩法、数值与存档结构未改动。"
   ]
  }
