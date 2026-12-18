@@ -1945,7 +1945,7 @@ table.rt td:last-child{text-align:right;font-weight:600}
         <div id="tabCoin"><b class="qcoin">Q</b> 拆弹币 <i id="tabCoinN">0</i></div>
         <div id="tabNote">选择支援后自动出击；关闭平板则返回战场。平板打开期间所有单位与计时暂停。</div>
         <div id="tabCards">
-          <button data-sup="tank"><b>装甲支援 · 豹1A5</b><span>80 币 · 主炮 + 机枪</span><i>呼叫</i></button>
+          <button data-sup="tank"><b>装甲支援 · 主战坦克</b><span>80 币 · 主炮 + 机枪</span><i>呼叫</i></button>
           <button data-sup="uav"><b>无人支援 · 自杀无人机 ×3</b><span>30 币 · 接触自爆 · 对坦克 3 架</span><i>呼叫</i></button>
           <button data-sup="dog"><b>无人支援 · 机器狗 ×2</b><span>20 币 · 步枪压制 · 100 发自爆</span><i>呼叫</i></button>
           <button data-sup="smoke"><b>战术装备 · 战术烟幕</b><span>40 币 · 地图标记 · 3 秒自动释放 · 半径 420</span><i>标记</i></button>
@@ -2042,7 +2042,7 @@ table.rt td:last-child{text-align:right;font-weight:600}
     <span class="chip"><b id="chipW">22</b> 把枪械</span>
     <span class="chip"><b id="chipR">14</b> 级军衔</span>
     <span class="chip">UNF 快反</span>
-    <span class="chip cy" id="chipVer">V1.2.18</span>
+    <span class="chip cy" id="chipVer">V1.2.19</span>
   </div>
   <p class="bootLead">联合政府组建的 UNF（Unified Nations Force）全球快速反应部队，专门进入危机爆发的第一线：人质事件、城市失控、交通枢纽封锁、爆炸物威胁。你是一名刚完成选拔的 UNF 新兵，编入第 5 特遣队。完成任务、积累军功、晋升军衔，早日成为 UNF 特种作战分队的中坚力量。</p>
   <div class="bootDev">
@@ -7953,7 +7953,7 @@ function throwFlash(){throwG()}
 /* v19：潜望镜 / 门外观察已删除。门后情报只能靠破门、投掷物或直接进入获取。 */
 /* 统一都叫“步兵”，只在括号里标注手持武器/护甲，避免再出现步枪兵/精确射手等旧名 */
 function ename(e){return {grunt:'步兵（步枪）',rush:'步兵（冲锋枪）',heavy:'步兵（重甲）',
- sniper:'步兵（狙击枪）',boss:'步兵（首领）',weak:'步兵（征召）',tank:'坦克（豹1A5）'}[e.tp]||'步兵'}
+ sniper:'步兵（狙击枪）',boss:'步兵（首领）',weak:'步兵（征召）',tank:'坦克（主战坦克）'}[e.tp]||'步兵'}
 /* 地图专属武器：只在当前对局内进入第三武器槽，不写入 ST.load、不带出地图 */
 function pickupMapGun(q){
  if(!G||!G.p||!q||q.got||!L||!L.cfg)return;
@@ -8308,7 +8308,7 @@ function hitEnemy(e,dm,head,wp,src,quiet){if(e.dead)return;
   ksAdd(isTg?'◎':'☠',isTg?('靶标倒下 · 已倒 '+G.killed+'/'+L.en.length):(src||'你')+(isArmor?' 摧毁 ':' 击毙 ')+ename(e),isTg?80:ps,isTg?'good':'kill');
   if(isTg)feed('命中人形靶 · 得分 +80',1);
   else if(isArmor){feed('摧毁 '+ename(e)+' · 重武装已瘫痪',1);
-   toast('豹1A5 被摧毁 · 街道威胁解除',3000)}
+   toast('主战坦克被摧毁 · 街道威胁解除',3000)}
   else feed('击毙 '+ename(e)+(e.arn&&e.arn!=='无甲'?' · '+e.arn:''),0);snd.dead();
   burst(e.x,e.y,ST.low?5:(isArmor?34:12),isArmor?'#ffb84d':'#8c2f24',isArmor?420:140,isArmor?760:420);
   smoke(e.x,e.y,ST.low?1:(isArmor?14:2));
@@ -10428,7 +10428,7 @@ function announceArmor(tp){
 }
 function finishArmorAnn(){
  if(!G||!G.armorAnn||!G.armorAnn.length)return;
- var a=G.armorAnn.shift(),nm='豹1A5';
+ var a=G.armorAnn.shift(),nm='主战坦克';
  toast('敌方重武装入场 · '+nm,3200);
  feed('警告：敌方重武装入场（'+nm+'）',0);
  say('UNF 指挥','敌方重武装入场——反装甲武器准备！','#ff8a70');
@@ -11336,7 +11336,7 @@ function moveRoad(e,tx,ty,dt){
  return ok}
 /* ---- QTE 支援单位 ---- */
 /* v84：我方坦克直接使用 TANK_STAT，与敌方坦克同一份装甲/移速/体积/主炮机枪节奏。 */
-var SUP_DEF={tank:{cost:80,label:'我方豹1A5',r:TANK_STAT.r,armor:TANK_STAT.armor,hp:TANK_STAT.hp,sp:TANK_STAT.sp,group:1},
+var SUP_DEF={tank:{cost:80,label:'我方主战坦克',r:TANK_STAT.r,armor:TANK_STAT.armor,hp:TANK_STAT.hp,sp:TANK_STAT.sp,group:1},
  uav:{cost:30,label:'自杀式无人机',r:14,armor:1,hp:3,sp:154,life:80,group:3},
  dog:{cost:20,label:'武装机器狗',r:14,armor:1,hp:4,sp:104,life:90,group:2}};
 /* ---- 战术平板：全地图单键 T 打开；QTE 地图附带支援调度，打开期间 step 直接冻结 ---- */
@@ -11438,7 +11438,7 @@ function updateTabletCards(){
  if(cards)cards.classList.toggle('hidden',!isQte);
  if($('tabMode'))$('tabMode').textContent=isQte?('QTE-0'+c.qte):'TACTICAL';
  if($('tabSub'))$('tabSub').textContent=(c?c.nm:'')+(isQte?' · 战术地图 / 支援调度':' · 人质 / 补给 / 撤离');
- if($('tabLegend'))$('tabLegend').textContent=isQte?(G&&G.qteSupStop?'QTE：残敌（增援已停止）/ 敌方豹1A5（▰ 图标）/ 人质 / 补给 / AT4 / 烟幕 / 炮火':'QTE：敌方豹1A5（▰ 图标）/ 人质 / 补给 / AT4 / 烟幕 / 炮火'):'● 人质    ● 补给箱    ▲ EXIT';
+ if($('tabLegend'))$('tabLegend').textContent=isQte?(G&&G.qteSupStop?'QTE：残敌（增援已停止）/ 敌方坦克（▰ 图标）/ 人质 / 补给 / AT4 / 烟幕 / 炮火':'QTE：敌方坦克（▰ 图标）/ 人质 / 补给 / AT4 / 烟幕 / 炮火'):'● 人质    ● 补给箱    ▲ EXIT';
  var smokeOn=!!(G&&G.smokes&&G.smokes.length),smokeBusy=!!(G&&(G.smokeCall||smokeOn)),
   artBusy=!!(G&&G.artCall);
  if($('tabNote')){
@@ -11517,9 +11517,9 @@ function drawTablet(){
    g.beginPath();g.arc(X(e.x),Y(e.y),17,0,TAU);g.stroke();
    tankSig(X(e.x),Y(e.y),(e.ta!=null?e.ta:e.a),'#ff6b4a',2.0);
    g.font='bold 10px sans-serif';g.textAlign='center';
-   var lw2=g.measureText('敌豹1A5').width+10;
+   var lw2=g.measureText('敌坦克').width+10;
    g.fillStyle='rgba(6,10,8,.85)';g.fillRect(X(e.x)-lw2/2,Y(e.y)-34,lw2,14);
-   g.fillStyle='#ffd0bd';g.fillText('敌豹1A5',X(e.x),Y(e.y)-23)}
+   g.fillStyle='#ffd0bd';g.fillText('敌坦克',X(e.x),Y(e.y)-23)}
   g.textAlign='left';
   /* v88：增援停止（坦克全毁 / 两枚炸弹拆完）之后，
      把全图剩余敌人实时标记到平板上——收尾阶段不再需要满地图找人。 */
@@ -11571,7 +11571,7 @@ function drawTablet(){
  g.fillStyle='rgba(140,170,150,.8)';g.font='10px sans-serif';
  g.fillText('TACTICAL MAP · '+c.W+' × '+c.H,W-220,oy+36);
  g.fillStyle='rgba(140,170,150,.65)';
- g.fillText(isQte?('▰ 敌方豹1A5   ● 人质   ● 补给   ● AT4   ◆ BOMB   ○ 烟幕   ◎ 炮火   ▲ EXIT'+(G.qteSupStop?'   ● 残敌（增援已停止）':'')):'● 人质    ● 补给箱    ▲ EXIT',ox+8,oy+c.H*sc-8);
+ g.fillText(isQte?('▰ 敌方坦克   ● 人质   ● 补给   ● AT4   ◆ BOMB   ○ 烟幕   ◎ 炮火   ▲ EXIT'+(G.qteSupStop?'   ● 残敌（增援已停止）':'')):'● 人质    ● 补给箱    ▲ EXIT',ox+8,oy+c.H*sc-8);
 }
 function qteCall(kind){
  if(!L||!G||!L.cfg||!L.cfg.qte||!L.cfg.support)return false;
@@ -12792,7 +12792,7 @@ function tankImg(k){
  var d=TANK_IMG[k];if(!d)return null;var im=TANK_CACHE[k];
  if(!im){im=new Image();im.src=d.url;TANK_CACHE[k]=im;return null}
  return (im.complete&&im.naturalWidth)?im:null}
-function tankArtOn(){return !!(tankImg('hull')&&tankImg('turret')&&tankImg('hull_un')&&tankImg('turret_un'))}
+function tankArtOn(){return false}
 function tankTint(k){
  var im=tankImg(k);if(!im)return null;
  if(TANK_TINT[k])return TANK_TINT[k];
@@ -16773,6 +16773,17 @@ var PATCHES=[
    "我方支援坦克的并列机枪改为独立分向：主炮/炮塔锁主目标（优先敌方坦克），机枪同时压制主目标之外最近的可见步兵；没有额外目标时机枪仍与主炮同向（原行为）。",
    "机枪独立目标优先 960px 内、有视线、且非坦克/无人机的敌方步兵；机枪转向、开火节奏、双联双发、伤害与枪口焰沿用既有参数，不改变主炮与移动逻辑。",
    "其余玩法、数值与存档结构未改动。"
+  ]
+ }
+,
+ {
+  "v": "1.2.19",
+  "d": "2026-12-18",
+  "t": "坦克回滚为矢量建模",
+  "items": [
+   "坦克不再使用豹1A5 贴图：敌方坦克、我方支援坦克与残骸全部回滚为原先的矢量俯视建模（履带/楔形车体/独立炮塔/主炮/双联机枪）。",
+   "坦克相关名称统一回滚：支援按钮、单位名、入场/击毁提示、战术平板标记与图例改为「主战坦克 / 我方主战坦克 / 敌方坦克 / 敌坦克」。",
+   "主炮与机枪独立分向、装甲/移速/体积/数值、寻路与碰撞等玩法均保持不变。"
   ]
  }
 ];
