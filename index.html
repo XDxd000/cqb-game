@@ -2042,7 +2042,7 @@ table.rt td:last-child{text-align:right;font-weight:600}
     <span class="chip"><b id="chipW">22</b> 把枪械</span>
     <span class="chip"><b id="chipR">14</b> 级军衔</span>
     <span class="chip">UNF 快反</span>
-    <span class="chip cy" id="chipVer">V1.2.24</span>
+    <span class="chip cy" id="chipVer">V1.2.25</span>
   </div>
   <p class="bootLead">联合政府组建的 UNF（Unified Nations Force）全球快速反应部队，专门进入危机爆发的第一线：人质事件、城市失控、交通枢纽封锁、爆炸物威胁。你是一名刚完成选拔的 UNF 新兵，编入第 5 特遣队。完成任务、积累军功、晋升军衔，早日成为 UNF 特种作战分队的中坚力量。</p>
   <div class="bootDev">
@@ -16885,6 +16885,17 @@ var PATCHES=[
    "以上均为显示尺寸与落点微调，武器属性数值、玩法与存档结构未改动。"
   ]
  }
+,
+ {
+  "v": "1.2.25",
+  "d": "2026-12-18",
+  "t": "MP7 弹匣裁短修正 · 字幕不受无 UI 影响",
+  "items": [
+   "MP7 的 20 发弹匣改为按标注位置切除弹匣底部（保留约 87%），40 发弹匣保持完整模型不变。",
+   "对局内开启「去除所有 UI」后，字幕（角色对话 / 提示）仍正常显示，不再被一并隐藏。",
+   "其余玩法、数值与存档结构未改动。"
+  ]
+ }
 ];
 function pushPatchMail(){
  /* v1.0.0：版本号改成三段式字符串后，不再用「数值大小」判断新旧，改用 PATCHES 下标；
@@ -18064,7 +18075,12 @@ function togAud(){ST.aud=ST.aud?0:1;
  syncAud()}
 /* v1.2.23：去除所有 UI——隐藏 #hud 整块界面；电脑端可绑键（默认 U）快捷开关，手机端只在设置里改 */
 function applyNoUi(){var h=$('hud');if(!h)return;
- h.classList.toggle('hidden',!!ST.noui)}
+ h.classList.toggle('hidden',!!ST.noui);
+ /* v1.2.25：字幕（#voice）不受「去除所有 UI」影响——关闭 UI 时移到 body 保持显示，恢复时移回 */
+ var v=$('voice');
+ if(!v)return;
+ if(ST.noui){if(v.parentNode===h){document.body.appendChild(v);v.style.position='fixed';}}
+ else{if(v.parentNode!==h){h.appendChild(v);v.style.position='';}}}
 function syncNoUi(){var b=$('bSetNoUi');if(!b)return;
  b.textContent=ST.noui?'开':'关';b.classList.toggle('on',!!ST.noui)}
 function toggleNoUi(){ST.noui=ST.noui?0:1;save();applyNoUi();syncNoUi();
@@ -18450,7 +18466,9 @@ var BODYSC={m870:0.9};
 (function(){var k,i,a;for(k in PSC){a=PPT[k];if(!a)continue;for(i in a){if(a[i].h!=null)a[i].h=+(a[i].h*PSC[k]).toFixed(2);
  if(a[i].w!=null)a[i].w=+(a[i].w*PSC[k]).toFixed(2)}}})();
 /* v1.1.6：每把枪「弹匣井」矩形（图片像素：x0,x1,井口y,弹匣底y），换弹匣时擦掉原厂弹匣再重画 */
-var MAGB={hk416:[420,522,124,288],scarh:[450,536,150,257],mp5:[262,378,142,348],mp7a2:[430,550,282,500]};   /* v1.2.0：CS/LR4、QBU-191 不再换弹匣模型 */
+var MAGB={hk416:[420,522,124,288],scarh:[450,536,150,257],mp5:[262,378,142,348],mp7a2:[430,550,282,500]};
+ /* v1.2.25：MP7 20 发弹匣按红线位置裁短（保留约 87%，切掉底部约 13%），40 发保持完整模型 */
+ var MAGKS={mp7a2:0.87};   /* v1.2.0：CS/LR4、QBU-191 不再换弹匣模型 */
 var MAGA={hk416:{pc:30,a:{20:{k:'mag_hk416_20',w:1.00,h:.78,r:0}}},
  scarh:{pc:20,a:{}},
  mp5:{pc:30,a:{50:{k:'mag_mp550',w:1.34,h:1.02,r:0,ox:.22}}},
@@ -18894,7 +18912,7 @@ function drawGunSide(w){
    g.drawImage(gim,PH.sx0,0,PH.sx1-PH.sx0,gi.h,dx0,gdy,dwid,gih);
    bore=gdy+gi.bore*gih;
    /* 弹匣：换装过就把原厂弹匣擦掉，用照片自己的弹匣像素按容量缩放重画（弹鼓用贴图） */
-   if(PH.mg){var mb=MAGB[w.id],mk=PH.mg.cap/Math.max(1,PH.mg.pc),mks=Math.pow(mk,.62),
+   if(PH.mg){var mb=MAGB[w.id],mk=PH.mg.cap/Math.max(1,PH.mg.pc),mks=(MAGKS[w.id]&&mk<1)?MAGKS[w.id]:Math.pow(mk,.62),
     bx0=x0+mb[0]*PH.sc,bx1=x0+mb[1]*PH.sc,myt=gdy+mb[2]*PH.sc,myb=gdy+mb[3]*PH.sc,mwh=bx1-bx0,mht=myb-myt;
     var ar=PH.mg.art,im=ar?pimg(ar.k):null,availH=CH-myt-6,mcx=(bx0+bx1)/2;
     var dh=(im&&ar)?Math.min(mht*ar.h,availH):Math.min(mht*mks,availH);
