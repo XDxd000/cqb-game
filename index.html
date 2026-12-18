@@ -2060,7 +2060,7 @@ table.rt td:last-child{text-align:right;font-weight:600}
     <span class="chip"><b id="chipW">22</b> 把枪械</span>
     <span class="chip"><b id="chipR">14</b> 级军衔</span>
     <span class="chip">UN 维和</span>
-    <span class="chip cy" id="chipVer">V1.2.29</span>
+    <span class="chip cy" id="chipVer">V1.2.30</span>
   </div>
   <p class="bootLead">联合政府组建的 UNF（Unified Nations Force）全球快速反应部队，专门进入危机爆发的第一线：人质事件、城市失控、交通枢纽封锁、爆炸物威胁。你是一名刚完成选拔的 UNF 新兵，编入第 5 特遣队。完成任务、积累军功、晋升军衔，早日成为 UNF 特种作战分队的中坚力量。</p>
   <div class="bootDev">
@@ -3108,10 +3108,10 @@ var MP={
   {n:'骨架式伸缩枪托',d:'移速机动大幅提高 · 后坐控制大幅降低 · 移动散布中幅提高 · 据枪移速中幅提高',ef:{move:1.10,rec:1.20,msp:1.08,am:1.06},rq:4}]
 };
 function mslot(k){for(var i=0;i<MSLOT.length;i++)if(MSLOT[i].k===k)return MSLOT[i];return null}
-/* v168：QBZ-191 / QBU-191 / QBS-09 / P90 / 05 式不能改装枪托 */
+/* v168：QBZ-191 / QBS-09 / P90 / 05 式不能改装枪托；v1.2.30：QBU-191 重新开放枪托 */
 /* v1.1.12：无托结构的枪托体与机匣一体，换不了枪托（AUG / L85A2 / QBZ-95 / QBZ-951 / X95 补进来；
    这几把以前虽然给了枪托槽位，但绘制代码根本不看这个槽，装了只有数值没有画面） */
-var NOSTOCK={qbz191:1,qbu191:1,qbs09:1,p90:1,qcw05:1,cslr4:1,aug:1,l85a2:1,qbz95:1,qbz951:1,x95:1};
+var NOSTOCK={qbz191:1,qbs09:1,p90:1,qcw05:1,cslr4:1,aug:1,l85a2:1,qbz95:1,qbz951:1,x95:1};
 /* v1.1.9：AX50 是自带两脚架的重型栓动，没有可换前握把的位置 */
 var NOGRIP={ax50:1};
 function mdef(w){/* v110：手枪只能装弹匣；发射器只留瞄具。v168：所有狙击枪开放枪口；枪托按枪型禁用 */
@@ -10887,7 +10887,7 @@ function updRein(dt){var c=L.cfg;if(!c.rein||G.phase!=='live'||G.reinLeft<=0||G.
    基础机动按枪型操控换算成 1 左右（步枪 1.00、冲锋枪 1.075、手枪 1.15、狙击 0.825），
    改件的移速修正直接乘上去，所以「4 倍镜 −14%」就是实打实的 −14%。 */
 var MOB_CLS={rifle:1,smg:1.05,pistol:1.07,sniper:.92,shotgun:1,launcher:1},
- MOB_ONE={scarh:.97,qbu191:.95,p90:1.08,m870:1.09,benelli:.98,qsz92g:1.04};   /* v1.2.0：M870 移速机动小幅提高 */
+ MOB_ONE={scarh:.97,qbu191:.95,p90:1.08,m870:1.09,benelli:.98,qsz92g:1.04,cslr4:1.03};   /* v1.2.0：M870 移速机动小幅提高 · v1.2.30：CS/LR4 机动大幅提高，拉开与 AX50/QBU-191 的差距但仍低于步枪 */
 function mobBase(w){
  if(!w)return 1;
  var v=(MOB_ONE[w.id]!=null)?MOB_ONE[w.id]:(MOB_CLS[w.cls]||1);
@@ -16985,6 +16985,17 @@ var PATCHES=[
    "CS/LR4 高精度狙击枪的护木下缘补画了一段下导轨延展：原照片护木下缘到折叠脚架/机匣之间缺一段下护木，现补画一条带横槽与导轨齿的下导轨，填补空缺，让前握把改件有连续的实底可完整贴合安装。",
    "以上仅为显示补画，握把属性数值、玩法与存档结构未改动。"
   ]
+ },
+ {
+  "v": "1.2.30",
+  "d": "2026-12-18",
+  "t": "QBU-191 开放枪托 · CS/LR4 机动与护木前端补画",
+  "items": [
+   "QBU-191 精确射手步枪重新开放枪托改件槽位：可与其它能改枪托的武器一样更换四种枪托，改件枪托会从正确分界处裁掉原厂枪托并衔接安装。",
+   "CS/LR4 高精度狙击枪的初始机动移速大幅提高，明显拉开与 AX50、QBU-191 的差距，但仍低于步枪等其它枪种。",
+   "CS/LR4 护木前端下缘补画一段下护木，填补护木前端与枪管衔接处外露枪管的楔形缺口。",
+   "其余玩法、数值与存档结构未改动。"
+  ]
  }
 ];
 function pushPatchMail(){
@@ -19014,6 +19025,12 @@ function drawGunSide(w){
     teeth(rx0+1*u,ry0+2.0*u,rw-2*u,Math.max(3,Math.round(rw/(3.2*u))));
     /* 底部导轨齿 */
     teeth(rx0+1*u,ry1-1.0*u,rw-2*u,Math.max(3,Math.round(rw/(2.6*u))));
+    /* v1.2.30：护木前端下缘缺口——原照片护木前端下缘没有包住枪管，露出枪管下半截，
+       这里补画一段下护木，让护木前端下缘贴合枪管下沿 */
+    var fx0=x0+0.26*L,fx1=x0+0.30*L,fy0=gdy+0.367*gih,fy1=gdy+0.398*gih;
+    var FRONT=[[0,'#2a2e32'],[.5,'#1f2226'],[1,'#121416']];
+    solid(fx0,fy0,fx1-fx0,fy1-fy0,FRONT,.3*u);
+    g.fillStyle='rgba(255,255,255,.05)';g.fillRect(fx0+1,fy0+.2,fx1-fx0-2,.5*u);  /* 微弱高光 */
    }
    /* 弹匣：换装过就把原厂弹匣擦掉，用照片自己的弹匣像素按容量缩放重画（弹鼓用贴图） */
    if(PH.mg){var mb=MAGB[w.id],mk=PH.mg.cap/Math.max(1,PH.mg.pc),mks=(MAGKS[w.id]&&mk<1)?MAGKS[w.id]:Math.pow(mk,.62),
