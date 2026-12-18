@@ -2042,7 +2042,7 @@ table.rt td:last-child{text-align:right;font-weight:600}
     <span class="chip"><b id="chipW">22</b> 把枪械</span>
     <span class="chip"><b id="chipR">14</b> 级军衔</span>
     <span class="chip">UNF 快反</span>
-    <span class="chip cy" id="chipVer">V1.2.19</span>
+    <span class="chip cy" id="chipVer">V1.2.20</span>
   </div>
   <p class="bootLead">联合政府组建的 UNF（Unified Nations Force）全球快速反应部队，专门进入危机爆发的第一线：人质事件、城市失控、交通枢纽封锁、爆炸物威胁。你是一名刚完成选拔的 UNF 新兵，编入第 5 特遣队。完成任务、积累军功、晋升军衔，早日成为 UNF 特种作战分队的中坚力量。</p>
   <div class="bootDev">
@@ -6963,6 +6963,7 @@ g.restore();
   if(c.qte){
    G.qteCoin=Math.max(0,ST.qteCoin|0);
    if(c.qte>=2&&G.qteCoin<80)G.qteCoin=80;
+   if(ST.dev)G.qteCoin=999999;
   }else G.qteCoin=0;
   /* 重武装入场提示队列：开局先报初始坦克，波次增援也走同一队列 */
   G.armorAnn=[];
@@ -7601,6 +7602,7 @@ function swGun(i){var p=G.p;if(!p||i===p.wi||p.sw>0||i<0||i>=p.guns.length)retur
 var SHELL_RL=.5;
 function isShellGun(w){return !!(w&&w.cls==='shotgun')}
 function tryReload(){var p=G.p;if(!p||p.rl>0||p.shell)return;var g=cur();
+ if(g&&g.am<g.w.cap&&g.res>0)say('你','换弹——掩护我！','#a8dcff');
  tutEv('reload');   /* 按了就算完成教学步骤，弹匣满时也生效 */
  p.burstN=0;
  if(g.am>=g.w.cap||g.res<=0)return;
@@ -7925,6 +7927,7 @@ function throwTarget(){
  return {x:p.x+ux*dist,y:p.y+uy*dist,dist:dist,raw:Math.max(24,raw),ux:ux,uy:uy}}
 function throwG(fuse){
  var p=G.p;if(!p||G.phase!=='live'||p.act)return;
+ if(Math.random()<.5)say('你','手雷出去了——找掩体！','#c3a2f3');else say('你','投掷！','#c3a2f3');
  if(!p.actItem||!p.bl[p.actItem])p.actItem=firstThrow(p);
  var id=p.actItem;
  if(!id||!p.bl[id]){toast('腰封已空 · 补给箱可补充');return}
@@ -12808,6 +12811,19 @@ function drawTank(e){
  var hurt=e.hurt>0?Math.abs(Math.sin(e.hurt*38))*.35:0,
   hits=e.armorHits||0,flame=hits>=2;
  if(tankArtOn()){drawTankSprite(e);return}
+ /* v1.2.20：我方坦克白色涂装 + 车尾引擎舱 UN 标识；敌方保持原土黄。 */
+ var un=!!e.side,
+  C_body=un?'#e8e6e0':'#7b735d', C_body2=un?'#d8d5cd':'#91856a',
+  C_skirt=un?'#c9c6be':'#5c5746', C_skirt2=un?'#b4b1a9':'#484437',
+  C_era=un?'#cfccc4':'#6b6350', C_engine=un?'#b9b6ae':'#464337',
+  C_turret=un?'#f2f0ea':'#9a8e72', C_turret2=un?'#dcd9d1':'#746b53',
+  C_track=un?'#6a6c68':'#22251f', C_wheel=un?'#8a8c88':'#4a4c40',
+  C_wheel2=un?'#555755':'#151713', C_gun=un?'#9a9c98':'#3d3f35',
+  C_gun2=un?'#d0d2ce':'#7a7358', C_gunEnd=un?'#7a7c78':'#292b25',
+  C_gunTip=un?'#e8eae6':'#c7b88e', C_mg=un?'#787a76':'#26281f',
+  C_mg2=un?'#9c9e9a':'#484b3a', C_mgBarrel=un?'#8a8c88':'#34372f',
+  C_mgBarrel2=un?'#c4c6c2':'#777257', C_mgEnd=un?'#6c6e6a':'#252721',
+  C_mgEnd2=un?'#5a5c58':'#1f211c', C_line=un?'#3a3c38':'#3d392c';
  ctx.save();
  ctx.fillStyle='rgba(0,0,0,.36)';ctx.beginPath();ctx.ellipse(e.x+5,e.y+7,58,36,0,0,TAU);ctx.fill();
  ctx.translate(e.x,e.y);ctx.rotate(e.a);
@@ -12816,52 +12832,61 @@ function drawTank(e){
  var side,ty,ti;
  for(side=-1;side<=1;side+=2){
   ty=side*27;
-  ctx.fillStyle='#22251f';ctx.fillRect(-45,ty-9,90,18);
-  ctx.fillStyle='#4a4c40';
+  ctx.fillStyle=C_track;ctx.fillRect(-45,ty-9,90,18);
+  ctx.fillStyle=C_wheel;
   for(ti=-41;ti<=41;ti+=8){ctx.fillRect(ti,ty-7.5,4.5,15)}
-  ctx.fillStyle='#151713';
+  ctx.fillStyle=C_wheel2;
   for(ti=-38;ti<=38;ti+=10){ctx.beginPath();ctx.arc(ti,ty,3.8,0,TAU);ctx.fill()}
   ctx.fillStyle='rgba(180,172,144,.24)';ctx.fillRect(-45,ty-9,90,2.4);
  }
  /* 车体 + 首上装甲 */
- ctx.fillStyle='#7b735d';ctx.strokeStyle='#3d392c';ctx.lineWidth=2;
+ ctx.fillStyle=C_body;ctx.strokeStyle=C_line;ctx.lineWidth=2;
  ctx.beginPath();
  ctx.moveTo(-42,-21);ctx.lineTo(31,-19);ctx.lineTo(46,0);ctx.lineTo(31,19);
  ctx.lineTo(-42,21);ctx.lineTo(-49,0);ctx.closePath();ctx.fill();ctx.stroke();
- ctx.fillStyle='#91856a';
+ ctx.fillStyle=C_body2;
  ctx.beginPath();ctx.moveTo(20,-17);ctx.lineTo(45,0);ctx.lineTo(20,17);ctx.lineTo(12,0);ctx.closePath();ctx.fill();
  ctx.strokeStyle='rgba(255,255,255,.14)';ctx.beginPath();ctx.moveTo(32,-16);ctx.lineTo(44,0);ctx.lineTo(32,16);ctx.stroke();
  /* 侧裙 */
- ctx.fillStyle='#5c5746';ctx.fillRect(-41,-23,72,4);ctx.fillRect(-41,19,72,4);
- ctx.fillStyle='#484437';ctx.fillRect(-41,-23,9,4);ctx.fillRect(-41,19,9,4);
+ ctx.fillStyle=C_skirt;ctx.fillRect(-41,-23,72,4);ctx.fillRect(-41,19,72,4);
+ ctx.fillStyle=C_skirt2;ctx.fillRect(-41,-23,9,4);ctx.fillRect(-41,19,9,4);
  /* 车体反应装甲块 */
  for(var bx=-30;bx<=16;bx+=13){
-  ctx.fillStyle='#6b6350';ctx.fillRect(bx,-14,10,7);ctx.fillRect(bx,7,10,7);
+  ctx.fillStyle=C_era;ctx.fillRect(bx,-14,10,7);ctx.fillRect(bx,7,10,7);
   ctx.fillStyle='rgba(255,255,255,.08)';ctx.fillRect(bx,-14,10,2)
  }
  /* 发动机舱格栅与排气 */
- ctx.fillStyle='#464337';ctx.fillRect(-44,-12,14,24);
+ ctx.fillStyle=C_engine;ctx.fillRect(-44,-12,14,24);
  ctx.strokeStyle='rgba(0,0,0,.55)';ctx.lineWidth=1;
  for(var ry=-9;ry<=9;ry+=4){ctx.beginPath();ctx.moveTo(-43,ry);ctx.lineTo(-31,ry);ctx.stroke()}
  ctx.fillStyle='#22241f';ctx.fillRect(-48,-7,5,14);
+ /* v1.2.20：车尾引擎舱上方 UN 标识（随车体朝向，黑色粗体） */
+ if(un){
+  ctx.save();
+  ctx.translate(-42,0);ctx.rotate(PI/2);
+  ctx.fillStyle='#15181a';ctx.textAlign='center';ctx.textBaseline='middle';
+  ctx.font='bold 15px Arial, "Arial Black", sans-serif';
+  ctx.fillText('UN',0,0);
+  ctx.restore();
+ }
  /* 炮塔 */
  ctx.save();ctx.rotate(e.ta-e.a);
- ctx.fillStyle='#9a8e72';ctx.strokeStyle='#46412f';ctx.lineWidth=2;
+ ctx.fillStyle=C_turret;ctx.strokeStyle=C_line;ctx.lineWidth=2;
  ctx.beginPath();
  ctx.moveTo(-17,-17);ctx.lineTo(13,-15);ctx.lineTo(25,-5);ctx.lineTo(25,5);
  ctx.lineTo(13,15);ctx.lineTo(-17,17);ctx.lineTo(-24,8);ctx.lineTo(-24,-8);
  ctx.closePath();ctx.fill();ctx.stroke();
- ctx.fillStyle='#746b53';
+ ctx.fillStyle=C_turret2;
  for(var ex=-14;ex<=8;ex+=8){ctx.fillRect(ex,-16,6,4);ctx.fillRect(ex,12,6,4)}
  ctx.fillStyle='#3a3e34';ctx.beginPath();ctx.arc(-8,-4,4.4,0,TAU);ctx.fill();
  ctx.fillStyle='#1e211d';ctx.beginPath();ctx.arc(-8,-4,2.1,0,TAU);ctx.fill();
  ctx.fillStyle='#b7a982';ctx.fillRect(-4,7,8,5);
  ctx.fillStyle='#2c2e27';ctx.fillRect(-22,-18,12,4);ctx.fillRect(-22,14,12,4);
  /* 主炮与热护套 */
- ctx.fillStyle='#3d3f35';ctx.fillRect(20,-4.5,56,9);
- ctx.fillStyle='#7a7358';ctx.fillRect(25,-5.5,46,2.4);
- ctx.fillStyle='#292b25';ctx.fillRect(72,-6.5,12,13);
- ctx.fillStyle='#c7b88e';ctx.fillRect(73,-5.5,3.5,11);
+ ctx.fillStyle=C_gun;ctx.fillRect(20,-4.5,56,9);
+ ctx.fillStyle=C_gun2;ctx.fillRect(25,-5.5,46,2.4);
+ ctx.fillStyle=C_gunEnd;ctx.fillRect(72,-6.5,12,13);
+ ctx.fillStyle=C_gunTip;ctx.fillRect(73,-5.5,3.5,11);
  /* 炮口焰 */
  if(e.tankFlash>0){
   var tf=clamp(e.tankFlash*4.2,0,1);
@@ -12877,14 +12902,14 @@ function drawTank(e){
  ctx.save();
  ctx.translate(-6,-6);
  ctx.rotate((e.mga==null?e.ta:e.mga)-e.ta);
- ctx.fillStyle='#26281f';ctx.beginPath();ctx.arc(0,0,9.5,0,TAU);ctx.fill();
- ctx.fillStyle='#484b3a';ctx.beginPath();ctx.arc(0,0,6.2,0,TAU);ctx.fill();
+ ctx.fillStyle=C_mg;ctx.beginPath();ctx.arc(0,0,9.5,0,TAU);ctx.fill();
+ ctx.fillStyle=C_mg2;ctx.beginPath();ctx.arc(0,0,6.2,0,TAU);ctx.fill();
  for(var ms=-1;ms<=1;ms+=2){
   var my=ms*7;
-  ctx.fillStyle='#34372f';ctx.fillRect(9,my-3.2,26,6.4);
-  ctx.fillStyle='#777257';ctx.fillRect(11,my-2.4,21,1.5);
-  ctx.fillStyle='#252721';ctx.fillRect(33,my-3.8,5,7.6);
-  ctx.fillStyle='#1f211c';ctx.fillRect(4,my-4.5,9,9);
+  ctx.fillStyle=C_mgBarrel;ctx.fillRect(9,my-3.2,26,6.4);
+  ctx.fillStyle=C_mgBarrel2;ctx.fillRect(11,my-2.4,21,1.5);
+  ctx.fillStyle=C_mgEnd;ctx.fillRect(33,my-3.8,5,7.6);
+  ctx.fillStyle=C_mgEnd2;ctx.fillRect(4,my-4.5,9,9);
   if(e.mgFlash>0){
    var mf=clamp(e.mgFlash*10,0,1);
    ctx.fillStyle='rgba(255,210,110,'+(mf*.95).toFixed(3)+')';
@@ -16784,6 +16809,18 @@ var PATCHES=[
    "坦克不再使用豹1A5 贴图：敌方坦克、我方支援坦克与残骸全部回滚为原先的矢量俯视建模（履带/楔形车体/独立炮塔/主炮/双联机枪）。",
    "坦克相关名称统一回滚：支援按钮、单位名、入场/击毁提示、战术平板标记与图例改为「主战坦克 / 我方主战坦克 / 敌方坦克 / 敌坦克」。",
    "主炮与机枪独立分向、装甲/移速/体积/数值、寻路与碰撞等玩法均保持不变。"
+  ]
+ }
+,
+ {
+  "v": "1.2.20",
+  "d": "2026-12-18",
+  "t": "坦克白色 UN 涂装 · 开发者无限拆弹币 · 扔雷换弹字幕",
+  "items": [
+   "我方支援坦克（含残骸）改为白色涂装，车尾引擎舱上方增加黑色粗体 UN 标识（随车体朝向）；敌方坦克保持原土黄色涂装。",
+   "已兑换开发者头衔的玩家进入 QTE 关卡时拆弹币自动补满，呼叫支援/战术烟幕/炮火打击不再因币不足受限。",
+   "玩家扔手雷、换弹时新增角色字幕（扔雷「手雷出去了——找掩体！」/「投掷！」；换弹「换弹——掩护我！」），字幕显示在底部字幕栏，不影响任何玩法判定。",
+   "其余玩法、数值与存档结构未改动。"
   ]
  }
 ];
