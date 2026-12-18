@@ -2042,7 +2042,7 @@ table.rt td:last-child{text-align:right;font-weight:600}
     <span class="chip"><b id="chipW">22</b> 把枪械</span>
     <span class="chip"><b id="chipR">14</b> 级军衔</span>
     <span class="chip">UN 维和</span>
-    <span class="chip cy" id="chipVer">V1.2.26</span>
+    <span class="chip cy" id="chipVer">V1.2.27</span>
   </div>
   <p class="bootLead">联合政府组建的 UNF（Unified Nations Force）全球快速反应部队，专门进入危机爆发的第一线：人质事件、城市失控、交通枢纽封锁、爆炸物威胁。你是一名刚完成选拔的 UNF 新兵，编入第 5 特遣队。完成任务、积累军功、晋升军衔，早日成为 UNF 特种作战分队的中坚力量。</p>
   <div class="bootDev">
@@ -4462,7 +4462,7 @@ function softSprite(g,x,y,w,h,t){
 
 /* SECTION: state */
 var RANGEMODE=0;   /* 1 = 训练场模式：枪械全开放、不计分 */
-var ST={scr:'menu',low:0,fx:'auto',aud:1,noui:0,vol:.7,gw:{},mst:{},unl:1,best:{},load:['hk416','g19'],sel:'hk416',lv:1,
+var ST={scr:'menu',low:0,fx:'auto',aud:1,noui:0,bw:1,vol:.7,gw:{},mst:{},unl:1,best:{},load:['hk416','g19'],sel:'hk416',lv:1,
  xp:0,xpm:0,legacyTk:0,pid:'',tw:0,tl:0,tk:0,lbapi:'',belt:null,dev:0,mail:null,
  storyDone:0,clr:null,heroLoad:null,rgLoad:null,mag:null,att:null,fm:null,cqb:0,t0:0,sv:0,pv:0,diff:1,dv3:0,
  gd:{muzzle:1,optic:1,grip:1,plate:1},ally:1,hint:1,hero:0,h2:0,hero2Load:null,duo:0,duoPend:0,op:'norm',
@@ -6065,7 +6065,7 @@ function vRing(x,y,r0,r1,life,col,wd){if(!G)return;
  VRING.push({x:x,y:y,r:r0,r1:r1,life:life,t:life,col:col||'255,206,150',w:wd||3});
  if(VRING.length>10)VRING.shift()}
 function updVfx(dt){var i;
- for(i=VDEC.length-1;i>=0;i--){VDEC[i].life-=dt;if(VDEC[i].life<=0)VDEC.splice(i,1)}
+ for(i=VDEC.length-1;i>=0;i--){VDEC[i].life-=dt;if(VDEC[i].life<=0){VDEC[i].life=0.01;}}   /* v1.2.27：血迹弹孔不消失 */
  for(i=VCAS.length-1;i>=0;i--){var c2=VCAS[i];c2.l-=dt;
   if(c2.l<=0){VCAS.splice(i,1);continue}
   c2.x+=c2.vx*dt;c2.y+=c2.vy*dt;c2.vx*=Math.pow(.03,dt);c2.vy*=Math.pow(.03,dt);c2.a+=c2.va*dt}
@@ -6077,13 +6077,15 @@ function drawVDecals(){if(!VFX.blood)vfxInit();var i,d,k,rad;
  for(i=0;i<VDEC.length;i++){d=VDEC[i];if(!vis(d.x,d.y,24))continue;
   k=Math.min(1,d.life/2.2);
   if(d.t==='blood'){rad=9+d.sd*7;
+   if(ST.bw)ctx.filter='none';   /* 血迹保持彩色 */
    ctx.globalAlpha=(.5+.3*Math.min(1,d.life/9))*k;
    ctx.drawImage(VFX.blood,d.x-rad,d.y-rad*.72,rad*2,rad*1.44);
   }else if(d.t==='hole'){
    ctx.globalAlpha=k;ctx.drawImage(VFX.hole,d.x-6,d.y-6,12,12);
   }else{
    ctx.globalAlpha=.8*k;ctx.drawImage(VFX.scorch,d.x-26,d.y-26,52,52)}
-  ctx.globalAlpha=1}}
+  ctx.globalAlpha=1}
+ if(ST.bw)ctx.filter='grayscale(1)'}
 function drawVCasings(){var i,c;
  for(i=0;i<VCAS.length;i++){c=VCAS[i];if(!vis(c.x,c.y,6))continue;
   ctx.save();ctx.translate(c.x,c.y);ctx.rotate(c.a);
@@ -12305,7 +12307,10 @@ function drawArtWorld(){
 function draw(){if(!G||!L)return;
  var kw=VW,kh=VH,i;
  ctx.setTransform(DPR,0,0,DPR,0,0);
+ ctx.filter='none';
  ctx.fillStyle='#04060a';ctx.fillRect(0,0,VW,VH);
+ /* v1.2.27：黑白模式——地图与所有模型整体去色，血迹/枪焰/爆炸等特效单独保持彩色 */
+ if(ST.bw){ctx.filter='grayscale(1)';}
  var ox=(Math.random()-.5)*shake,oy=(Math.random()-.5)*shake;
  ctx.save();
  var dz=worldZoom();
@@ -12362,9 +12367,9 @@ function draw(){if(!G||!L)return;
    if(e.tp==='tank'){if(vis(e.x,e.y,60))drawTankWreck(e);continue}
    /* 靶场靶标：击倒后永久躺在地上，不再 5 秒后消失（避免看起来像"刷新"） */
    if(L.cfg.exam||L.cfg.tgt){if(vis(e.x,e.y,e.r+10))drawFoe(e);continue}
-   if(e.dt<5&&vis(e.x,e.y,e.r+6)){
-    var al=Math.max(0,1-e.dt/5);
-    ctx.globalAlpha=al*.9;ctx.fillStyle='#33231f';
+   if(vis(e.x,e.y,e.r+6)){
+    /* v1.2.27：敌人尸体永久保留，不再 5 秒后消失 */
+    ctx.globalAlpha=.9;ctx.fillStyle='#33231f';
     ctx.beginPath();ctx.ellipse(e.x,e.y,e.r*1.05,e.r*.55,0,0,TAU);ctx.fill();ctx.globalAlpha=1}continue}
   if(!vis(e.x,e.y,e.r+10))continue;
   if(e.dormant)continue;
@@ -12449,15 +12454,15 @@ function draw(){if(!G||!L)return;
   var k=q.l/q.m;
   if(q.c==='s'){if(!VFX.smk)vfxInit();var rr2=q.r*(1.7-k);ctx.globalAlpha=k*.55;ctx.drawImage(VFX.smk,q.x-rr2,q.y-rr2,rr2*2,rr2*2);ctx.globalAlpha=1;
    }
-  else{ctx.globalAlpha=Math.min(1,k*1.7);ctx.fillStyle=q.c;
-   ctx.fillRect(q.x-q.r,q.y-q.r,q.r*2,q.r*2);ctx.globalAlpha=1}}
+  else{if(ST.bw)ctx.filter='none';ctx.globalAlpha=Math.min(1,k*1.7);ctx.fillStyle=q.c;
+   ctx.fillRect(q.x-q.r,q.y-q.r,q.r*2,q.r*2);ctx.globalAlpha=1;if(ST.bw)ctx.filter='grayscale(1)'}}
  if(G.p.aim&&G.phase==='live'){var w0=cur().w,lr=Math.min(w0.rn,5200),
   hd=rayHit(G.p.x,G.p.y,Math.cos(G.p.aa)*lr,Math.sin(G.p.aa)*lr);
   ctx.strokeStyle='rgba(210,60,50,.45)';ctx.lineWidth=1.2;
   ctx.beginPath();ctx.moveTo(G.p.x,G.p.y);
   ctx.lineTo(G.p.x+Math.cos(G.p.aa)*hd,G.p.y+Math.sin(G.p.aa)*hd);ctx.stroke()}
  ctx.restore();
- if(!ST.low&&L.cfg.dk>.05){lighting();drawLamps()}postFX();
+ if(!ST.low&&L.cfg.dk>.05){lighting();drawLamps()}ctx.filter='none';postFX();
  drawALRT();
  /* 投掷物：三种独立模型 + 引信环（不显示落点提示） */
  if(G.p.act){
@@ -12610,6 +12615,7 @@ function drawThrowModel(g,x,y,t,rot){
 /* v96：枪焰再收一档——只留枪口前一小簇火，光晕收成很淡的一圈，不再有"照亮半条街"的感觉 */
 function drawFlame(x,y,ang,cls,age,mw,fk){
  if(age<0||age>.085)return;if(!VFX.fl)vfxInit();
+ if(ST.bw)ctx.filter='none';   /* 枪焰保持彩色 */
  var size=(cls==='pistol'?9:(cls==='shotgun'?17:(cls==='sniper'?20:(cls==='launcher'?24:14))))*clamp(fk||1,.35,1.5);
  var fr=age<.028?0:(age<.052?1:2),sc=size/40;
  ctx.save();ctx.translate(x,y);ctx.rotate(ang);
@@ -12618,11 +12624,23 @@ function drawFlame(x,y,ang,cls,age,mw,fk){
  ctx.drawImage(VFX.fl[fr],mw-20*sc,-32*sc,96*sc,64*sc);
  ctx.restore();
  vLight(x+Math.cos(ang)*(mw+2),y+Math.sin(ang)*(mw+2),13+size*.6,.028,null,.24);
+ /* v1.2.27：室内开火枪焰闪光——照亮枪口周围环境 */
+ if(IND&&age<.06){
+  var _ix=x+Math.cos(ang)*(mw+4),_iy=y+Math.sin(ang)*(mw+4);
+  ctx.save();ctx.globalCompositeOperation='lighter';
+  var _gr=ctx.createRadialGradient(_ix,_iy,0,_ix,_iy,46+size*2.4);
+  _gr.addColorStop(0,'rgba(255,200,105,.50)');
+  _gr.addColorStop(.45,'rgba(255,160,60,.20)');
+  _gr.addColorStop(1,'rgba(255,140,40,0)');
+  ctx.fillStyle=_gr;ctx.fillRect(_ix-70,_iy-70,140,140);
+  ctx.restore();
+ }
  if(age<.024&&!ST.low&&pcount()<fxN()){
   var sp=smoke(x+Math.cos(ang)*(mw+8),y+Math.sin(ang)*(mw+8),1)}
-}
+ if(ST.bw)ctx.filter='grayscale(1)'}
 /* v94：爆炸火球 3 帧 + 叠加混合；数据在 explode() 里入列 */
 function drawBlasts(){if(!FXB.length)return;if(!VFX.fire)vfxInit();
+ if(ST.bw)ctx.filter='none';   /* 爆炸火球保持彩色 */
  for(var i=0;i<FXB.length;i++){var b=FXB[i],k=b.t/b.life;
   if(!vis(b.x,b.y,b.r*2))continue;
   var idx=k<.2?0:(k<.5?1:2),
@@ -12631,7 +12649,8 @@ function drawBlasts(){if(!FXB.length)return;if(!VFX.fire)vfxInit();
   if(idx===2){ctx.globalCompositeOperation='source-over';ctx.globalAlpha=(1-k)*.55}
   else{ctx.globalCompositeOperation='lighter';ctx.globalAlpha=1-k*.45}
   ctx.drawImage(VFX.fire[idx],b.x-sz,b.y-sz,sz*2,sz*2);
-  ctx.restore()}}
+  ctx.restore()}
+ if(ST.bw)ctx.filter='grayscale(1)'}
 /* v94：破门而入式视野遮挡——可见区 = 近身 360° 小圆 + 视野锥；锥外/墙后压暗。
    星形多边形：扇形 36 条 + 近身 48 条 + 锥内墙角/门框角点补射线，按位置/朝向/时间缓存。
    直接在主画布上用 evenodd 填充“多边形之外”，不建中间层、不做缩放合成，成本约 0.04ms/帧。
@@ -16905,6 +16924,20 @@ var PATCHES=[
    "游戏名改回「战术突袭」，英文名「RULES OF ENGAGEMENT（交战规则）」，网页标题、启动界面、片头片尾统一更新。",
    "启动界面保留 UNF 地球盾徽与「UN 维和」标签，致敬维和部队；副标题「RULES OF ENGAGEMENT · 交战规则」强化战术氛围。",
    "UNF 快反分队介绍文字完整保留。",
+   "其余玩法、数值与存档结构未改动。"
+  ]
+ }
+,
+ {
+  "v": "1.2.27",
+  "d": "2026-12-18",
+  "t": "黑白画面 · 特效彩色 · 尸体血迹常驻 · 室内枪焰闪光",
+  "items": [
+   "局内画面全部模型暂时改为黑白色（地图、士兵、坦克、枪械、建筑等整体去色）。",
+   "血迹、枪焰、爆炸火球与火花等特效保持彩色，不随黑白画面去色。",
+   "血迹与弹孔不再随时间消失，会一直保留在场景中。",
+   "敌人被击倒后会永久留下尸体，不再 5 秒后消失。",
+   "室内场景（公寓/商场/使馆/剧院）开火时新增枪焰闪光：枪口周围出现暖色光晕，照亮附近环境。",
    "其余玩法、数值与存档结构未改动。"
   ]
  }
