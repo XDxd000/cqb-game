@@ -2042,7 +2042,7 @@ table.rt td:last-child{text-align:right;font-weight:600}
     <span class="chip"><b id="chipW">22</b> 把枪械</span>
     <span class="chip"><b id="chipR">14</b> 级军衔</span>
     <span class="chip">UNF 快反</span>
-    <span class="chip cy" id="chipVer">V1.2.21</span>
+    <span class="chip cy" id="chipVer">V1.2.22</span>
   </div>
   <p class="bootLead">联合政府组建的 UNF（Unified Nations Force）全球快速反应部队，专门进入危机爆发的第一线：人质事件、城市失控、交通枢纽封锁、爆炸物威胁。你是一名刚完成选拔的 UNF 新兵，编入第 5 特遣队。完成任务、积累军功、晋升军衔，早日成为 UNF 特种作战分队的中坚力量。</p>
   <div class="bootDev">
@@ -11635,11 +11635,11 @@ function dmgSupport(e,b){
    if(e.lightHits>=4){dogDetonate(e,'命中 4 枪');}
    return
   }
- /* v99：自杀无人机不再按伤害结算，改成「被流弹打中 3 枪」就掉下来 */
+ /* v1.2.22：自杀无人机改为不可击落——被打中只冒火花、不累计击落，永远飞向目标自爆 */
  if(e.kind==='uav'){
-  e.uavHits=(e.uavHits||0)+1;e.hurt=.18;
+  e.hurt=.18;
   burst(e.x,e.y,ST.low?2:5,'#cfeeff',60,140);
-  if(e.uavHits<3)return;
+  return;
  }else{
   e.hp=(e.hp==null?18:e.hp)-Math.max(1,(b&&b.dm||8)*.8);
   e.hurt=.18;
@@ -16835,6 +16835,19 @@ var PATCHES=[
    "以上均为显示尺寸与落点微调，握把/枪托的属性数值、玩法与存档结构未改动。"
   ]
  }
+,
+ {
+  "v": "1.2.22",
+  "d": "2026-12-18",
+  "t": "无人机不可击落 · 枪托落点微调 · MP7 弹匣区分",
+  "items": [
+   "自杀式无人机改为不可击落：被子弹命中只冒火花，不再累计「命中 3 枪」掉落，会一直飞向目标自爆。",
+   "HK416、AX50、SCAR-H 的枪托改件安装位置略微左移；MP7 的枪托改件安装位置略微右移。",
+   "除 SCAR-H、HK416A5、MP7 外，其余枪的骨架式伸缩枪托安装位置统一下移。",
+   "MP7 弹匣做出容量区分：20 发弹匣在原厂模型基础上裁短，40 发弹匣保持完整模型。",
+   "以上为显示尺寸与落点微调，弹匣容量、枪托属性数值、玩法与存档结构未改动。"
+  ]
+ }
 ];
 function pushPatchMail(){
  /* v1.0.0：版本号改成三段式字符串后，不再用「数值大小」判断新旧，改用 PATCHES 下标；
@@ -18384,18 +18397,21 @@ var PSC={muz:1.10,optic:1.20,grip:1.40,stock:1.12};
    这里给它单独一个缩放系数，让它的占位和「战术轻型枪托」差不多 */
 var STKF={4:0.73};
 /* v1.2.6：个别枪的选装枪托整体放大（倍数）与下移（单位 u，正=下） */
-var STKGN={m870:2.2},STKDY={m870:1.8},STKDX={m870:-1.5};
+var STKGN={m870:2.2},STKDY={m870:1.8},STKDX={m870:-1.5,hk416:-1.5,ax50:-1.5,scarh:-1.5,mp7a2:1.5};
+ /* v1.2.22：骨架式伸缩枪托按枪下移（单位 u，正=下）；scar-h / HK416A5 / MP7 不参与 */
+ var STK_DY={stock_skeleton:1.2};
 /* v1.2.7：个别枪整枪缩放（枪体缩小，预览更协调） */
 /* v1.2.9：枪托裁切线只切开原厂枪托、不再切到后握把：HK416 0.71→0.75、AX50 0.78→0.835、M870 0.975→1.0；M870 枪托放大倍数 1.75→2.2 */
 var BODYSC={m870:0.9};
 (function(){var k,i,a;for(k in PSC){a=PPT[k];if(!a)continue;for(i in a){if(a[i].h!=null)a[i].h=+(a[i].h*PSC[k]).toFixed(2);
  if(a[i].w!=null)a[i].w=+(a[i].w*PSC[k]).toFixed(2)}}})();
 /* v1.1.6：每把枪「弹匣井」矩形（图片像素：x0,x1,井口y,弹匣底y），换弹匣时擦掉原厂弹匣再重画 */
-var MAGB={hk416:[420,522,124,288],scarh:[450,536,150,257],mp5:[262,378,142,348]};   /* v1.2.0：CS/LR4、QBU-191 不再换弹匣模型 */
+var MAGB={hk416:[420,522,124,288],scarh:[450,536,150,257],mp5:[262,378,142,348],mp7a2:[430,550,282,500]};   /* v1.2.0：CS/LR4、QBU-191 不再换弹匣模型 */
 var MAGA={hk416:{pc:30,a:{20:{k:'mag_hk416_20',w:1.00,h:.78,r:0}}},
  scarh:{pc:20,a:{}},
  mp5:{pc:30,a:{50:{k:'mag_mp550',w:1.34,h:1.02,r:0,ox:.22}}},
- qbu191:{pc:20,a:{}}};
+ qbu191:{pc:20,a:{}},
+ mp7a2:{pc:40,a:{}}};
 /* v1.1.9：个别枪的瞄具落点按实拍图微调（单位 u：负=朝枪口，正=朝枪托） */
 var OPTDX={qcw05:-6,qbz191:4,mp5:-3,qbs09:5.6};
 /* v1.1.11：个别枪的瞄具右端不许越过某个位置（05 式的照门就立在导轨中段，镜子不能压上去） */
@@ -18855,7 +18871,7 @@ function drawGunSide(w){
    else if(PH.mz)photoPart(PH.mz.k,PH.mz.h,'r',dx0,bore,.5);
    else if(PH.vec)mzBoost(dx0-.55*u,1);/* v1.2.4：助退器套在枪口上，盖住原厂消焰器 */
    /* 枪托：左端接在裁切缝上，右端为托底板 */
-   if(PH.st)photoPart(PH.st.k,stkH,'l',dx0+dwid+(STKDX[w.id]||0)*u,bore+(STKDY[w.id]||0)*u,PH.st.cy);
+   if(PH.st){var _skdy=(STK_DY[PH.st.k]&&!(w.id==='scarh'||w.id==='hk416'||w.id==='mp7a2'))?STK_DY[PH.st.k]:0;photoPart(PH.st.k,stkH,'l',dx0+dwid+(STKDX[w.id]||0)*u,bore+(STKDY[w.id]||0)*u+_skdy*u,PH.st.cy)}
    /* v1.1.10：8 发延长管：把照片里弹管中段的像素横向拉长接出一段，接缝用卡箍盖住 */
    if(PH.tube&&PH.tex){
     var tb2=PH.tube,tbx=Math.max(PH.sx0Pct+.9,tb2.x)*u+x0,tbl=PH.tex*u,tbx0=tbx-tbl,
