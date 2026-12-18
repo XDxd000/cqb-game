@@ -2042,7 +2042,7 @@ table.rt td:last-child{text-align:right;font-weight:600}
     <span class="chip"><b id="chipW">22</b> 把枪械</span>
     <span class="chip"><b id="chipR">14</b> 级军衔</span>
     <span class="chip">UNF 快反</span>
-    <span class="chip cy" id="chipVer">V1.2.20</span>
+    <span class="chip cy" id="chipVer">V1.2.21</span>
   </div>
   <p class="bootLead">联合政府组建的 UNF（Unified Nations Force）全球快速反应部队，专门进入危机爆发的第一线：人质事件、城市失控、交通枢纽封锁、爆炸物威胁。你是一名刚完成选拔的 UNF 新兵，编入第 5 特遣队。完成任务、积累军功、晋升军衔，早日成为 UNF 特种作战分队的中坚力量。</p>
   <div class="bootDev">
@@ -7602,7 +7602,7 @@ function swGun(i){var p=G.p;if(!p||i===p.wi||p.sw>0||i<0||i>=p.guns.length)retur
 var SHELL_RL=.5;
 function isShellGun(w){return !!(w&&w.cls==='shotgun')}
 function tryReload(){var p=G.p;if(!p||p.rl>0||p.shell)return;var g=cur();
- if(g&&g.am<g.w.cap&&g.res>0)say('你','换弹——掩护我！','#a8dcff');
+ if(g&&g.am<g.w.cap&&g.res>0)say('你','换弹！','#a8dcff');
  tutEv('reload');   /* 按了就算完成教学步骤，弹匣满时也生效 */
  p.burstN=0;
  if(g.am>=g.w.cap||g.res<=0)return;
@@ -7927,7 +7927,7 @@ function throwTarget(){
  return {x:p.x+ux*dist,y:p.y+uy*dist,dist:dist,raw:Math.max(24,raw),ux:ux,uy:uy}}
 function throwG(fuse){
  var p=G.p;if(!p||G.phase!=='live'||p.act)return;
- if(Math.random()<.5)say('你','手雷出去了——找掩体！','#c3a2f3');else say('你','投掷！','#c3a2f3');
+ say('你','投掷！','#c3a2f3');
  if(!p.actItem||!p.bl[p.actItem])p.actItem=firstThrow(p);
  var id=p.actItem;
  if(!id||!p.bl[id]){toast('腰封已空 · 补给箱可补充');return}
@@ -16823,6 +16823,18 @@ var PATCHES=[
    "其余玩法、数值与存档结构未改动。"
   ]
  }
+,
+ {
+  "v": "1.2.21",
+  "d": "2026-12-18",
+  "t": "握把/枪托落点微调 · 投掷与换弹字幕简化",
+  "items": [
+   "05 式微声冲锋枪：除斜角握把外，垂直握把、阻手器、斜向前握把、激光一体式握把显示尺寸大幅增大；MP7 冲锋枪：垂直握把、斜向前握把、激光一体式握把大幅增大。",
+   "CS/LR4 狙击枪握把整体大幅左移；M870 泵动霰弹枪后托安装位置略微左移。",
+   "投掷字幕统一为「投掷！」（手雷与震撼弹共用）；换弹字幕改为「换弹！」。",
+   "以上均为显示尺寸与落点微调，握把/枪托的属性数值、玩法与存档结构未改动。"
+  ]
+ }
 ];
 function pushPatchMail(){
  /* v1.0.0：版本号改成三段式字符串后，不再用「数值大小」判断新旧，改用 PATCHES 下标；
@@ -18372,7 +18384,7 @@ var PSC={muz:1.10,optic:1.20,grip:1.40,stock:1.12};
    这里给它单独一个缩放系数，让它的占位和「战术轻型枪托」差不多 */
 var STKF={4:0.73};
 /* v1.2.6：个别枪的选装枪托整体放大（倍数）与下移（单位 u，正=下） */
-var STKGN={m870:2.2},STKDY={m870:1.8};
+var STKGN={m870:2.2},STKDY={m870:1.8},STKDX={m870:-1.5};
 /* v1.2.7：个别枪整枪缩放（枪体缩小，预览更协调） */
 /* v1.2.9：枪托裁切线只切开原厂枪托、不再切到后握把：HK416 0.71→0.75、AX50 0.78→0.835、M870 0.975→1.0；M870 枪托放大倍数 1.75→2.2 */
 var BODYSC={m870:0.9};
@@ -18397,9 +18409,11 @@ var OPTY={qbs09:-1.2};
 /* v1.2.4：个别枪的个别瞄具要单独挪（枪: {瞄具序号: 偏移 u}）——HK416 的 4 倍镜会压到照门 */
 var OPTO={hk416:{3:-3.4}};
 /* v1.2.0：握把落点整体右移 1.6u，个别枪反向覆盖 */
-var GRDX={mp7a2:-1.6,qcw05:-1.6,qbs09:10.5},GRD_DEF=1.6;
+var GRDX={mp7a2:-1.6,qcw05:-1.6,qbs09:10.5,cslr4:-8},GRD_DEF=1.6;
 /* v1.2.9：05 式所有握把的夹具中心相对贴图几何中心的偏差（单位 u），让夹具正中落在下导轨中点 */
-var GRJP={qcw05:{1:-0.053,2:0.097,3:-0.061,4:0.063,5:-0.644}};  /* v1.2.6：QBS-09 握把右移到护木中段（0.195→0.30） */
+var GRJP={qcw05:{1:-0.053,2:0.097,3:-0.061,4:0.063,5:-0.644}};
+ /* v1.2.21：按枪单独放大握把显示尺寸（倍数，仅显示不改数值）——05 式除斜角握把外全部、MP7 垂直/斜向前/激光一体 */
+ var GRPSC={qcw05:{1:1.6,3:1.6,4:1.6,5:1.6},mp7a2:{1:1.5,4:1.5,5:1.5}};  /* v1.2.6：QBS-09 握把右移到护木中段（0.195→0.30） */
 /* v1.1.10：霰弹枪管式弹仓前端（图片百分比）与「8 发延长管」长度（单位 u）
    x/y/r：弹管前端 x、管中心 y、管半径；len：延长长度；bot：枪管下沿（画卡箍用） */
 var TUBE={m870:{x:15.5,sy0:28.8,sy1:38.6,sx:22,sw:3.0,len:6.5,bot:19.8},
@@ -18841,7 +18855,7 @@ function drawGunSide(w){
    else if(PH.mz)photoPart(PH.mz.k,PH.mz.h,'r',dx0,bore,.5);
    else if(PH.vec)mzBoost(dx0-.55*u,1);/* v1.2.4：助退器套在枪口上，盖住原厂消焰器 */
    /* 枪托：左端接在裁切缝上，右端为托底板 */
-   if(PH.st)photoPart(PH.st.k,stkH,'l',dx0+dwid,bore+(STKDY[w.id]||0)*u,PH.st.cy);
+   if(PH.st)photoPart(PH.st.k,stkH,'l',dx0+dwid+(STKDX[w.id]||0)*u,bore+(STKDY[w.id]||0)*u,PH.st.cy);
    /* v1.1.10：8 发延长管：把照片里弹管中段的像素横向拉长接出一段，接缝用卡箍盖住 */
    if(PH.tube&&PH.tex){
     var tb2=PH.tube,tbx=Math.max(PH.sx0Pct+.9,tb2.x)*u+x0,tbl=PH.tex*u,tbx0=tbx-tbl,
@@ -18962,7 +18976,9 @@ function drawGunSide(w){
  /* ===== 前握把：垂直 / 斜角 / 阻手器 / 斜向前 / 激光一体 ===== */
  if(gp&&A.grip){
   var gx=A.grip[0]+((GRJP[w.id]&&GRJP[w.id][gp])||0)*u,gy=A.grip[1];
-  if(PPT.grip[gp]&&partDraw(g,PPT.grip[gp],gx,gy,u)){}else{
+  var gpdef=PPT.grip[gp],gpsc=(GRPSC[w.id]&&GRPSC[w.id][gp])||1;
+  if(gpsc!==1&&gpdef){gpdef={k:gpdef.k,dx:gpdef.dx,dy:gpdef.dy,flip:gpdef.flip,mode:gpdef.mode,h:gpdef.h*gpsc}}
+  if(gpdef&&partDraw(g,gpdef,gx,gy,u)){}else{
   if(gp===1)solid(gx,gy,3*u,7.4*u,POLY,1.1*u);
   else if(gp===2){g.save();g.translate(gx,gy);g.rotate(.6);solid(0,0,2.8*u,6.6*u,POLY,1.1*u);g.restore()}
   else if(gp===3){solid(gx-1*u,gy,7.4*u,1.9*u,POLY,.8*u);solid(gx+5*u,gy,.9*u,6.8*u,POLY,.5*u)}
