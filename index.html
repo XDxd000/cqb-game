@@ -2060,7 +2060,7 @@ table.rt td:last-child{text-align:right;font-weight:600}
     <span class="chip"><b id="chipW">22</b> 把枪械</span>
     <span class="chip"><b id="chipR">14</b> 级军衔</span>
     <span class="chip">UN 维和</span>
-    <span class="chip cy" id="chipVer">V1.2.46</span>
+    <span class="chip cy" id="chipVer">V1.2.47</span>
   </div>
   <p class="bootLead">联合政府组建的 UNF（Unified Nations Force）全球快速反应部队，专门进入危机爆发的第一线：人质事件、城市失控、交通枢纽封锁、爆炸物威胁。你是一名刚完成选拔的 UNF 新兵，编入第 5 特遣队。完成任务、积累军功、晋升军衔，早日成为 UNF 特种作战分队的中坚力量。</p>
   <div class="bootDev">
@@ -5815,18 +5815,21 @@ var snd={
  /* v125：换弹动作床——按真实换弹时长铺满开始与完成之间的空档 */
  rlBed:function(cls,T,pan){rlBedMk(cls,T,pan||0)},
  /* v145：步枪换弹实录采样 */
- rfl:function(rate){
+ rfl:function(rate,off){
   if(!AC||!ST.aud)return 0;
   if(!RFL_B){loadRfl();return 0}
   try{
    if(RFLV){try{RFLV.stop()}catch(e){}RFLV=null}
    var s=AC.createBufferSource(),g=AC.createGain();
    s.buffer=RFL_B;
-   if(rate>0)s.playbackRate.value=clamp(rate,.55,1.6);   /* v1.2.0：放宽到 0.55~1.6 以匹配换弹时长 */
+   /* v1.2.0：放宽到 0.55~1.6 以匹配换弹时长；v1.2.47：快速换弹整体加速时速率可到约 3×（按加速后时间轴重算），off=从采样第几秒接上 */
+   if(rate>0)s.playbackRate.value=clamp(rate,.50,3.0);
    g.gain.value=.160;   /* v149：0.068 ÷ 实测 0.686，压缩器后微调 */
    s.connect(g);auBus(g,0,.12);
    s.onended=function(){if(RFLV===s)RFLV=null};
-   RFLV=s;s.start();return 1
+   RFLV=s;
+   if(off>0)s.start(0,clamp(off,0,Math.max(0,RFL_B.duration-.02)));else s.start();
+   return 1
   }catch(e){return 0}
  },
  rflStop:function(){if(RFLV){try{RFLV.stop()}catch(e){}RFLV=null}},
@@ -7698,7 +7701,13 @@ function tryReload(isKey){var p=G.p;if(!p)return;var g=cur(),now=G.t||0;
     剩余换弹时间 ×0.62；完成后丢弃原弹匣剩余子弹，改为从备弹取一整个满弹匣（需备弹 ≥ 1 个满弹匣；空弹匣时无余弹可丢，不受此限）。 */
  if(dbl&&p.rl>0&&!p.shell&&!p.quickRl&&!isShellGun(g.w)){
   if(RANGEMODE||g.res>=g.w.cap||g.am<=0){
-   var lost=g.am;p.quickRl=1;p.rl=Math.max(.08,p.rl*QUICK_RL_K);
+   var lost=g.am,rlOld=p.rl;p.quickRl=1;p.rl=Math.max(.08,rlOld*QUICK_RL_K);
+   /* v1.2.47：快速换弹时整段换弹音效一起加速——按加速后的总时间轴重算实录采样速率与起始偏移
+      （rate=采样时长/总时长，off=已过时间×rate），让开场/拔匣/上匣/拍实整段在换完那一刻收尾；
+      采样未就绪退回的合成动作床则按新的剩余时长重排。 */
+   var elapsed=Math.max(0,now-(p.rlT==null?now:p.rlT)),totQ=Math.max(.08,elapsed+p.rl);
+   if(p.rflS&&RFL_B){var qr=RFL_B.duration/totQ;snd.rfl(qr,elapsed*qr)}
+   else if(!isShellGun(g.w)){snd.rlBedStop();snd.rlBed('rifle',p.rl)}
    toast(lost>0?('快速换弹 · 丢弃原弹匣 '+lost+' 发'):'快速换弹！',2200);
    updGun();return}
   p.rTap=-1;toast('备弹不足一满匣 · 无法快速换弹',1800);return}
@@ -7710,7 +7719,7 @@ function tryReload(isKey){var p=G.p;if(!p)return;var g=cur(),now=G.t||0;
  /* v142：霰弹枪的塞弹声改由装填循环在“真正进弹”的那一刻触发，
     避免按 R 的瞬间先响一声、0.5 秒后才实际装进第一发。 */
  if(isShellGun(g.w)){p.shell=1;p.shellT=0;p.quickRl=0;updGun();tutEv('reload');return}
- p.rl=g.w.rl*(p.relK||1);p.quickRl=0;
+ p.rl=g.w.rl*(p.relK||1);p.rlT=now;p.quickRl=0;   /* v1.2.47：rlT 记换弹起始时刻，供快速换弹重算音效时间轴 */
  p.rflS=0;p.snlS=0;p.snl2=0;p.smgS=0;p.smg2=0;p.pstN=0;p.smgN=0;
  /* v145：步枪用 3~5 秒实录采样；v146：狙击枪用 4~5 秒实录采样（按下 + 拍实两次）；
     采样未就绪时退回原来的两段合成声 + 动作床 */
@@ -17389,6 +17398,15 @@ var PATCHES=[
    "连续投掷：投掷物改为多枚同时在飞（独立对象队列），上一枚还没爆炸时可以立刻投下一枚；腰封里还有投掷物时投出后自动握好下一枚，按住开火→松手即可连续扔，按 B 可随时收起回枪。",
    "现实难度恢复「据枪时保留红色准线」：腰射不显示准星，仅按住据枪时显示红色准线；常规白色准星仍然删除。",
    "双击 R 快速换弹与 U 键无 UI 模式写入按键教学与设置：新兵训练步骤与按键总览、作战手册、暂停/底部按键提示、设置页、键位设置列表与固定键说明均已补充。",
+   "其余玩法、数值与存档结构未改动。"
+  ]
+ },
+ {
+  "v": "1.2.47",
+  "d": "2026-12-19",
+  "t": "快速换弹时换弹音效整体加速",
+  "items": [
+   "双击 R 触发快速换弹时，换弹音效不再是原来的速度硬切：换弹实录采样会按加速后的总时间轴重算播放速率并从对应进度接上（拔匣、上匣、拍实整段一起加快），在换弹完成那一刻正好收尾；采样未就绪时的合成动作床也按新的剩余时长重排。",
    "其余玩法、数值与存档结构未改动。"
   ]
  }
