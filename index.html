@@ -2060,7 +2060,7 @@ table.rt td:last-child{text-align:right;font-weight:600}
     <span class="chip"><b id="chipW">22</b> 把枪械</span>
     <span class="chip"><b id="chipR">14</b> 级军衔</span>
     <span class="chip">UN 维和</span>
-    <span class="chip cy" id="chipVer">V1.2.39</span>
+    <span class="chip cy" id="chipVer">V1.2.40</span>
   </div>
   <p class="bootLead">联合政府组建的 UNF（Unified Nations Force）全球快速反应部队，专门进入危机爆发的第一线：人质事件、城市失控、交通枢纽封锁、爆炸物威胁。你是一名刚完成选拔的 UNF 新兵，编入第 5 特遣队。完成任务、积累军功、晋升军衔，早日成为 UNF 特种作战分队的中坚力量。</p>
   <div class="bootDev">
@@ -7723,6 +7723,14 @@ function shotSpread(w,p,fm){
  var clsF=w.cls==='rifle'?1.18:(w.cls==='smg'?1.16:(w.cls==='pistol'?1.15:1));   /* v174：单发精度中幅削弱 */
  var adsF=(ads&&w.cls==='rifle'&&w.id!=='scarh')?1.15:1;   /* v176：步枪据枪散布中幅增大，SCAR-H 不变 */
  return w.sp*clsF*adsF*aimF*moveF*modeF*heat*hip*opAim*auto*hipPenalty*stunF*(fx.spr||1)*rcK*(sprF?2.8:1)}
+/* v1.2.40：霰弹弹团半径——战地式霰弹的「弹群整体大小」只由枪械数值决定：
+   基础散布 sp × 改件散布 spr × 后坐控制 rcK（rcEff = 枪械 rc × 改件 rec，均属枪械数值）。
+   刻意不含移动/据枪/疾跑/后坐累积/眩晕/未据枪惩罚等玩家状态因子，
+   即弹团大小只随枪械与其改件等比变化，不随玩家实时状态变化。
+   .34 为调校系数，使新弹团接近旧版「站定据枪」的视野手感。 */
+function pelletCluster(w){
+ var fx=attFx(),rcK=clamp(rcEff(w),.40,1.30);
+ return w.sp*.34*(fx.spr||1)*rcK}
 /* v88：枪口出膛点。
    旧逻辑只看「身体中心 + 18px」那一点是否在墙里：墙体比枪管还薄时，那个点已经落到墙的
    另一侧，在墙后是空的，于是子弹直接在墙后出生——贴掩体开枪就能把子弹送过墙。
@@ -7772,8 +7780,19 @@ function fire(){var p=G.p;if(!p||G.phase!=='live'||G.over||G.qte)return;
  var i,n=w1.pl||1,spd=w1.bs*2.1;
  /* v154：霰弹枪不再穿透——同一发弹丸命中第一名敌人后，其余弹丸不再伤到后面的敌人 */
  var shotBlast=(w1.cls==='shotgun')?{tgt:null}:null;
- /* v105：连射只放大随机散布（sp2 随扫射累积变宽），不再把整串子弹往同一个方向推 */
- for(i=0;i<n;i++){var a=base+(Math.random()-.5)*rk*.55+(Math.random()+Math.random()-1)*sp2,b=gpb();
+ /* v1.2.40：战地式霰弹散布——
+    sgOff = 本发弹型：n 颗弹丸在弹团内的相对角度偏移，等间隔圆周点经正弦投影得到
+            （中心略密、边缘疏，接近真实霰弹弹型）；一次开火生成后本发内固定不变，
+            随机相位 ph 让每发的弹型都不同（发间重随）。
+    弹团半径只取 pelletCluster(w1)——纯枪械数值，不随玩家移动/据枪/后坐/眩晕变化。
+    弹团整体朝向仍为 base（=p.aa，含准星与后坐上跳），即整团随准星移动、逐发上跳。 */
+ var sgOff=null;
+ if(w1.cls==='shotgun'){
+  var cl=pelletCluster(w1),ph=Math.random()*TAU;sgOff=[];
+  for(i=0;i<n;i++)sgOff.push(Math.sin(ph+i*TAU/n)*cl)}
+ /* v105：连射只放大随机散布（sp2 随扫射累积变宽），不再把整串子弹往同一个方向推；
+    v1.2.40：霰弹枪改用固定弹型 + 整体朝向，不再逐弹独立掷随机散布。 */
+ for(i=0;i<n;i++){var a=sgOff?(base+sgOff[i]):(base+(Math.random()-.5)*rk*.55+(Math.random()+Math.random()-1)*sp2),b=gpb();
   /* v88：出膛点由 muzzlePt 沿射线钳制，下面的 freeAt 只是最后兜底。
      贴掩体时枪管不会再伸到墙的另一侧，子弹第一步就会撞墙。 */
   var mz=muzzlePt(p.x,p.y,base,18),mx=mz.x,my=mz.y;
@@ -8689,7 +8708,7 @@ function foeShoot(e,p){
  b.a=1;b.x=mz.x;b.y=mz.y;
  b.vx=Math.cos(a)*vv;b.vy=Math.sin(a)*vv;
  b.lm=Math.max(.35,(w.rn||2000)/vv);b.tm=0;b.own=0;
- b.dm=foeDamage(e,w,L.cfg);b.pen=0;b.wp=w;b.armorDmg=(e.tp==='boss'?2:1);b.at=0;b.tank=0;b.mg=0;b.srcArmor=0;b.sup=0;
+ b.dm=foeDamage(e,w,L.cfg);b.pen=0;b.wp=w;b.armorDmg=(e.tp==='boss'||e.tp==='sniper'?2:1);b.at=0;b.tank=0;b.mg=0;b.srcArmor=0;b.sup=0;
  G.nc=0;
  if(G.t-(G._efS||-9)>.028){G._efS=G.t;
   snd.fire(w,clamp(1-Math.hypot(e.x-p.x,e.y-p.y)/1250,0,1),sndPan(e.x))}
@@ -17170,6 +17189,17 @@ var PATCHES=[
    "受击屏幕反馈区分护甲与体力：有护甲被打中扣护甲值时屏幕周边闪白一下；护甲耗尽后被打中扣血时屏幕周边闪红一下。致命/爆炸等场景仍为红光。",
    "剧院毒气释放后改为每 3 秒随机倒下一名未解救的人质（原 15 秒）；人质因毒气死亡不再发出惨叫与警告字幕，处决字幕保留。",
    "删除撤离点的「请示 · 人质处置」面板与一键携带／放弃人质（−260）选项：玩家必须亲自按 F 逐个解救并带领人质到撤离点，楼内还有未解救人质时不予放行。",
+   "其余玩法、数值与存档结构未改动。"
+  ]
+ },
+ {
+  "v": "1.2.40",
+  "d": "2026-12-19",
+  "t": "霰弹战地式散布 · 狙击兵双格伤害",
+  "items": [
+   "霰弹枪散布改为《战地》式弹群机制：同一次开火内弹丸的相对角度固定为一个弹型（等间隔圆周点正弦投影，中心略密），下一发随机换一个弹型；弹团整体朝向仍跟随准星与后坐上跳。",
+   "弹团大小只随枪械数值（基础散布 × 改件散布 × 后坐控制）等比缩放，不再随移动／据枪／疾跑／后坐累积／眩晕等玩家实时状态变化；其他枪械散布机制完全不变。",
+   "敌人狙击兵子弹的实际扣减从 1 格改为 2 格护甲／血量（先扣插板，溢出扣体力），其他兵种不变。",
    "其余玩法、数值与存档结构未改动。"
   ]
  }
