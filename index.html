@@ -2060,7 +2060,7 @@ table.rt td:last-child{text-align:right;font-weight:600}
     <span class="chip"><b id="chipW">22</b> 把枪械</span>
     <span class="chip"><b id="chipR">14</b> 级军衔</span>
     <span class="chip">UN 维和</span>
-    <span class="chip cy" id="chipVer">V1.2.47</span>
+    <span class="chip cy" id="chipVer">V1.2.48</span>
   </div>
   <p class="bootLead">联合政府组建的 UNF（Unified Nations Force）全球快速反应部队，专门进入危机爆发的第一线：人质事件、城市失控、交通枢纽封锁、爆炸物威胁。你是一名刚完成选拔的 UNF 新兵，编入第 5 特遣队。完成任务、积累军功、晋升军衔，早日成为 UNF 特种作战分队的中坚力量。</p>
   <div class="bootDev">
@@ -6032,8 +6032,8 @@ function vfxInit(){
  gg2.fillStyle=g2;gg2.fillRect(0,0,128,128);VFX.glow=gw;
  var bw=D.createElement('canvas');bw.width=bw.height=48;
  var bg2=bw.getContext('2d'),b2=bg2.createRadialGradient(24,24,1,24,24,23);
- b2.addColorStop(0,'rgba(96,24,18,1)');b2.addColorStop(.62,'rgba(78,19,15,.85)');
- b2.addColorStop(1,'rgba(60,14,11,0)');
+ b2.addColorStop(0,'rgba(150,26,18,1)');b2.addColorStop(.58,'rgba(120,20,14,.94)');   /* v1.2.48：血迹提亮，更明显 */
+ b2.addColorStop(1,'rgba(82,14,11,0)');
  bg2.fillStyle=b2;bg2.fillRect(0,0,48,48);VFX.blood=bw;
  var hw2=D.createElement('canvas');hw2.width=hw2.height=16;
  var hg2=hw2.getContext('2d');
@@ -6088,11 +6088,18 @@ function vfxInit(){
 function vLight(x,y,r,life,col,al){if(!G)return;
  VLZ.push({x:x,y:y,r:r,life:life,t:life,col:col||'255,214,150',a:al||.5});
  if(VLZ.length>10)VLZ.shift()}
-function vDecal(x,y,type){if(!G)return;
- VDEC.push({x:x,y:y,t:type,sd:Math.random(),life:type==='blood'?26:(type==='hole'?20:16)});
- if(VDEC.length>120)VDEC.shift()}
+function vDecal(x,y,type,sc){if(!G)return;
+ VDEC.push({x:x,y:y,t:type,sd:Math.random(),sc:sc||1,life:type==='blood'?26:(type==='hole'?20:16)});
+ if(VDEC.length>240)VDEC.shift()}   /* v1.2.48：上限 120→240，配合更大的血迹 */
+function paintCasing(c,g){g.save();g.translate(c.x,c.y);g.rotate(c.a);
+ g.fillStyle='rgba(0,0,0,.22)';g.fillRect(-c.sz/2+.5,-.4,c.sz,1.2);
+ g.fillStyle='#c7a24e';g.fillRect(-c.sz/2,-.55,c.sz,1.1);
+ g.fillStyle='#f2e0a8';g.fillRect(-c.sz/2,-.55,c.sz*.45,.5);
+ g.restore()}
+/* v1.2.48：弹壳落定后直接烘进地图底图 L.base 永久保留：不随时间消失、不占每帧绘制、不占用上限 */
+function bakeCasing(c){if(!L||!L.base||!L.base.getContext)return;try{paintCasing(c,L.base.getContext('2d'))}catch(e){}}
 function vCasing(x,y,a,w){if(!G)return;
- if(VCAS.length>80)VCAS.shift();
+ if(VCAS.length>120)bakeCasing(VCAS.shift());
  var dir=a+(Math.random()<.5?1:-1)*Math.PI/2,sp=42+Math.random()*38;
  VCAS.push({x:x,y:y,vx:Math.cos(dir)*sp-Math.cos(a)*20,vy:Math.sin(dir)*sp-Math.sin(a)*20,
   a:Math.random()*TAU,va:(Math.random()-.5)*16,l:2.6,sz:w.cls==='shotgun'?2.8:1.8})}
@@ -6100,9 +6107,9 @@ function vRing(x,y,r0,r1,life,col,wd){if(!G)return;
  VRING.push({x:x,y:y,r:r0,r1:r1,life:life,t:life,col:col||'255,206,150',w:wd||3});
  if(VRING.length>10)VRING.shift()}
 function updVfx(dt){var i;
- for(i=VDEC.length-1;i>=0;i--){VDEC[i].life-=dt;if(VDEC[i].life<=0){VDEC[i].life=0.01;}}   /* v1.2.27：血迹弹孔不消失 */
+ /* v1.2.48：血迹/弹孔/焦痕永久保留（不再随时长淡出，之前 life 归零后 alpha 也趋近 0） */
  for(i=VCAS.length-1;i>=0;i--){var c2=VCAS[i];c2.l-=dt;
-  if(c2.l<=0){VCAS.splice(i,1);continue}
+  if(c2.l<=0){bakeCasing(c2);VCAS.splice(i,1);continue}   /* v1.2.48：落定后烘进底图，弹壳永不消失 */
   c2.x+=c2.vx*dt;c2.y+=c2.vy*dt;c2.vx*=Math.pow(.03,dt);c2.vy*=Math.pow(.03,dt);c2.a+=c2.va*dt}
  for(i=VRING.length-1;i>=0;i--){VRING[i].t-=dt;if(VRING[i].t<=0)VRING.splice(i,1)}
  for(i=VLZ.length-1;i>=0;i--){var l2=VLZ[i];l2.t-=dt;if(l2.t<=0)VLZ.splice(i,1)}
@@ -6111,9 +6118,9 @@ function updVfx(dt){var i;
 function drawVDecals(){if(!VFX.blood)vfxInit();var i,d,k,rad;
  for(i=0;i<VDEC.length;i++){d=VDEC[i];if(!vis(d.x,d.y,24))continue;
   k=Math.min(1,d.life/2.2);
-  if(d.t==='blood'){rad=9+d.sd*7;
+  if(d.t==='blood'){rad=(13+d.sd*11)*(d.sc||1);   /* v1.2.48：血迹半径 9~16 → 13~24（击杀大血泊 ×1.6），更明显 */
    if(ST.bw)ctx.filter='none';   /* 血迹保持彩色 */
-   ctx.globalAlpha=(.5+.3*Math.min(1,d.life/9))*k;
+   ctx.globalAlpha=.92*k;
    ctx.drawImage(VFX.blood,d.x-rad,d.y-rad*.72,rad*2,rad*1.44);
   }else if(d.t==='hole'){
    ctx.globalAlpha=k;ctx.drawImage(VFX.hole,d.x-6,d.y-6,12,12);
@@ -6122,12 +6129,7 @@ function drawVDecals(){if(!VFX.blood)vfxInit();var i,d,k,rad;
   ctx.globalAlpha=1}
  if(ST.bw)ctx.filter='grayscale(1)'}
 function drawVCasings(){var i,c;
- for(i=0;i<VCAS.length;i++){c=VCAS[i];if(!vis(c.x,c.y,6))continue;
-  ctx.save();ctx.translate(c.x,c.y);ctx.rotate(c.a);
-  ctx.fillStyle='rgba(0,0,0,.22)';ctx.fillRect(-c.sz/2+.5,-.4,c.sz,1.2);
-  ctx.fillStyle='#c7a24e';ctx.fillRect(-c.sz/2,-.55,c.sz,1.1);
-  ctx.fillStyle='#f2e0a8';ctx.fillRect(-c.sz/2,-.55,c.sz*.45,.5);
-  ctx.restore()}}
+ for(i=0;i<VCAS.length;i++){c=VCAS[i];if(!vis(c.x,c.y,6))continue;paintCasing(c,ctx)}}
 function drawVRings(){var i,r,k,e,rr;
  for(i=0;i<VRING.length;i++){r=VRING[i];k=1-r.t/r.life;e=1-(1-k)*(1-k);
   rr=r.r+(r.r1-r.r)*e;
@@ -8458,6 +8460,7 @@ function hitEnemy(e,dm,head,wp,src,quiet){if(e.dead)return;
  else e.hp-=dm;
  markHit(0);if(e.tp!=='tank'){vDecal(e.x+(Math.random()-.5)*10,e.y+(Math.random()-.5)*10,'blood');if(!ST.low)burst(e.x,e.y,2,'#8c2f24',60,220)}
  if(e.hp<=0){neutralized(e);markKill();
+  if(e.tp!=='tank')vDecal(e.x+(Math.random()-.5)*6,e.y+2,'blood',1.6);   /* v1.2.48：倒地处额外一大滩血泊 */
   if(G.tut&&TUT.on&&!TUT.done){TUT.kTotal++;if(e.fight)TUT.simKills++;tutCheck()}
   var isTg=!!(L.cfg.exam||L.cfg.tgt),isArmor=e.tp==='tank';
   /* v150：只有玩家亲手击倒的步兵才计入当前武器专精；坦克与首领不计 */
@@ -8560,7 +8563,7 @@ function switchFloor(){
  var carried=[],ci,wasOpen=G.exitOpen;
  for(ci=0;ci<L.civ.length;ci++){var cc0=L.civ[ci];if(!cc0.down&&cc0.f&&cc0.fol)carried.push(cc0)}
  if(carried.length){var remain=[],ri;for(ri=0;ri<L.civ.length;ri++)if(carried.indexOf(L.civ[ri])<0)remain.push(L.civ[ri]);L.civ=remain}
- FLS[from]={en:L.en,civ:L.civ,dr:L.dr,cr:L.cr,wpn:L.wpn,exitOpen:G.exitOpen};
+ FLS[from]={en:L.en,civ:L.civ,dr:L.dr,cr:L.cr,wpn:L.wpn,exitOpen:G.exitOpen,base:L.base};   /* v1.2.48：保留已烘入弹壳的底图 */
  var keep={killed:G.killed,disarmed:G.disarmed,sec2:G.sec2,civD:G.civD,dmg:G.dmg,hits:G.hits,
   sc:G.sc,t:G.t,kf:G.kf,tot0:G.tot0,bossDown:G.bossDown};
  var P=G.p;
@@ -8568,7 +8571,7 @@ function switchFloor(){
  G.exit=alt.noExit?[-999,-999,1,1]:alt.ex;
  L.fi=to;
  var sn=FLS[to];
- if(sn){L.en=sn.en;L.civ=sn.civ;L.dr=sn.dr;if(sn.cr)L.cr=sn.cr;if(sn.wpn)L.wpn=sn.wpn}
+ if(sn){L.en=sn.en;L.civ=sn.civ;L.dr=sn.dr;if(sn.cr)L.cr=sn.cr;if(sn.wpn)L.wpn=sn.wpn;if(sn.base)L.base=sn.base}
  if(carried.length){
   for(ci=0;ci<carried.length;ci++){var cc=carried[ci];
    var ox=alt.st[0]+((ci%3)-1)*26,oy=alt.st[1]+(Math.floor(ci/3)+1)*24;
@@ -9738,6 +9741,7 @@ function civHit(c,dm,byEnemy){var wasF=!!c.f;c.down=1;c.f=0;
  else{G.civD++;G.roe++;G.sc-=scorePts(400);snd.dead();
   toast('ROE 违规 · 误伤平民（-400）',3200);feed('警告：平民伤亡',0)}
  sayHostageDown(byEnemy?'enemy':(wasF?'escort':'player'));
+ vDecal(c.x+(Math.random()-.5)*8,c.y+(Math.random()-.5)*4,'blood',1.15);   /* v1.2.48：人质中弹也留血迹 */
  burst(c.x,c.y,10,'#8c2f24',130,400)}
 /* v1.2.44：投掷物反弹积分——逐段推进，撞到墙、集装箱、桌柜等实体时按镜面反射继续飞行。
    轴对齐障碍逐轴判定：横向受阻翻 vx，纵向受阻翻 vy，撞角点两边同时翻；反弹次数不限。
@@ -12561,6 +12565,28 @@ function drawArtWorld(){
   ctx.fillStyle='rgba(60,52,44,'+(.10*k2)+')';ctx.fill();
   ctx.restore()}
 }
+/* v1.2.48：尸体模型——敌人：深色作战服+护甲+头盔；人质：浅色便装+红袖标+肤色头部。
+   两者都会永久留在地上，颜色/轮廓一眼可分。 */
+function drawDeadBody(x,y,r,civ){
+ ctx.save();ctx.translate(x,y);ctx.globalAlpha=.95;
+ if(civ){
+  ctx.fillStyle='rgba(0,0,0,.28)';ctx.beginPath();ctx.ellipse(0,2,14,8,0,0,TAU);ctx.fill();
+  ctx.fillStyle='#d2c39c';ctx.beginPath();ctx.ellipse(0,0,12.5,7,0,0,TAU);ctx.fill();        /* 浅色便装 */
+  ctx.strokeStyle='#6d6046';ctx.lineWidth=1.2;ctx.stroke();
+  ctx.fillStyle='#c9503f';ctx.fillRect(-2.2,-6.7,4.4,13.4);                                  /* 红袖标/红布 */
+  ctx.fillStyle='#a8946a';ctx.fillRect(-9,-6,3,12);
+  ctx.fillStyle='#d8b593';ctx.beginPath();ctx.arc(11,0,4.3,0,TAU);ctx.fill();                /* 头部肤色 */
+  ctx.fillStyle='#5a4636';ctx.beginPath();ctx.arc(12,-1,2.3,0,TAU);ctx.fill();               /* 头发 */
+ }else{
+  ctx.fillStyle='rgba(0,0,0,.32)';ctx.beginPath();ctx.ellipse(0,2,r*1.18,r*.64,0,0,TAU);ctx.fill();
+  ctx.fillStyle='#2c332b';ctx.beginPath();ctx.ellipse(0,0,r*1.06,r*.56,0,0,TAU);ctx.fill(); /* 深色作战服 */
+  ctx.fillStyle='#3d4639';ctx.beginPath();ctx.ellipse(-r*.12,0,r*.54,r*.34,0,0,TAU);ctx.fill();
+  ctx.strokeStyle='#171c18';ctx.lineWidth=1.2;ctx.stroke();                                  /* 护甲 */
+  ctx.fillStyle='#171c18';ctx.beginPath();ctx.arc(r*.66,0,r*.35,0,TAU);ctx.fill();           /* 头盔 */
+  ctx.fillStyle='#2a3327';ctx.fillRect(-r*.95,-r*.9,r*.5,r*.16);                             /* 靴/腿 */
+ }
+ ctx.restore();ctx.globalAlpha=1;
+}
 function draw(){if(!G||!L)return;
  var kw=VW,kh=VH,i;
  ctx.setTransform(DPR,0,0,DPR,0,0);
@@ -12610,11 +12636,11 @@ function draw(){if(!G||!L)return;
   }else{
    ctx.fillStyle=kc[2];ctx.fillRect(c.x-2,c.y-7,4,14);ctx.fillRect(c.x-7,c.y-2,14,4)}}
  if(L.bombs)drawBomb();
- for(i=0;i<L.civ.length;i++){var cc=L.civ[i];if(!vis(cc.x,cc.y,18))continue;
+ for(i=0;i<L.civ.length;i++){var cc=L.civ[i];if(!vis(cc.x,cc.y,22))continue;
+  /* v1.2.48：人质尸体永久保留（不再因死亡时 _vis=0 被跳过），用浅色便装+红袖标的独立尸体模型与敌人区分 */
+  if(cc.down){drawDeadBody(cc.x,cc.y,cc.r,1);continue}
   if(cc._vis===0&&!cc.f)continue;
-  if(cc.down){ctx.fillStyle='#3a2320';ctx.beginPath();ctx.ellipse(cc.x,cc.y+2,13,7,0,0,TAU);ctx.fill();
-   ctx.strokeStyle='#c8574a';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(cc.x-8,cc.y-5);ctx.lineTo(cc.x+8,cc.y+5);ctx.stroke()}
-  else{var cvr=cc.panic>0?7:9;ctx.fillStyle=cc.f?'#a8c08a':'#d9c87a';ctx.beginPath();ctx.arc(cc.x,cc.y,cvr,0,TAU);ctx.fill();
+  {var cvr=cc.panic>0?7:9;ctx.fillStyle=cc.f?'#a8c08a':'#d9c87a';ctx.beginPath();ctx.arc(cc.x,cc.y,cvr,0,TAU);ctx.fill();
    ctx.fillStyle='#2a2f24';ctx.beginPath();ctx.arc(cc.x,cc.y,4.4,0,TAU);ctx.fill();
    if(!cc.f){var wv=Math.sin(cc.ph)*4;ctx.strokeStyle='#e6dfae';ctx.lineWidth=1.8;
     ctx.beginPath();ctx.moveTo(cc.x-8,cc.y-8);ctx.lineTo(cc.x-12,cc.y-16+wv);
@@ -12625,9 +12651,8 @@ function draw(){if(!G||!L)return;
    /* 靶场靶标：击倒后永久躺在地上，不再 5 秒后消失（避免看起来像"刷新"） */
    if(L.cfg.exam||L.cfg.tgt){if(vis(e.x,e.y,e.r+10))drawFoe(e);continue}
    if(vis(e.x,e.y,e.r+6)){
-    /* v1.2.27：敌人尸体永久保留，不再 5 秒后消失 */
-    ctx.globalAlpha=.9;ctx.fillStyle='#33231f';
-    ctx.beginPath();ctx.ellipse(e.x,e.y,e.r*1.05,e.r*.55,0,0,TAU);ctx.fill();ctx.globalAlpha=1}continue}
+    /* v1.2.27：敌人尸体永久保留；v1.2.48：改用深色作战服+头盔的尸体模型，与人质区分 */
+    drawDeadBody(e.x,e.y,e.r,0)}continue}
   if(!vis(e.x,e.y,e.r+10))continue;
   if(e.dormant)continue;
   /* 视线遮挡：门后 / 墙体后面的敌人不渲染 */
@@ -17407,6 +17432,17 @@ var PATCHES=[
   "t": "快速换弹时换弹音效整体加速",
   "items": [
    "双击 R 触发快速换弹时，换弹音效不再是原来的速度硬切：换弹实录采样会按加速后的总时间轴重算播放速率并从对应进度接上（拔匣、上匣、拍实整段一起加快），在换弹完成那一刻正好收尾；采样未就绪时的合成动作床也按新的剩余时长重排。",
+   "其余玩法、数值与存档结构未改动。"
+  ]
+ },
+ {
+  "v": "1.2.48",
+  "d": "2026-12-19",
+  "t": "血迹更大更明显 · 人质尸体永久保留且与敌人区分 · 弹壳永不消失",
+  "items": [
+   "血迹贴花整体调大并提亮：普通血渍半径 9~16 → 13~24px，击杀倒地处额外留一大滩血泊，人质中弹也会留下血渍；血迹/弹孔/焦痕改为真正永久保留，不再随时间淡出（贴花容量 120→240）。",
+   "人质尸体永久保留，不再因死亡瞬间不可见而被跳过渲染；尸体模型重做以区分阵营：敌人是深色作战服 + 护甲 + 头盔，人质是浅色便装 + 红袖标 + 肤色头部。",
+   "弹壳不再消失：抛出滑动的弹壳落定后直接烘进地图底图永久留在原地（不再 2.6 秒后删除，也不受 80 个上限影响），双层地图切换楼层也会保留。",
    "其余玩法、数值与存档结构未改动。"
   ]
  }
