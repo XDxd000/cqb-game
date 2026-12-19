@@ -2060,7 +2060,7 @@ table.rt td:last-child{text-align:right;font-weight:600}
     <span class="chip"><b id="chipW">22</b> 把枪械</span>
     <span class="chip"><b id="chipR">14</b> 级军衔</span>
     <span class="chip">UN 维和</span>
-    <span class="chip cy" id="chipVer">V1.2.43</span>
+    <span class="chip cy" id="chipVer">V1.2.44</span>
   </div>
   <p class="bootLead">联合政府组建的 UNF（Unified Nations Force）全球快速反应部队，专门进入危机爆发的第一线：人质事件、城市失控、交通枢纽封锁、爆炸物威胁。你是一名刚完成选拔的 UNF 新兵，编入第 5 特遣队。完成任务、积累军功、晋升军衔，早日成为 UNF 特种作战分队的中坚力量。</p>
   <div class="bootDev">
@@ -2596,7 +2596,7 @@ table.rt td:last-child{text-align:right;font-weight:600}
   <h3>潜入与敌人</h3>
   <p>开局只唤醒最近 1 名守卫，其余在你推进时分批激活。守卫视野是随距离变宽的锥形，落进锥内且有视线会立刻开火；锥外还有被动感知，会出现「?」搜索。打出非手枪枪声或敌人朝你开枪即结束潜入，之后以你为中心 760px 内的守敌被惊动。狙击兵视野约 940px、反应更快，会留在远处架枪。</p>
   <h3>投掷物与支援</h3>
-  <p>破片手雷负责杀伤；震爆弹不造成伤害，只致眩、致盲并麻痹 1–2 秒，墙体能挡住效果。按 <span class="kbd">T</span> 打开战术平板（打开时战斗暂停）：普通地图显示人质、补给箱与撤离点；QTE 关解锁坦克、无人机、机器狗、烟幕与炮火打击，消耗拆弹币。</p>
+  <p>破片手雷负责杀伤；震爆弹不造成伤害，只致眩、致盲并麻痹 1–2 秒，墙体能挡住效果。破片手雷、震爆弹与敌方手雷撞到墙体、集装箱、桌柜等障碍会按镜面反射无限次反弹（速度不衰减），引信烧完才就地引爆——可以故意打墙做反弹投掷。按 <span class="kbd">T</span> 打开战术平板（打开时战斗暂停）：普通地图显示人质、补给箱与撤离点；QTE 关解锁坦克、无人机、机器狗、烟幕与炮火打击，消耗拆弹币。</p>
   <h3>难度</h3>
   <p>新兵：体力 8 格、医疗回 2 格；老兵：敌人伤害约 4 倍、体力 4 格、手雷直接致命；现实：一枪致命，插板改为格甲（IIIA 1 格 / IV 2 格）。所有行动固定单人。</p>
   <div class="bar"><button class="btn p" id="bHelpC">明白了</button></div>
@@ -7945,7 +7945,7 @@ function gunshotHeard(x,y,ang,rad){
  if(n&&G&&G.t-(G.susMsg||-9)>6){G.susMsg=G.t;feed('枪声引起敌方警觉 · 正在搜索弹道方向',0)}
  return n}
 /* ---- 战术投掷物：腰封槽位 → 长按选择 → 长按开火温雷 → 松手投向准星 ---- */
-var GREN_FUSE=3.4, THROW_MAX=660;   /* 不做抛物线：投出后直线落到准星位置 */
+var GREN_FUSE=3.4, THROW_MAX=660;   /* 不做抛物线：投出后沿直线飞向准星；v1.2.44 起撞到障碍按镜面无限反弹，直到引信烧完引爆 */
 /* v88：玩家投出手雷后的喊话，随机取一句，避免每次都是同一句。 */
 var GREN_SHOUTS=['手雷快跑！','手雷出手——快躲！','卧倒！手雷！','注意掩蔽，手雷！'];
 var THROW=[
@@ -8027,7 +8027,7 @@ function cookTick(dt){var p=G&&G.p;if(!p||!p.gren||!p.cooking)return;
   if(id==='frag'){shake=18;toast('投掷物在手中引爆！',2600);feed('温雷过久 · 自伤',0)}
   else{toast('震爆弹在手中引爆 · 麻痹 2 秒（无伤害）',2800);feed('温雷过久 · 自己吃了自己的震爆弹',0)}}}
 /* 投掷目标：只算「第一落点」用于预览——贴墙前 6px。
-   真正的飞行在 updateGren 里逐段推进，撞墙会回弹，不再穿过墙。 */
+   真正的飞行在 updateGren 里逐段推进，撞到障碍按镜面反射继续飞（v1.2.44 起反弹次数不设上限），不再穿过墙。 */
 function throwTarget(){
  var p=G.p,tx,ty;
  if(!touchUI){var mp0=screenToWorld(MS.x,MS.y);tx=mp0.x;ty=mp0.y}
@@ -8058,7 +8058,9 @@ function throwG(fuse){
  p.tx=p.x+tgt.ux*fly;p.ty=p.y+tgt.uy*fly;
  p.travel=clamp(.10+fly/5200,.10,.22);
  p.gvx=(p.tx-p.sx)/p.travel;p.gvy=(p.ty-p.sy)/p.travel;
- p.gt=0;p.landed=0;p.fuseT=0;p.hitWall=0;
+p.gt=0;p.landed=0;p.fuseT=0;p.bnc=0;p.bncSnd=-9;
+ /* v1.2.44：起手点若离墙太近（贴着掩体投掷），把出手点沿反方向挪到半径 5 的空位，避免第一帧就卡在墙里来回空弹 */
+ for(var gb=0;gb<16&&!freeAt(p.gx,p.gy,5);gb++){p.gx-=tgt.ux*2;p.gy-=tgt.uy*2}
  p.fuse=(fuse==null?t.fuse:Math.max(.25,fuse));
  p.gren=0;p.cook=0;p.cooking=0;p.throwT=.32;
  snd.pin();snd.throwW();updGun();tutEv('gren');
@@ -9700,36 +9702,38 @@ function civHit(c,dm,byEnemy){var wasF=!!c.f;c.down=1;c.f=0;
   toast('ROE 违规 · 误伤平民（-400）',3200);feed('警告：平民伤亡',0)}
  sayHostageDown(byEnemy?'enemy':(wasF?'escort':'player'));
  burst(c.x,c.y,10,'#8c2f24',130,400)}
-/* 投掷物飞行：逐段推进；撞到墙、集装箱、桌柜等实体会被挡住，
-   在撞击点向后弹开约 6px 后落地，不会穿墙。 */
+/* v1.2.44：投掷物反弹积分——逐段推进，撞到墙、集装箱、桌柜等实体时按镜面反射继续飞行。
+   轴对齐障碍逐轴判定：横向受阻翻 vx，纵向受阻翻 vy，撞角点两边同时翻；
+   速度大小不衰减、反弹次数不设上限，直到引信烧完才引爆。返回本次推进的反弹次数。 */
+function grenBounceStep(o,dt,r){
+ var sp=Math.hypot(o.gvx||0,o.gvy||0)||1,
+  steps=Math.max(1,Math.min(96,Math.ceil(sp*dt/3))),sub=dt/steps,i,nx,ny,bx,by,n=0;
+ for(i=0;i<steps;i++){
+  nx=o.gx+o.gvx*sub;ny=o.gy+o.gvy*sub;
+  if(freeAt(nx,ny,r)){o.gx=nx;o.gy=ny;continue}
+  bx=!freeAt(nx,o.gy,r);by=!freeAt(o.gx,ny,r);
+  if(!bx&&!by){o.gvx=-o.gvx;o.gvy=-o.gvy}
+  else{if(bx)o.gvx=-o.gvx;else o.gx=nx;if(by)o.gvy=-o.gvy;else o.gy=ny}
+  o.bnc=(o.bnc||0)+1;n++}
+ return n}
+/* 投掷物飞行：引信从出手起连续计时；未落地前逐段推进，撞到障碍镜面反射并继续飞；
+   首段飞行全程没碰到障碍、时间走满 travel 就落在准星目标点；一旦发生过反弹则一直弹到引爆。 */
 function updateGren(dt){var p=G.p;if(!p||!p.act)return;
+ p.fuseT+=dt;
  if(!p.landed){
   p.gt+=dt;
-  var sp=Math.hypot(p.gvx||0,p.gvy||0)||1,
-   steps=Math.max(1,Math.min(24,Math.ceil(sp*dt/4))),sub=dt/steps,i,nx,ny,inv,ix,iy;
-  for(i=0;i<steps;i++){
-   nx=p.gx+p.gvx*sub;ny=p.gy+p.gvy*sub;
-   if(freeAt(nx,ny,5)){p.gx=nx;p.gy=ny;continue}
-   inv=Math.hypot(p.gvx,p.gvy)||1;ix=p.gvx/inv;iy=p.gvy/inv;
-   p.gx-=ix*6;p.gy-=iy*6;
-   if(!freeAt(p.gx,p.gy,4)){p.gx+=ix*6;p.gy+=iy*6}
-   p.landed=1;p.fuseT=0;p.hitWall=1;
+  var nb=grenBounceStep(p,dt,5);
+  if(nb&&p.gt-(p.bncSnd==null?-9:p.bncSnd)>.09){
+   p.bncSnd=p.gt;snd.bounce();
+   if(!ST.low)burst(p.gx,p.gy,3,'#b7ae94',56,170)}
+  if(!(p.bnc>0)&&p.gt>=(p.travel||.2)){
+   p.landed=1;p.gx=p.tx;p.gy=p.ty;
+   if(!freeAt(p.gx,p.gy,4)){p.gx=clamp(p.gx,12,Math.max(12,L.cfg.W-12));p.gy=clamp(p.gy,12,Math.max(12,L.cfg.H-12))}
    snd.bounce();
-   if(!ST.low)burst(p.gx,p.gy,4,'#b7ae94',56,180);
-   break;
-  }
-  if(!p.landed&&p.gt>=(p.travel||.2)){
-   p.landed=1;p.fuseT=0;p.gx=p.tx;p.gy=p.ty;
-   if(!freeAt(p.gx,p.gy,4)){p.gx=clamp(p.gx,12,Math.max(12,L.cfg.W-12));p.gy=clamp(p.gy,12,Math.max(12,L.cfg.H-12))}}
-  if(p.landed&&!p.hitWall){
-   snd.bounce();
-   if(!ST.low)burst(p.gx,p.gy,3,'#8a8f7a',60,120);
-  }
- }else{
-  p.fuseT+=dt;
-  if(p.fuseT>=(p.fuse||3.4)){var id=p.gid||'frag';p.act=null;p.landed=0;
-   detonateThrow(id,p.gx,p.gy)}
+   if(!ST.low)burst(p.gx,p.gy,3,'#8a8f7a',60,120)}
  }
+ if(p.fuseT>=(p.fuse||3.4)){var id=p.gid||'frag';p.act=null;p.landed=0;p.bnc=0;
+  detonateThrow(id,p.gx,p.gy)}
 }
 function detonateThrow(id,x,y){
  if(id==='stun')stunBurst(x,y,throwDef('stun'));
@@ -9969,20 +9973,26 @@ function updCiv(dt){var p=G.p,i;
   if(c.f&&c.fol)civFollow(c,p,dt,i);
   else{c.stuck=0;c.path=null;c.pathT=0}}}
 /* SECTION: enemy-grenade 敌方投掷物
-   和玩家同一套规则：先算准落点（最远 340、遇墙落在墙前），再沿直线落下，不做抛物线 */
+   和玩家同一套规则：v1.2.44 起投出后沿直线飞向预判点，撞到障碍镜面反射无限反弹，引信烧完才爆，不做抛物线 */
 function throwEnemyNade(e){if(!G.eg)G.eg=[];
  var p=G.p,tx=p.x+p.vx*.45,ty=p.y+p.vy*.45;
  var dx=tx-e.x,dy=ty-e.y,dd=Math.hypot(dx,dy)||1,ux=dx/dd,uy=dy/dd;
- var dist=clamp(dd,90,340),hd=rayHit(e.x,e.y,ux*dist,uy*dist);
- if(hd<dist)dist=Math.max(40,hd-10);
- G.eg.push({sx:e.x,sy:e.y,x:e.x,y:e.y,tx:e.x+ux*dist,ty:e.y+uy*dist,
-  gt:0,travel:.28,t:0,fuse:2.2+Math.random()*.8,r:5});
+ /* v1.2.44：落点不再截在墙前，撞到障碍按镜面无限反弹（与玩家的破片/震爆同一套反弹规则） */
+ var dist=clamp(dd,90,340),ft=.28;
+ G.eg.push({sx:e.x,sy:e.y,gx:e.x,gy:e.y,x:e.x,y:e.y,tx:e.x+ux*dist,ty:e.y+uy*dist,
+  gvx:ux*dist/ft,gvy:uy*dist/ft,bnc:0,
+  gt:0,travel:ft,t:0,fuse:2.2+Math.random()*.8,r:5});
  e.sw=Math.max(e.sw,1.15);e.nade=Math.max(0,(e.nade||0)-1);
  snd.pin();feed('敌方投出手雷！快散开',0);say(ename(e)||'佣兵','吃颗雷！','#c05040')}
-function updEGren(dt){if(!G.eg||!G.eg.length)return;var i,g2;
+function updEGren(dt){if(!G.eg||!G.eg.length)return;var i,g2,nb;
  for(i=0;i<G.eg.length;i++){g2=G.eg[i];g2.t+=dt;
-  if(g2.gt<g2.travel){g2.gt+=dt;var k=clamp(g2.gt/g2.travel,0,1);
-   g2.x=g2.sx+(g2.tx-g2.sx)*k;g2.y=g2.sy+(g2.ty-g2.sy)*k}
+  if(!g2.landed){
+   g2.gt+=dt;nb=grenBounceStep(g2,dt,g2.r||5);
+   if(nb&&G.t-(G.egSnd==null?-9:G.egSnd)>.09){G.egSnd=G.t;snd.bounce();
+    if(!ST.low)burst(g2.gx,g2.gy,3,'#b7ae94',56,170)}
+   if(!(g2.bnc>0)&&g2.gt>=g2.travel){g2.landed=1;g2.gx=g2.tx;g2.gy=g2.ty;
+    snd.bounce();if(!ST.low)burst(g2.gx,g2.gy,3,'#8a8f7a',60,120)}
+   g2.x=g2.gx;g2.y=g2.gy}
   if(g2.t>=g2.fuse){G.eg.splice(i--,1);explode(g2.x,g2.y,115,95,1,0,'grenade')}}}
 /* 视野：长度 vr + 宽度 vw 组成锥形。突击步枪适中，狙击枪窄而最长，
    冲锋枪/霰弹枪/副武器窄而短。
@@ -12651,7 +12661,7 @@ function draw(){if(!G||!L)return;
   ctx.fillStyle='rgba(0,0,0,.30)';
   ctx.beginPath();ctx.ellipse(pgq.x,pgq.y,7,3.4,0,0,TAU);ctx.fill();
   drawThrowModel(ctx,pgq.x,pgq.y,tq,gq.gt*9);
-  if(gq.landed){
+  {   /* v1.2.44：引信从出手起就计时，飞行/反弹途中也显示引信环与倒计时 */
    var lfq=clamp(gq.fuseT/(gq.fuse||3.4),0,1);
    ctx.strokeStyle=lfq>.7?'#ff6a4a':tq.ring;ctx.lineWidth=2;ctx.globalAlpha=.85;
    ctx.beginPath();ctx.arc(pgq.x,pgq.y,10,-PI/2,-PI/2+TAU*(1-lfq));ctx.stroke();ctx.globalAlpha=1;
@@ -17288,6 +17298,16 @@ var PATCHES=[
    "训练场无限备弹与无限投掷物：弹匣后备弹显示为 ∞ 且换弹不扣备弹（含霰弹枪逐发装填）；腰封里破片弹与震爆弹各至少 1 枚、投出或在手中引爆都不扣数，HUD 腰封显示「投掷物 ∞」。",
    "霰弹枪弹群内散布半径中幅缩小 25%（调校系数 .34 → .255），弹团依然只随枪械数值等比缩放。",
    "霰弹枪整团外散布在移动/疾跑时大幅削弱：移动与疾跑带来的散布增量只保留 16%（站定、据枪、腰射等其余因子不变）。",
+   "其余玩法、数值与存档结构未改动。"
+  ]
+ },
+ {
+  "v": "1.2.44",
+  "d": "2026-12-19",
+  "t": "投掷物撞障碍无限反弹",
+  "items": [
+   "破片手雷、震爆弹与敌方手雷撞到墙体、集装箱、桌柜等障碍时，改为按镜面反射继续飞行，反弹次数不设上限、每次反弹速度不衰减；引信从出手起连续倒计时，到点就在当前所在位置引爆。",
+   "首段飞行没有撞到障碍时，仍按原规则落在准星目标点；一旦发生反弹就持续弹跳直到引爆。反弹途中也会显示引信环与倒计时数字（原版只在落地后显示）。",
    "其余玩法、数值与存档结构未改动。"
   ]
  }
