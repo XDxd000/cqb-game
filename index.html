@@ -2060,7 +2060,7 @@ table.rt td:last-child{text-align:right;font-weight:600}
     <span class="chip"><b id="chipW">22</b> 把枪械</span>
     <span class="chip"><b id="chipR">14</b> 级军衔</span>
     <span class="chip">UN 维和</span>
-    <span class="chip cy" id="chipVer">V1.2.38</span>
+    <span class="chip cy" id="chipVer">V1.2.39</span>
   </div>
   <p class="bootLead">联合政府组建的 UNF（Unified Nations Force）全球快速反应部队，专门进入危机爆发的第一线：人质事件、城市失控、交通枢纽封锁、爆炸物威胁。你是一名刚完成选拔的 UNF 新兵，编入第 5 特遣队。完成任务、积累军功、晋升军衔，早日成为 UNF 特种作战分队的中坚力量。</p>
   <div class="bootDev">
@@ -4117,8 +4117,9 @@ LS.push(YARD,AIR_LV);
    不再有剧本对话、毒气倒计时与处决事件，只是两张标准清剿地图。
    编号接在机场（OP-04）之后：OP-05 剧院 → OP-06 大使馆。 */
 var THEATER_LV={code:'OP-05 · THEATER',nm:'剧院 · 观众厅清剿',W:1600,H:1000,dk:.16,th:'theater',sd:34,par:95,rq:2,
- /* v87：剧院改为限时行动——90 秒不撤离就启动通风口毒气（gasAt 单位秒），之后每 15 秒倒下一名人质。 */
- story:1,gasAt:90,gasIv:15,
+ /* v87：剧院改为限时行动——90 秒不撤离就启动通风口毒气（gasAt 单位秒）。
+    v1.2.39：毒气释放后改为每 3 秒随机倒下一名人质（原 15 秒），且毒气致死不发字幕。 */
+ story:1,gasAt:90,gasIv:3,
  fl:[[20,20,1560,960]],
  wl:function(a){ring(a,1600,1000,20);
   /* 舞台：北侧前沿墙留两个上台口，两侧侧幕封边 */
@@ -8382,7 +8383,8 @@ function killHostage(reason){
  burst(c2.x,c2.y,8,'#6a2a22',120,340);
  feed(reason==='gas'?'人质吸入毒气倒下':'赤隼处决了一名人质',0);
  toast(reason==='gas'?'毒气扩散 · 一名人质倒下':'人质被处决 · 立刻突入',3000);snd.dead();
- sayHostageDown(reason==='gas'?'gas':'exec');
+ /* v1.2.39：毒气致死不再发字幕（每 3 秒一名，避免刷屏）；处决仍保留惨叫+警告字幕 */
+ if(reason!=='gas')sayHostageDown('exec');
  return true}
 function storyTick(dt){
  if(!G||!L||!L.cfg||!L.cfg.story)return;
@@ -8510,8 +8512,13 @@ function dmgPlayer(v,kind,armorDmg){if(!G||!G.p)return;var p=G.p;if(p.hp<=0)retu
  if(armorDmg<=0||G.tut)return;
  G.nc=0;
  var DF=diffDef((L&&L.cfg&&L.cfg.diff)||ST.diff||1);
- function hurtFx(){$('hurt').style.opacity='1';clearTimeout(dmgPlayer.t);
-  dmgPlayer.t=setTimeout(function(){$('hurt').style.opacity='0'},110)}
+ /* v1.2.39：受击边缘闪光区分护甲与体力——
+    有护甲被打中（扣插板）→ 屏幕周边发白一下；没护甲被打中（扣血）→ 屏幕周边发红一下。 */
+ function hurtFx(white){var h=$('hurt');
+  h.style.background=white?'radial-gradient(120% 100% at 50% 50%,transparent 38%,rgba(232,240,255,.78))':
+   'radial-gradient(120% 100% at 50% 50%,transparent 42%,rgba(178,42,32,.6))';
+  h.style.opacity='1';clearTimeout(dmgPlayer.t);
+  dmgPlayer.t=setTimeout(function(){h.style.opacity='0'},110)}
  G.dmg+=v;
  /* 坦克主炮：直接命中或近爆一律当场阵亡，插板/难度/减伤都不能保留 1 血 */
  if(kind==='tankCannon'){
@@ -8523,7 +8530,7 @@ function dmgPlayer(v,kind,armorDmg){if(!G||!G.p)return;var p=G.p;if(p.hp<=0)retu
   if(kind!=='blast'&&kind!=='tankCannon'&&kind!=='gas'&&(p.plateHits||0)>0){
    p.plateHits--;
    if(p.plateHits<=0)snd.crk(1.2,0);
-   hurtFx();shake=Math.min(13,shake+6);
+   hurtFx(true);shake=Math.min(13,shake+6);   /* v1.2.39：插板承伤→白闪 */
    if(p.plateHits>0)toast('插板挡下一击 · 护甲剩 '+p.plateHits+' 格',2400);
    else toast('插板被打穿 · 下一发就是致命',2800);
    feed('插板吸收致命命中 · 护甲 '+p.plateHits+'/'+(p.plateMax||0),1);
@@ -8548,7 +8555,10 @@ function dmgPlayer(v,kind,armorDmg){if(!G||!G.p)return;var p=G.p;if(p.hp<=0)retu
   armorDmg=Math.floor(p._subHit);p._subHit-=armorDmg;
  }
  /* 命中：插板优先吃掉命中次数；插板不够时溢出部分直接扣体力 */
+ /* v1.2.39：本次若由护甲承伤→白闪；护甲已耗尽、直接扣体力→红闪 */
+ var hitArmor=false;
  if(p.plateHits>0){
+  hitArmor=true;
   var before=p.plateHits,spill=Math.max(0,armorDmg-before);
   p.plateHits=Math.max(0,before-armorDmg);
   if(spill>0)p.hp=Math.max(0,p.hp-spill);
@@ -8558,7 +8568,7 @@ function dmgPlayer(v,kind,armorDmg){if(!G||!G.p)return;var p=G.p;if(p.hp<=0)retu
  }else{
   p.hp=Math.max(0,p.hp-armorDmg);
  }
- hurtFx();shake=Math.min(13,shake+2.6);
+ hurtFx(hitArmor);shake=Math.min(13,shake+2.6);
  if(p.hp<=0)die()}
 function die(){if(G.over)return;G.over='dead';snd.dead();setTimeout(function(){showRes(0)},850)}
 /* 战斗特效复位：死亡/爆炸留下的屏幕震动与命中、击杀、警报标记不带到下一局 */
@@ -13625,22 +13635,17 @@ function step(dt){if(!G)return;
    G.wt+=dt;
     if(G.wt>1&&!G.over&&ST.scr==='play'){
      var hn3=L.cfg.hostNeed||0,hl3=hostLeft();
-     if(hn3&&G.sec2<hn3&&!G.abandon&&hl3>0){
+     /* v1.2.39：删除「请示 · 人质处置」面板与「放弃人质直接撤离」机制。
+        玩家必须亲自按 F 解救并带领人质到撤离点：楼内仍有未解救、未倒下的人质时不放行，
+        只提示回去带人，不再弹面板、不再有一键携带/放弃撤离选项。 */
+     if(hl3>0){
       G.wt=0;
-      if(!G.asked){G.asked=1;stopLoop();show('sAsk');setScr('ask');
-       if($('askT'))$('askT').textContent='Bravo-2：撤离点就绪。人质只带出 '+G.sec2+'/'+hn3+' 名，楼内还有 '+hl3+' 名。回去把人带全，还是就此撤离？';
-       if($('bAskCarry'))$('bAskCarry').textContent='否决：回去救人';
-       if($('bAskLeave'))$('bAskLeave').textContent='批准：放弃人质，直接撤离（−260）';
-       if($('askNote'))$('askNote').textContent='本关要求至少带出 '+hn3+' 名人质；人质带够后回到撤离点才会放行。'}
-     }else if(hn3&&G.sec2<hn3&&G.abandon){G.over='fail';stopLoop();showRes(0);return;
-     }else if(hn3&&G.sec2<hn3&&hl3<=0){
+      if(!G.rxHint||G.t-G.rxHint>3.5){G.rxHint=G.t;
+       feed('UNF 指挥：楼内还有 '+hl3+' 名平民未带出，逐个解救并带到撤离点。',1);
+       toast('还有 '+hl3+' 名人质未带出 · 回去带人',2600)}
+     }else if(hn3&&G.sec2<hn3){
       G.over='fail';stopLoop();showRes(0);return;
-     }else if(hl3>0&&!G.abandon&&!G.asked){G.asked=1;stopLoop();show('sAsk');setScr('ask');
-      if($('askT'))$('askT').textContent='Bravo-2：撤离点就绪。楼内尚有 '+hl3+' 名平民被扣押未解救——请示：是否携带人质一并撤离？';
-      if($('bAskCarry'))$('bAskCarry').textContent='批准：携带人质撤离';
-      if($('bAskLeave'))$('bAskLeave').textContent='否决：直接撤离（−260）';
-      if($('askNote'))$('askNote').textContent='携带人质：全部未受伤平民随队获救（每人 +80 作战分 · 计入解救统计）；直接撤离：结算扣 260 分并记入 ROE 报告。'}
-     else{G.over='win';showRes(1)}}}else G.wt=0}
+     }else{G.over='win';showRes(1)}}}else G.wt=0}
  if(!G.over&&L.cfg.exam&&G.t>L.cfg.exam){G.over='late';stopLoop();toast('考核超时 · 不合格 · 可重新申请',3200);showRes(0);return}
  /* v19：不再自动保存任务中途状态 */
  updHud()}
@@ -17156,6 +17161,17 @@ var PATCHES=[
    "QTE-01 炸弹定时由 180 秒改为 90 秒，开局由 UNF 指挥部发出警告字幕；QTE-03 炸弹定时由 180 秒改为 150 秒，并在剩余 120/90/60/30 秒时每隔 30 秒由 UNF 指挥部发出警告字幕。",
    "其余玩法、数值与存档结构未改动。"
   ]
+ },
+ {
+  "v": "1.2.39",
+  "d": "2026-12-19",
+  "t": "受击光效 · 剧院毒气人质 · 人质手动撤离",
+  "items": [
+   "受击屏幕反馈区分护甲与体力：有护甲被打中扣护甲值时屏幕周边闪白一下；护甲耗尽后被打中扣血时屏幕周边闪红一下。致命/爆炸等场景仍为红光。",
+   "剧院毒气释放后改为每 3 秒随机倒下一名未解救的人质（原 15 秒）；人质因毒气死亡不再发出惨叫与警告字幕，处决字幕保留。",
+   "删除撤离点的「请示 · 人质处置」面板与一键携带／放弃人质（−260）选项：玩家必须亲自按 F 逐个解救并带领人质到撤离点，楼内还有未解救人质时不予放行。",
+   "其余玩法、数值与存档结构未改动。"
+  ]
  }
 ];
 function pushPatchMail(){
@@ -19560,18 +19576,8 @@ bind('bSetApi',lbAskCfg);
 bind('bBriefSet',function(){var e=$('briefSet');if(e)e.classList.toggle('hidden')});
 bind('bBriefBoard',openBoard);
 bind('bHint',function(){ST.hint=ST.hint?0:1;save();syncHint();updKbar()});
-bind('bAskCarry',function(){
- var hn=(L&&L.cfg&&L.cfg.hostNeed)|0;
- if(hn&&G&&G.sec2<hn){show(null);setScr('play');G.asked=0;G.wt=0;
-  feed('UNF 指挥：先回去，把人带全再撤。',1);toast('返回楼内 · 人质 '+G.sec2+'/'+hn,2800);return}
- show(null);setScr('play');
- var n9=0;L.civ.forEach(function(c){if(!c.down&&!c.f){c.f=1;c.fol=1;G.sec2++;G.sc+=scorePts(80);n9++}});
- if(n9>0)sayHostageRescued(n9);
- for(var q9=0;q9<Math.min(n9,3);q9++)ksAdd('✔','人质随队获救',scorePts(80),'good');
- G.asked=0;G.wt=0;   /* 允许再次判定撤离 */
- feed('UNF 指挥：收到，人质随队，返回撤离点完成撤离',1);toast('人质已随队 · 返回撤离点完成撤离',2800)});
-bind('bAskLeave',function(){show(null);setScr('play');G.abandon=1;G.asked=0;G.wt=0;
- feed('指挥官：放弃人质，立即撤离。此事已记入 ROE 报告。',0);toast('已放弃人质 · 结算 −260',2600)});
+/* v1.2.39：已移除「请示 · 人质处置」面板的一键携带／放弃撤离按钮绑定——
+   人质只能由玩家亲自按 F 逐个解救、带领到撤离点，不再有一键带走或放弃选项。 */
 bind('bHint2',function(){ST.hint=ST.hint?0:1;save();syncHint();updKbar()});
 D.addEventListener('pagehide',function(){saveLv();tutSave()});
 D.addEventListener('visibilitychange',function(){if(D.hidden)tutSave()});
