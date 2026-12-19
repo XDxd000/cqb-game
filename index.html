@@ -2060,7 +2060,7 @@ table.rt td:last-child{text-align:right;font-weight:600}
     <span class="chip"><b id="chipW">22</b> 把枪械</span>
     <span class="chip"><b id="chipR">14</b> 级军衔</span>
     <span class="chip">UN 维和</span>
-    <span class="chip cy" id="chipVer">V1.2.41</span>
+    <span class="chip cy" id="chipVer">V1.2.42</span>
   </div>
   <p class="bootLead">联合政府组建的 UNF（Unified Nations Force）全球快速反应部队，专门进入危机爆发的第一线：人质事件、城市失控、交通枢纽封锁、爆炸物威胁。你是一名刚完成选拔的 UNF 新兵，编入第 5 特遣队。完成任务、积累军功、晋升军衔，早日成为 UNF 特种作战分队的中坚力量。</p>
   <div class="bootDev">
@@ -7832,13 +7832,16 @@ function fire(){var p=G.p;if(!p||G.phase!=='live'||G.over||G.qte)return;
             随机相位 ph 让每发的弹型都不同（发间重随）。
     弹团半径只取 pelletCluster(w1)——纯枪械数值，不随玩家移动/据枪/后坐/眩晕变化。
     弹团整体朝向仍为 base（=p.aa，含准星与后坐上跳），即整团随准星移动、逐发上跳。 */
- var sgOff=null;
+ /* v1.2.42：弹团整体外散布——整团中心每发随机偏移，偏移量沿用普通枪械的整发散布
+    （后坐起跳 rk + 完整 shotSpread：移动/据枪/腰射/扫射累积/眩晕/改件），随枪械数值与玩家状态变化。 */
+ var sgOff=null,sgBase=(w1.cls==='shotgun')?(base+(Math.random()-.5)*rk*.55+(Math.random()+Math.random()-1)*sp2):base;
  if(w1.cls==='shotgun'){
   var cl=pelletCluster(w1),ph=Math.random()*TAU;sgOff=[];
   for(i=0;i<n;i++)sgOff.push(Math.sin(ph+i*TAU/n)*cl)}
  /* v105：连射只放大随机散布（sp2 随扫射累积变宽），不再把整串子弹往同一个方向推；
-    v1.2.40：霰弹枪改用固定弹型 + 整体朝向，不再逐弹独立掷随机散布。 */
- for(i=0;i<n;i++){var a=sgOff?(base+sgOff[i]):(base+(Math.random()-.5)*rk*.55+(Math.random()+Math.random()-1)*sp2),b=gpb();
+    v1.2.40：霰弹枪改用固定弹型；
+    v1.2.42：弹团整体以 sgBase 为随机偏移后的中心，不再固定在准星线上。 */
+ for(i=0;i<n;i++){var a=sgOff?(sgBase+sgOff[i]):(base+(Math.random()-.5)*rk*.55+(Math.random()+Math.random()-1)*sp2),b=gpb();
   /* v88：出膛点由 muzzlePt 沿射线钳制，下面的 freeAt 只是最后兜底。
      贴掩体时枪管不会再伸到墙的另一侧，子弹第一步就会撞墙。 */
   var mz=muzzlePt(p.x,p.y,base,18),mx=mz.x,my=mz.y;
@@ -17256,6 +17259,16 @@ var PATCHES=[
   "items": [
    "QTE-02 / QTE-03 的定时装置改为每局随机落位：从各自的楼宇清单中随机抽取互不相同的楼（QTE-02 一栋、QTE-03 两栋），在楼内随机选取避开墙体、门洞、家具与人质的落点；拆弹点守卫、炸弹标记、HUD 与战术平板全部跟随随机后的新位置。QTE-01 炸弹位置保持固定。",
    "QTE-01 建筑物内守军增加：各栋楼内都布置 2 名守军（C/D/E 楼新增 6 名潜入守敌，含重甲与狙击手），楼内守军总数增至 10 人，开局巡逻步兵总数由 11 人增至 19 人；简报与威胁说明同步更新。",
+   "其余玩法、数值与存档结构未改动。"
+  ]
+ },
+ {
+  "v": "1.2.42",
+  "d": "2026-12-19",
+  "t": "霰弹弹团整体外散布 · 随机偏移",
+  "items": [
+   "修复霰弹枪弹团整体外散布固定不动的问题：此前弹丸只按正弦相位围绕准星线分布，弹团中心始终钉在准星上；现在每一发都会为整个弹团抽取一次随机中心偏移（与普通枪械同一套整发散布公式：后坐起跳 + 完整枪械散布），弹团整体随之随机偏向。",
+   "弹团内部弹型与半径保持不变（仍只随枪械数值等比缩放）；整体偏移幅度照常随枪械数值与玩家状态变化——移动、疾跑、腰射、扫射累积、眩晕、未据枪等都会让弹团整体甩得更开，据枪站定时最集中。",
    "其余玩法、数值与存档结构未改动。"
   ]
  }
