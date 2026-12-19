@@ -2060,7 +2060,7 @@ table.rt td:last-child{text-align:right;font-weight:600}
     <span class="chip"><b id="chipW">22</b> 把枪械</span>
     <span class="chip"><b id="chipR">14</b> 级军衔</span>
     <span class="chip">UN 维和</span>
-    <span class="chip cy" id="chipVer">V1.2.42</span>
+    <span class="chip cy" id="chipVer">V1.2.43</span>
   </div>
   <p class="bootLead">联合政府组建的 UNF（Unified Nations Force）全球快速反应部队，专门进入危机爆发的第一线：人质事件、城市失控、交通枢纽封锁、爆炸物威胁。你是一名刚完成选拔的 UNF 新兵，编入第 5 特遣队。完成任务、积累军功、晋升军衔，早日成为 UNF 特种作战分队的中坚力量。</p>
   <div class="bootDev">
@@ -7652,12 +7652,13 @@ function updGun(){if(!G||!G.p)return;var g=cur(),p=G.p;
  $('amW').textContent=g.w.n;
  var thr=beltText(p);
  var vw=Math.round(weaponView(g.w,p)),vh=Math.round(weaponViewW(g.w,p));
- $('eq').textContent='体力 '+p.hp+'/'+p.mhp+' 格 · '+thr+' · 视野 '+vw+'×'+vh+' · 医疗 ×'+p.md+' · 弹匣 ×'+Math.floor(g.res/g.w.cap);
+ $('eq').textContent='体力 '+p.hp+'/'+p.mhp+' 格 · '+thr+' · 视野 '+vw+'×'+vh+' · 医疗 ×'+p.md+' · 弹匣 ×'+(RANGEMODE?'∞':Math.floor(g.res/g.w.cap));
  if(typeof updKbar==='function')updKbar()}
 /* 腰封内容文本，HUD 与军械库共用 */
 function beltText(p){
  var o=['frag','stun'],s=[],i;
  if(!p||!p.bl)return '投掷物 空';
+ if(RANGEMODE)return '投掷物 ∞';   /* v1.2.43：训练场无限投掷物 */
  for(i=0;i<2;i++)if(p.bl[o[i]])s.push(throwDef(o[i]).s+'×'+p.bl[o[i]]);
  return s.length?s.join(' · '):'投掷物 空'}
 /* 补给：给腰封里第一个未满的槽位 +1 */
@@ -7687,10 +7688,10 @@ function swGun(i){var p=G.p;if(!p||i===p.wi||p.sw>0||i<0||i>=p.guns.length)retur
 var SHELL_RL=.5;
 function isShellGun(w){return !!(w&&w.cls==='shotgun')}
 function tryReload(){var p=G.p;if(!p||p.rl>0||p.shell)return;var g=cur();
- if(g&&g.am<g.w.cap&&g.res>0)say('你','换弹！','#a8dcff');
+ if(g&&g.am<g.w.cap&&(g.res>0||RANGEMODE))say('你','换弹！','#a8dcff');
  tutEv('reload');   /* 按了就算完成教学步骤，弹匣满时也生效 */
  p.burstN=0;
- if(g.am>=g.w.cap||g.res<=0)return;
+ if(g.am>=g.w.cap||(g.res<=0&&!RANGEMODE))return;   /* v1.2.43：训练场无限备弹，不因备弹为 0 拦截 */
  /* v142：霰弹枪的塞弹声改由装填循环在“真正进弹”的那一刻触发，
     避免按 R 的瞬间先响一声、0.5 秒后才实际装进第一发。 */
  if(isShellGun(g.w)){p.shell=1;p.shellT=0;updGun();tutEv('reload');return}
@@ -7743,7 +7744,7 @@ var MVMUL={ax50:2.2,cslr4:0.40,qbu191:1.45};
 /* v1.2.32：个别枪的非据枪（腰射）散布倍率，单独作用于 hipPenalty。
    CS/LR4 从狙击枪的 ×3.45 腰射惩罚降到约 ×1.55（0.45），单独降低其非据枪散布。 */
 var HIPMUL={cslr4:.45};
-function shotSpread(w,p,fm){
+function shotSpread(w,p,fm,sgDamp){
  var fx=attFx(),rcK=clamp(rcEff(w),.40,1.30);   /* v156：下限放宽，冲锋枪的制退/消焰改件也能真正压低散布 */
  var mv=clamp(Math.hypot(p.vx||0,p.vy||0)/Math.max(1,p.sp),0,1.5);
  var ads=!!p.aim;
@@ -7768,15 +7769,18 @@ function shotSpread(w,p,fm){
  var stunF=1+Math.min(1.8,(p.stunT||0)*1.1);
  var clsF=w.cls==='rifle'?1.18:(w.cls==='smg'?1.16:(w.cls==='pistol'?1.15:1));   /* v174：单发精度中幅削弱 */
  var adsF=(ads&&w.cls==='rifle'&&w.id!=='scarh')?1.15:1;   /* v176：步枪据枪散布中幅增大，SCAR-H 不变 */
- return w.sp*clsF*adsF*aimF*moveF*modeF*heat*hip*opAim*auto*hipPenalty*stunF*(fx.spr||1)*rcK*(sprF?2.8:1)}
+ /* v1.2.43：sgDamp=1（仅霰弹整团外散布用）——移动/疾跑带来的散布增量大幅削弱（moveF 增量与疾跑 ×2.8 都只留 16%），站定与据枪状态不变。 */
+ var sprM=sprF?2.8:1;
+ if(sgDamp){moveF=1+(moveF-1)*.16;sprM=1+(sprM-1)*.16}
+ return w.sp*clsF*adsF*aimF*moveF*modeF*heat*hip*opAim*auto*hipPenalty*stunF*(fx.spr||1)*rcK*sprM}
 /* v1.2.40：霰弹弹团半径——战地式霰弹的「弹群整体大小」只由枪械数值决定：
    基础散布 sp × 改件散布 spr × 后坐控制 rcK（rcEff = 枪械 rc × 改件 rec，均属枪械数值）。
    刻意不含移动/据枪/疾跑/后坐累积/眩晕/未据枪惩罚等玩家状态因子，
    即弹团大小只随枪械与其改件等比变化，不随玩家实时状态变化。
-   .34 为调校系数，使新弹团接近旧版「站定据枪」的视野手感。 */
+   v1.2.43：弹团半径中幅缩小 25%（.34 → .255）。 */
 function pelletCluster(w){
  var fx=attFx(),rcK=clamp(rcEff(w),.40,1.30);
- return w.sp*.34*(fx.spr||1)*rcK}
+ return w.sp*.255*(fx.spr||1)*rcK}
 /* v88：枪口出膛点。
    旧逻辑只看「身体中心 + 18px」那一点是否在墙里：墙体比枪管还薄时，那个点已经落到墙的
    另一侧，在墙后是空的，于是子弹直接在墙后出生——贴掩体开枪就能把子弹送过墙。
@@ -7812,7 +7816,7 @@ function fire(){var p=G.p;if(!p||G.phase!=='live'||G.over||G.qte)return;
  /* v81：霰弹枪逐发装填中按左键 → 打断装填立即开火（膛里至少要有 1 发） */
  if(p.shell){if(g.am<=0)return;p.shell=0;p.shellT=0}
  if(p.rl>0||p.sw>0||p.kd>0)return;
- if(g.am<=0){snd.empty();if(g.res>0)tryReload();else toast('弹药耗尽 · 按 2 切副武器');return}
+ if(g.am<=0){snd.empty();if(g.res>0||RANGEMODE)tryReload();else toast('弹药耗尽 · 按 2 切副武器');return}
  /* v58：AT4 必须完全据枪才能发射，腰射只提示，不消耗火箭弹。 */
  if(w1.cls==='launcher'&&!p.aim){toast('AT4 必须据枪才能发射 · 按住 Space 据枪',2400);return}
  g.am--;p.shots=(p.shots||0)+(w1.pl||1);p.kd=Math.max(.015,60/w1.rpm);p.shotT=G.t;
@@ -7833,8 +7837,10 @@ function fire(){var p=G.p;if(!p||G.phase!=='live'||G.over||G.qte)return;
     弹团半径只取 pelletCluster(w1)——纯枪械数值，不随玩家移动/据枪/后坐/眩晕变化。
     弹团整体朝向仍为 base（=p.aa，含准星与后坐上跳），即整团随准星移动、逐发上跳。 */
  /* v1.2.42：弹团整体外散布——整团中心每发随机偏移，偏移量沿用普通枪械的整发散布
-    （后坐起跳 rk + 完整 shotSpread：移动/据枪/腰射/扫射累积/眩晕/改件），随枪械数值与玩家状态变化。 */
- var sgOff=null,sgBase=(w1.cls==='shotgun')?(base+(Math.random()-.5)*rk*.55+(Math.random()+Math.random()-1)*sp2):base;
+    （后坐起跳 rk + 完整 shotSpread：移动/据枪/腰射/扫射累积/眩晕/改件），随枪械数值与玩家状态变化。
+    v1.2.43：霰弹整团外散布里的移动/疾跑增量大幅削弱（shotSpread 传 sgDamp=1，moveF 增量只留 16%）。 */
+ var sgSp=(w1.cls==='shotgun')?shotSpread(w1,p,fm,1):sp2;
+ var sgOff=null,sgBase=(w1.cls==='shotgun')?(base+(Math.random()-.5)*rk*.55+(Math.random()+Math.random()-1)*sgSp):base;
  if(w1.cls==='shotgun'){
   var cl=pelletCluster(w1),ph=Math.random()*TAU;sgOff=[];
   for(i=0;i<n;i++)sgOff.push(Math.sin(ph+i*TAU/n)*cl)}
@@ -7990,7 +7996,7 @@ function openThrowPick(){
  for(i=0;i<cap;i++){
   (function(i){var id=b[i]||'',t=id?throwDef(id):null;
    var it=mk('button','tpI'+(id&&p.bl&&p.bl[id]?'':' dis')+(G.p.actItem===id?' on':''));
-   it.innerHTML='<b>'+(t?t.s:'空')+'</b><i>'+(t?('×'+(p.bl&&p.bl[id]||0)):'—')+'</i>'+
+   it.innerHTML='<b>'+(t?t.s:'空')+'</b><i>'+(t?(RANGEMODE?'∞':('×'+(p.bl&&p.bl[id]||0))):'—')+'</i>'+
     '<u>'+(i+1)+'</u>';
    if(t)it.style.borderLeftColor=t.ring;
    it.addEventListener('click',function(e){e.preventDefault();e.stopPropagation();if(t)pickThrow(id)});
@@ -8016,7 +8022,7 @@ function updGrenHold(dt){
 function cookTick(dt){var p=G&&G.p;if(!p||!p.gren||!p.cooking)return;
  p.cook+=dt;
  if(p.cook>=GREN_FUSE){var id=p.actItem||'frag';p.gren=0;p.cooking=0;p.cook=0;p.actItem='';
-  if(p.bl&&p.bl[id]>0)p.bl[id]--;   /* v158：在手里炸掉的这枚算用掉了 */
+  if(p.bl&&p.bl[id]>0&&!RANGEMODE)p.bl[id]--;   /* v158：在手里炸掉的这枚算用掉了；v1.2.43 训练场不扣 */
   detonateThrow(id,p.x,p.y);
   if(id==='frag'){shake=18;toast('投掷物在手中引爆！',2600);feed('温雷过久 · 自伤',0)}
   else{toast('震爆弹在手中引爆 · 麻痹 2 秒（无伤害）',2800);feed('温雷过久 · 自己吃了自己的震爆弹',0)}}}
@@ -8043,7 +8049,7 @@ function throwG(fuse){
  if(!p.actItem||!p.bl[p.actItem])p.actItem=firstThrow(p);
  var id=p.actItem;
  if(!id||!p.bl[id]){toast('腰封已空 · 补给箱可补充');return}
- p.bl[id]--;p.actItem='';       /* 投出后必须重新握雷，不会连投 */
+ if(!RANGEMODE)p.bl[id]--;p.actItem='';       /* 投出后必须重新握雷，不会连投；v1.2.43 训练场投掷物不扣数 */
  if(L&&L.cfg&&L.cfg.cqb&&id!=='frag')cqbEv('flash');
  var tgt=throwTarget(),t=throwDef(id);
  p.act=1;p.gid=id;
@@ -9521,7 +9527,7 @@ function rayExit(a,x,y,dx,dy){var lo=0,hi=1e9,t1,t2,sw;
 function updateBullets(dt){var i,k;
  for(i=0;i<POOL.b.length;i++){var b=POOL.b[i];if(!b.a)continue;
   var vx=b.vx*dt,vy=b.vy*dt,len=Math.hypot(vx,vy);
-  if(len<.5){b.tm+=dt;if(b.tm>b.lm)b.a=0;continue}
+  if(len<.5){b.tm+=dt;continue}   /* v1.2.43：取消子弹射程截断——不撞障碍/不出地图就一直飞 */
   var ox=b.x,oy=b.y;
   var hit=rayHit(b.x,b.y,vx,vy),hitObj=RHIT;
   var nx=b.x+vx,ny=b.y+vy,done=0;
@@ -9574,7 +9580,7 @@ function updateBullets(dt){var i,k;
       if(!b.wd){b.wd=1;b.dm*=.55}   /* 穿木门后威力衰减 */
       break}}}
    if(b.x<-40||b.y<-40||b.x>L.cfg.W+40||b.y>L.cfg.H+40)b.a=0;
-   else if(!done){b.tm+=dt;if(b.tm>b.lm)b.a=0}}}
+   else if(!done){b.tm+=dt}}}   /* v1.2.43：不再按 b.lm 让子弹在半空消失；tm 仅保留给距离衰减与拖尾 */
 }
 function nearestHit(ox,oy,dx,dy,l2,list,getR,strictEnd){var best=null,bt=2,i;
  for(i=0;i<list.length;i++){var o=list[i],r=getR(o);if(r<0)continue;
@@ -11091,8 +11097,8 @@ function updatePlayer(dt){var p=G.p,i;
  /* v153：冲锋枪换弹进到最后 0.27 秒放上匣段 */
  if(p.smgS&&!p.smg2&&p.rl>0&&p.rl<=.27){p.smg2=1;if(p.smgN)snd.smg2Tail();else snd.smgTail(.20)}
  if(p.rl>0){var mul=p.paraT>0?.55:(p.aimT>0?1.8:1);p.rl-=dt*mul;  /* v158：麻痹时换弹降速，且不吃「受压制」的加速 */
-  if(p.rl<=0){var g=cur(),need=g.w.cap-g.am,take=Math.min(need,g.res);
-   g.am+=take;g.res-=take;
+  if(p.rl<=0){var g=cur(),need=g.w.cap-g.am,take=RANGEMODE?need:Math.min(need,g.res);
+   g.am+=take;if(!RANGEMODE)g.res-=take;   /* v1.2.43：训练场换弹不扣备弹 */
    snd.rlBedStop();
    if(p.rflS){p.rflS=0;snd.rflStop()}
    else if(p.snlS){p.snlS=0}
@@ -11104,21 +11110,21 @@ function updatePlayer(dt){var p=G.p,i;
  /* v81：霰弹枪逐发装填——每 0.5 秒进一发，装满或没备弹就停 */
  if(p.shell){
   var gs=cur();
-  if(p.sw>0||!isShellGun(gs.w)||gs.am>=gs.w.cap||gs.res<=0){p.shell=0;p.shellT=0}
+  if(p.sw>0||!isShellGun(gs.w)||gs.am>=gs.w.cap||(gs.res<=0&&!RANGEMODE)){p.shell=0;p.shellT=0}
   else{
    p.shellT=(p.shellT||0)+dt;
    var guard=0;
    while(p.shellT>=SHELL_RL&&p.shell&&guard++<16){
     p.shellT-=SHELL_RL;
-    gs.am++;gs.res--;snd.sgRl();updGun();
-    if(gs.am>=gs.w.cap||gs.res<=0){p.shell=0;p.shellT=0}
+    gs.am++;if(!RANGEMODE)gs.res--;snd.sgRl();updGun();   /* v1.2.43：训练场逐发装填不扣备弹 */
+    if(gs.am>=gs.w.cap||(gs.res<=0&&!RANGEMODE)){p.shell=0;p.shellT=0}
    }
   }
  }
  var w1=cur().w;
  var holding=BF.f||MS.l||kb('fireAlt');
  fireHold(holding);
- if(cur().am<=0&&p.rl<=0&&cur().res>0&&p.sw<=0)tryReload();
+ if(cur().am<=0&&p.rl<=0&&(cur().res>0||RANGEMODE)&&p.sw<=0)tryReload();
  G.nc+=dt;
  var tx=p.x-VW/2,ty=p.y-VH/2;
  if(!sa.on){tx+=Math.cos(p.aa)*30;ty+=Math.sin(p.aa)*30}
@@ -13563,13 +13569,13 @@ function updHud(){var p=G.p,g=cur(),i;
   if(rfEl)rfEl.style.width=(rnx?clamp((ST.xp-RKLAD[rk][1])/(rnx[1]-RKLAD[rk][1])*100,0,100):100)+'%';
   var rxEl=$('rhX');
   if(rxEl)rxEl.textContent=rnx?(ST.xp+'/'+rnx[1]):'满级'}
- var s=Math.round(g.am)+' / '+g.res;
+ var s=Math.round(g.am)+(RANGEMODE?' / ∞':' / '+g.res);
  if(s!==HD.am||g.w.n!==HD.w){HD.am=s;HD.w=g.w.n;
-  $('amN').innerHTML=s.replace(/\/\s*(\d+)/,'<u>/ $1</u>');$('amW').textContent=g.w.n}
+  $('amN').innerHTML=s.replace(/\/\s*(\d+|∞)/,'<u>/ $1</u>');$('amW').textContent=g.w.n}
  var fm=p.fm||modeOf(g.w),fma=modesOf(g.w),fmTxt=fm+':'+fma.length+':'+(KM.mode||'');
  if(fmTxt!==HD.fm){HD.fm=fmTxt;
   var mm=$('amM');if(mm)mm.textContent=modeName(fm)+(fma.length>1?(' · '+kLabel(KM.mode)+' 切换'):' · 固定')}
- var tip=p.rl>0?'换弹中…':(p.shell?('装填中 '+g.am+' / '+g.w.cap+' · 左键打断开火'):(g.am<=0?(g.res>0?(touchUI?'点换弹':'按 R 换弹'):'弹药耗尽'):(p.aim?'据枪':'')));
+ var tip=p.rl>0?'换弹中…':(p.shell?('装填中 '+g.am+' / '+g.w.cap+' · 左键打断开火'):(g.am<=0?((g.res>0||RANGEMODE)?(touchUI?'点换弹':'按 R 换弹'):'弹药耗尽'):(p.aim?'据枪':'')));
  if(tip!==HD.ti){HD.ti=tip;$('amT').textContent=tip}
  var al=aliveAll();
  /* 非 QTE 的潜入阶段保留「残敌 ?」；QTE 必须显示真实守敌数，
@@ -13587,7 +13593,7 @@ function updHud(){var p=G.p,g=cur(),i;
   qTabBtn.classList.toggle('hidden',!(L.cfg&&G.phase==='live'&&!G.over&&!G.qte));
   qTabBtn.innerHTML='<b>T</b> 战术平板';
  }
- var eqt='体力 '+p.hp+'/'+p.mhp+' 格 · '+beltText(p)+' · 医疗 ×'+p.md+' · 弹匣 ×'+Math.floor(g.res/g.w.cap)+' · 视野 '+Math.round(weaponView(g.w,p))+'×'+Math.round(weaponViewW(g.w,p))+(p.plateMax?(' · 插板 '+p.plateHits+'/'+p.plateMax):'')+(p.paraT>0?(' · 麻痹 '+p.paraT.toFixed(1)+'s'):(p.stunT>0?(' · 震爆干扰 '+p.stunT.toFixed(1)+'s'):(p.aimT>0?' · 受压制':'')));
+ var eqt='体力 '+p.hp+'/'+p.mhp+' 格 · '+beltText(p)+' · 医疗 ×'+p.md+' · 弹匣 ×'+(RANGEMODE?'∞':Math.floor(g.res/g.w.cap))+' · 视野 '+Math.round(weaponView(g.w,p))+'×'+Math.round(weaponViewW(g.w,p))+(p.plateMax?(' · 插板 '+p.plateHits+'/'+p.plateMax):'')+(p.paraT>0?(' · 麻痹 '+p.paraT.toFixed(1)+'s'):(p.stunT>0?(' · 震爆干扰 '+p.stunT.toFixed(1)+'s'):(p.aimT>0?' · 受压制':'')));
  if(eqt!==HD.e){HD.e=eqt;$('eq').textContent=eqt}
  var flg=airOn()?('【'+L.cfg.flName+'】'):'';
  var ot=flg+(G.exitOpen?((L.cfg.range)?'训练场 · 靶标自动复位 · 走到左侧撤离点结束训练':(L.cfg.tutorial?'全部靶标击倒 · 按 F 重置靶标（或按 Esc 退出）':'前往撤离点（停留 1 秒）')):((L.cfg.exam||L.cfg.tgt)?('击倒全部人形靶 · 剩余 '+al):('清除全部守敌 · 残敌 '+al+(G.reinLeft?('（增援 '+G.reinLeft+'）'):''))));
@@ -17271,6 +17277,19 @@ var PATCHES=[
    "弹团内部弹型与半径保持不变（仍只随枪械数值等比缩放）；整体偏移幅度照常随枪械数值与玩家状态变化——移动、疾跑、腰射、扫射累积、眩晕、未据枪等都会让弹团整体甩得更开，据枪站定时最集中。",
    "其余玩法、数值与存档结构未改动。"
   ]
+ },
+ {
+  "v": "1.2.43",
+  "d": "2026-12-19",
+  "t": "子弹取消射程截断 · 训练场无限弹药与重开修复 · 霰弹收紧",
+  "items": [
+   "取消所有子弹的射程上限：子弹不再因飞行时间/射程超时在半空消失，只有撞到墙体、障碍、目标或飞出地图边界才会消失（距离伤害衰减、拖尾淡出保持不变）。",
+   "训练场暂停菜单的「重开本关」修复：在训练场内点击改为重开训练场（靶场），不再跳到第一关；正式关卡与新兵训练的重开行为不变。",
+   "训练场无限备弹与无限投掷物：弹匣后备弹显示为 ∞ 且换弹不扣备弹（含霰弹枪逐发装填）；腰封里破片弹与震爆弹各至少 1 枚、投出或在手中引爆都不扣数，HUD 腰封显示「投掷物 ∞」。",
+   "霰弹枪弹群内散布半径中幅缩小 25%（调校系数 .34 → .255），弹团依然只随枪械数值等比缩放。",
+   "霰弹枪整团外散布在移动/疾跑时大幅削弱：移动与疾跑带来的散布增量只保留 16%（站定、据枪、腰射等其余因子不变）。",
+   "其余玩法、数值与存档结构未改动。"
+  ]
  }
 ];
 function pushPatchMail(){
@@ -18187,6 +18206,8 @@ function startRange(){
  RANGEMODE=1;ST.rangeSel=1;ST.fromRange=0;
  show(null);setScr('play');aInit();TUT.on=false;CQBT.on=false;
  build(6,RANGE_LV);
+ /* v1.2.43：训练场无限投掷物——保证腰封里破片/震爆两种都至少有 1 枚（投出/手中引爆都不扣数） */
+ if(G.p&&G.p.bl){G.p.bl.frag=Math.max(1,G.p.bl.frag||0);G.p.bl.stun=Math.max(1,G.p.bl.stun||0)}
  POOL.b.forEach(function(x){x.a=0});POOL.p.forEach(function(x){x.a=0});
  $('feed').innerHTML='';if($('voice'))$('voice').innerHTML='';
  var kw=VW,kh=VH;
@@ -19692,6 +19713,8 @@ bind('bKmMouse',function(){kmApply(KM_B);toast2('已套用左手键位方案（S
 bind('bResume',function(){pause(0);updHint()});
 bind('bRestart',function(){
  if(G&&G.tut&&TUT.on){TUT.on=false;startTut(false);toast('新兵训练已从第一步重新开始',2200);return}
+ /* v1.2.43：训练场里「重开本关」= 重开训练场，不再掉进 ST.lv（第一关） */
+ if(RANGEMODE){startRange();toast('训练场已重新开始',2000);return}
  clearLv(ST.lv);startLv()});
 bind('bQuit',function(){
  if(G&&G.cqb&&CQBT.on){CQBT.on=false;clearLv(ST.lv);$('tut').classList.add('hidden');
