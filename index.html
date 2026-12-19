@@ -2060,7 +2060,7 @@ table.rt td:last-child{text-align:right;font-weight:600}
     <span class="chip"><b id="chipW">22</b> 把枪械</span>
     <span class="chip"><b id="chipR">14</b> 级军衔</span>
     <span class="chip">UN 维和</span>
-    <span class="chip cy" id="chipVer">V1.2.45</span>
+    <span class="chip cy" id="chipVer">V1.2.46</span>
   </div>
   <p class="bootLead">联合政府组建的 UNF（Unified Nations Force）全球快速反应部队，专门进入危机爆发的第一线：人质事件、城市失控、交通枢纽封锁、爆炸物威胁。你是一名刚完成选拔的 UNF 新兵，编入第 5 特遣队。完成任务、积累军功、晋升军衔，早日成为 UNF 特种作战分队的中坚力量。</p>
   <div class="bootDev">
@@ -2096,10 +2096,10 @@ table.rt td:last-child{text-align:right;font-weight:600}
   <table class="rt"><tbody>
     <tr><td>移动</td><td><span class="tutKey">W</span><span class="tutKey">A</span><span class="tutKey">S</span><span class="tutKey">D</span> · <span class="tutKey">Shift</span> 疾跑</td></tr>
     <tr><td>据枪 / 开火</td><td><span class="tutKey">Space</span> 据枪 · <span class="tutKey">左键</span> 开火 · <span class="tutKey">V</span> 射击模式</td></tr>
-    <tr><td>换弹 / 切枪</td><td><span class="tutKey">R</span> 换弹 · <span class="tutKey">1</span><span class="tutKey">2</span> 主副 · <span class="tutKey">Q</span> 快切</td></tr>
+    <tr><td>换弹 / 切枪</td><td><span class="tutKey">R</span> 换弹（快速连按两次＝快速换弹） · <span class="tutKey">1</span><span class="tutKey">2</span> 主副 · <span class="tutKey">Q</span> 快切</td></tr>
     <tr><td>投掷 / 互动</td><td><span class="tutKey">B</span> 投掷 · <span class="tutKey">F</span> 互动</td></tr>
     <tr><td>战术 / 医疗</td><td><span class="tutKey">F</span> 破拆门 · <span class="tutKey">H</span> 医疗</td></tr>
-    <tr><td>系统</td><td><span class="tutKey">Esc</span> 暂停/继续 · <span class="tutKey">M</span> 音效开关</td></tr>
+    <tr><td>系统</td><td><span class="tutKey">Esc</span> 暂停/继续 · <span class="tutKey">M</span> 音效开关 · <span class="tutKey">U</span> 无 UI 模式</td></tr>
   </tbody></table>
   <div class="note">UNF 作战序列将从 OP-01 公寓开始，难度由易到难逐级解锁；新兵训练完成后还会开放「CQB 战术学习 · 训练楼」，用低活跃度目标练习切角、破门控门与清房。军衔每升一级都会解锁新的枪械档次与配件，出发前可以先去军械库换一把顺手的枪。中途退出也没关系——训练进度会保存，下次进入从停下的那一步接着练；想重打一遍可到「设置 → 重新训练」。</div>
   <div class="bar"><button class="btn p" id="bTutGo">进入作战序列</button><button class="btn" id="bTutCqb">CQB 战术学习</button><button class="btn" id="bTutArs">先去军械库</button></div>
@@ -2373,13 +2373,13 @@ table.rt td:last-child{text-align:right;font-weight:600}
   <h1>设置</h1>
   <p class="lead">画面、操作、音效与新兵训练统一收在这里。改动即时生效并保存到本机，<strong>不会影响军衔分与已解锁内容</strong>。</p>
   <div class="setList">
-    <div class="setRow"><div><b>键位设置</b><i>自定义移动、据枪（默认 Space）、射击模式（默认 V）、换弹、投掷等按键</i></div>
+    <div class="setRow"><div><b>键位设置</b><i>自定义移动、据枪（默认 Space）、射击模式（默认 V）、换弹（双击 R 快速换弹）、投掷、无 UI 模式（默认 U）等按键</i></div>
       <button class="btn sm" id="bSetKeys">修改键位</button></div>
     <div class="setRow"><div><b>键位提示</b><i>屏幕底部常驻一行按键提示</i></div>
       <button class="btn sm on" id="bSetHint">开</button></div>
     <div class="setRow"><div><b>音效</b><i>枪声、脚步、界面提示音</i></div>
       <button class="btn sm on" id="bSetAud">开</button></div>
-    <div class="setRow"><div><b>去除所有 UI</b><i>隐藏血量、弹药、任务、字幕等全部界面元素；电脑端可绑定按键快捷开关，手机端在此处单独修改</i></div>
+    <div class="setRow"><div><b>无 UI 模式（快捷键默认 U）</b><i>隐藏血量、弹药、任务、字幕等全部界面元素；电脑端按 U 随时开关（可在「键位设置 → 隐藏界面」改绑），手机端在此处修改</i></div>
       <button class="btn sm on" id="bSetNoUi">开</button></div>
     <div class="setRow"><div><b>音量</b><i>枪声、爆炸、脚步与环境音的整体响度，0 为静音</i></div>
       <input type="range" id="bSetVol" min="0" max="100" step="5" value="70" aria-label="音量"></div>
@@ -2510,7 +2510,7 @@ table.rt td:last-child{text-align:right;font-weight:600}
     <button class="btn sm" id="bUiTouch">触屏</button>
   </div>
   <div class="note" id="uiDet" style="margin-top:4px"></div>
-  <div class="note">电脑键鼠：WASD 移动、鼠标瞄准、左键开火、<b>Space 据枪</b>、<b>V 切换射击模式</b>；鼠标右键不再据枪。屏幕底部显示按键提示。触屏：左侧虚拟摇杆移动、右侧摇杆转向，屏幕圆钮「据枪」收窄散布。</div>
+  <div class="note">电脑键鼠：WASD 移动、鼠标瞄准、左键开火、<b>Space 据枪</b>、<b>V 切换射击模式</b>；鼠标右键不再据枪。屏幕底部显示按键提示。触屏：左侧虚拟摇杆移动、右侧摇杆转向，屏幕圆钮「据枪」收窄散布。<b>双击 R＝快速换弹</b>（霰弹枪除外，会丢弃原弹匣余弹），<b>U＝无 UI 模式</b>。</div>
   <div class="hr"></div>
   <p class="lead">点击右侧按键框，再按下想用的键即完成绑定；按 <b style="color:#dce7ee">Esc</b> 取消本次绑定，点 <b style="color:#dce7ee">×</b> 清空该项。同一按键被占用时会自动从旧动作解绑。<b style="color:#dce7ee">Esc</b> 为系统保留键，不会被占用。切到「触屏」后这里会变成虚拟按键的摆放设置。</p>
   <div class="bar">
@@ -2587,16 +2587,16 @@ table.rt td:last-child{text-align:right;font-weight:600}
   <div class="eyebrow">Field Manual</div>
   <h1>作战手册</h1>
   <h3>基本规则</h3>
-  <p>清除区域内全部武装守敌，然后到撤离点停留 1 秒撤离。墙体、柜台、集装箱、花坛会真实挡子弹；废弃车辆属于可破坏掩体，被任意爆炸物命中一发即失效。误伤平民按 ROE 违规重扣分并下调评级。</p>
+  <p>清除区域内全部武装守敌，然后到撤离点停留 1 秒撤离。墙体、柜台、集装箱、花坛会真实挡子弹；废弃车辆属于可破坏掩体，被任意爆炸物命中一发即失效。误伤平民按 ROE 违规重扣分并下调评级。按 <span class="kbd">U</span> 可随时切换「无 UI 模式」（隐藏全部界面，再按一次恢复）。</p>
   <h3>射击与据枪</h3>
   <p>按 <span class="kbd">V</span> 切换射击模式：步枪 单发 / 短点射 / 全自动，冲锋枪 单发 / 全自动，手枪、霰弹枪与狙击枪固定单发。按住 <span class="kbd">Space</span> 据枪：散布收紧、移速下降。后坐力越高，连射散布累积越快、开火减速越重、枪口上跳越大，停火后回落也越慢。</p>
-  <p>霰弹枪是管状弹仓：每 0.5 秒装一发，膛里有弹时按左键可打断装填直接开火，霰弹枪没有快速换弹机制。其他枪械按 R 换弹；开始换弹后 0.3 秒内再按一次 R 可触发「快速换弹」：剩余换弹时间缩短约三分之一，但会丢弃原弹匣里剩余的子弹，并从备弹里消耗一整个满弹匣（备弹不足一满匣时无法触发）。手枪作为副武器，开火不制造枪声，潜入阶段开枪不破潜入。</p>
+  <p>霰弹枪是管状弹仓：每 0.5 秒装一发，膛里有弹时按左键可打断装填直接开火，霰弹枪没有快速换弹机制。其他枪械按 R 换弹；开始换弹后 0.3 秒内再按一次 R 可触发「快速换弹」（键盘双击 R）：剩余换弹时间缩短约三分之一，但会丢弃原弹匣里剩余的子弹，并从备弹里消耗一整个满弹匣（备弹不足一满匣时无法触发）。手枪作为副武器，开火不制造枪声，潜入阶段开枪不破潜入。</p>
   <h3>CQB 与破门</h3>
   <p>所有门都要按住 <span class="kbd">F</span> 破拆（木门约 1.2 秒、金属门约 2.2 秒、玻璃门约 0.45 秒），松手或走进门洞会中断；门洞可能被阻门器拖慢，可用手雷炸开。原则是贴墙切角 → 破门 → 投掷开路 → 控制射击 → 清房复检，不要站在门洞正中。</p>
   <h3>潜入与敌人</h3>
   <p>开局只唤醒最近 1 名守卫，其余在你推进时分批激活。守卫视野是随距离变宽的锥形，落进锥内且有视线会立刻开火；锥外还有被动感知，会出现「?」搜索。打出非手枪枪声或敌人朝你开枪即结束潜入，之后以你为中心 760px 内的守敌被惊动。狙击兵视野约 940px、反应更快，会留在远处架枪。</p>
   <h3>投掷物与支援</h3>
-  <p>破片手雷负责杀伤；震爆弹不造成伤害，只致眩、致盲并麻痹 1–2 秒，墙体能挡住效果。破片手雷、震爆弹与敌方手雷撞到墙体、集装箱、桌柜等障碍会按镜面反射无限次反弹（速度不衰减），引信烧完才就地引爆——可以故意打墙做反弹投掷。按 <span class="kbd">T</span> 打开战术平板（打开时战斗暂停）：普通地图显示人质、补给箱与撤离点；QTE 关解锁坦克、无人机、机器狗、烟幕与炮火打击，消耗拆弹币。</p>
+  <p>破片手雷负责杀伤；震爆弹不造成伤害，只致眩、致盲并麻痹 1–2 秒，墙体能挡住效果。投掷物撞到墙体、集装箱、桌柜等障碍会按镜面反射反弹（反弹次数不限）；总飞行距离上限 30 米（游戏内 1 米＝20 单位，即 600px），越飞越慢，走满总距离或减速到停下就停住，引信烧完就地引爆。腰封里还有投掷物时投出后会自动握好下一枚，可以连续投掷，不必等上一枚爆炸。按 <span class="kbd">T</span> 打开战术平板（打开时战斗暂停）：普通地图显示人质、补给箱与撤离点；QTE 关解锁坦克、无人机、机器狗、烟幕与炮火打击，消耗拆弹币。</p>
   <h3>难度</h3>
   <p>新兵：体力 8 格、医疗回 2 格；老兵：敌人伤害约 4 倍、体力 4 格、手雷直接致命；现实：一枪致命，插板改为格甲（IIIA 1 格 / IV 2 格）。所有行动固定单人。</p>
   <div class="bar"><button class="btn p" id="bHelpC">明白了</button></div>
@@ -7039,7 +7039,7 @@ g.restore();
   if(c.wave){G.waveT=c.wave.iv;G.waveN=0;G.waveSpawned=0}
   G.sup=[];G.tablet=0;G.tabletUnlock=0;G.wrecks=[];
   /* v61：战术烟幕与 QTE-03 第一枚炸弹事件标记。 */
-  G.smokes=[];G.smokeCall=null;G.smokeMarking=0;G.qteFirstBomb=0;
+  G.smokes=[];G.thrs=[];G.smokeCall=null;G.smokeMarking=0;G.qteFirstBomb=0;
   G.artCall=null;G.artMarking=0;G.artLast=null;
   G.qteScript=c.qteScript||0;G.qtePhase=0;G.qteWaveT=60;G.qteAt4=0;G.qteAt4T=30;G.qteAt4Warn=0;G.qteIntro=0;
   /* v83：增援一旦停止（坦克全毁 / 两枚炸弹拆完），把全图剩余敌人标记到战术平板上。 */
@@ -7437,14 +7437,14 @@ var KM_DEF={up:'w',down:'s',left:'a',right:'d',sprint:'shift',reload:'r',
  mode:'v',med:'h',mute:'m',tablet:'t',hideui:'u'};
 var KM_ACT=[
  ['up','前进'],['down','后退'],['left','向左'],['right','向右'],
- ['sprint','疾跑'],['reload','换弹'],
+ ['sprint','疾跑'],['reload','换弹（快速连按两次＝快速换弹）'],
  ['gun1','持主武器'],['gun2','持副武器'],['gun3','第三把武器（地图拾取）'],['swap','循环切枪'],
  ['gren','投掷手雷'],['act','互动（解救／缴械／补给／破拆）'],
  ['ads','据枪（按住）'],['mode','切换射击模式'],
  ['med','使用战术医疗包'],
  ['tablet','战术平板（地图 / QTE 支援）'],
  ['fireAlt','辅助开火键（可选，默认鼠标左键）'],['adsAlt','辅助据枪键（可选，默认 Space）'],
- ['mute','音效开关'],['hideui','隐藏界面（去除所有 UI）']];
+ ['mute','音效开关'],['hideui','无 UI 模式（隐藏全部界面）']];
 var KM={};for(var kmi in KM_DEF)KM[kmi]=KM_DEF[kmi];
 if(ST.kraw){for(var kr in KM_DEF)if(typeof ST.kraw[kr]==='string')KM[kr]=ST.kraw[kr]}
 /* 键盘按键归一化：
@@ -7499,7 +7499,7 @@ function renderKm(){var kw=$('kmWrap'),tw=$('tpWrap');
    row.appendChild(cl)}
   l.appendChild(row)});
  var ex=mk('div','kmrow');var el2=mk('span','lba');
- el2.textContent='固定键：鼠标移动＝瞄准 · 左键＝射击 · 键盘 '+kLabel(KM.ads)+'＝据枪 · '+kLabel(KM.mode)+'＝射击模式 · Esc＝暂停/继续'; ex.appendChild(el2);l.appendChild(ex)}
+ el2.textContent='固定键：鼠标移动＝瞄准 · 左键＝射击 · 键盘 '+kLabel(KM.ads)+'＝据枪 · '+kLabel(KM.mode)+'＝射击模式 · Esc＝暂停/继续 · 双击 '+kLabel(KM.reload)+'＝快速换弹 · '+kLabel(KM.hideui)+'＝无 UI 模式'; ex.appendChild(el2);l.appendChild(ex)}
 function updHint(){var h=$('keysHint');if(!h)return;
  var K=function(a){return '<span class="kbd">'+kLabel(KM[a])+'</span>'};
  var arrow=K('up')+K('left')+K('down')+K('right');
@@ -7509,7 +7509,7 @@ function updHint(){var h=$('keysHint');if(!h)return;
  '<div>'+K('sprint')+' 疾跑 · '+K('reload')+' 换弹（快速连按两次＝快速换弹）</div>',
  '<div>'+K('gun1')+' '+K('gun2')+' 主／副武器 · '+K('gun3')+' 第三把（地图拾取） · '+K('swap')+' 循环切枪 · 鼠标滚轮切枪</div>',
  '<div>'+K('gren')+' 投掷 · '+K('act')+' 互动／破拆</div>',
- '<div>'+K('med')+' 医疗 · <span class="kbd">Esc</span> 暂停/继续</div>',
+ '<div>'+K('med')+' 医疗 · <span class="kbd">Esc</span> 暂停/继续 · '+K('hideui')+' 无 UI 模式</div>',
  (KM.fireAlt?'<div>辅助开火键：'+K('fireAlt')+(KM.adsAlt?' · 辅助据枪键：'+K('adsAlt'):'')+'</div>':''),
  '<div>手机浏览器：左半屏拖动＝移动，右半屏拖动＝瞄准，红色准星钮＝开火，圆钮「据枪」＝收窄散布</div>'];
  h.innerHTML=rows.filter(function(x){return x}).join('')}
@@ -7961,7 +7961,9 @@ function gunshotHeard(x,y,ang,rad){
  if(n&&G&&G.t-(G.susMsg||-9)>6){G.susMsg=G.t;feed('枪声引起敌方警觉 · 正在搜索弹道方向',0)}
  return n}
 /* ---- 战术投掷物：腰封槽位 → 长按选择 → 长按开火温雷 → 松手投向准星 ---- */
-var GREN_FUSE=3.4, THROW_MAX=660;   /* 不做抛物线：投出后沿直线飞向准星；v1.2.44 起撞到障碍按镜面无限反弹，直到引信烧完引爆 */
+var GREN_FUSE=3.4;   /* v1.2.46：投掷物距离/减速参数——游戏内 1 米＝20 单位（训练场地面标尺：射击线 x≈300，15 米线 x=600、30 米线 x=900，每 15 米正好 300px）；
+   总飞行距离上限 30 米＝600px；沿累计路程固定减速 THROW_DECEL px/s²（v²=v0²-2A·s），走满 30 米或速度归零即停 */
+var THROW_PPM=20, THROW_MAX=30*THROW_PPM, THROW_DECEL=3600;
 /* v88：玩家投出手雷后的喊话，随机取一句，避免每次都是同一句。 */
 var GREN_SHOUTS=['手雷快跑！','手雷出手——快躲！','卧倒！手雷！','注意掩蔽，手雷！'];
 var THROW=[
@@ -7992,7 +7994,7 @@ function grenAvail(){var p=G&&G.p;if(!p||!p.bl)return false;return !!(p.bl.frag|
 function firstThrow(p){if(p.bl.frag)return 'frag';if(p.bl.stun)return 'stun';return ''}
 function activeThrow(){var p=G&&G.p;if(!p||!p.actItem)return null;return throwDef(p.actItem)}
 function toggleGren(){
- var p=G&&G.p;if(!p||G.phase!=='live'||p.act)return;
+ var p=G&&G.p;if(!p||G.phase!=='live')return;   /* v1.2.46：投掷物可在上一枚未爆时连投，不再被 p.act 挡住 */
  if(p.gren){p.gren=0;p.cook=0;p.cooking=0;toast('已收起投掷物');return}
  if(!grenAvail()){toast('腰封已空 · 补给箱可补充');return}
  if(!p.actItem||!p.bl[p.actItem])p.actItem=firstThrow(p);
@@ -8005,7 +8007,7 @@ function pickThrow(id){
  p.actItem=id;p.cook=0;p.cooking=0;p.gren=1;snd.grenOut();updGun();closeThrowPick();
  toast('已选择 '+throwDef(id).n+' ×'+p.bl[id],1600)}
 function openThrowPick(){
- var el=$('throwPick');if(!el)return;if(G&&G.p&&G.p.act)return;
+ var el=$('throwPick');if(!el)return;
  el.innerHTML='';el.classList.add('on');
  var p=G.p,b=beltList(),cap=beltCap(),i;
  var hd=mk('div','tpT');hd.textContent='战术腰封 · 投掷物';el.appendChild(hd);
@@ -8060,29 +8062,39 @@ function throwTarget(){
  }
  return {x:p.x+ux*dist,y:p.y+uy*dist,dist:dist,raw:Math.max(24,raw),ux:ux,uy:uy}}
 function throwG(fuse){
- var p=G.p;if(!p||G.phase!=='live'||p.act)return;
+ var p=G.p;if(!p||G.phase!=='live')return;
  say('你','投掷！','#c3a2f3');
  if(!p.actItem||!p.bl[p.actItem])p.actItem=firstThrow(p);
  var id=p.actItem;
  if(!id||!p.bl[id]){toast('腰封已空 · 补给箱可补充');return}
- if(!RANGEMODE)p.bl[id]--;p.actItem='';       /* 投出后必须重新握雷，不会连投；v1.2.43 训练场投掷物不扣数 */
+ if(!RANGEMODE)p.bl[id]--;   /* v1.2.43：训练场投掷物不扣数 */
  if(L&&L.cfg&&L.cfg.cqb&&id!=='frag')cqbEv('flash');
  var tgt=throwTarget(),t=throwDef(id);
- p.act=1;p.gid=id;
- p.sx=p.x;p.sy=p.y;p.gx=p.x;p.gy=p.y;
- var fly=Math.max(24,tgt.raw);
- p.tx=p.x+tgt.ux*fly;p.ty=p.y+tgt.uy*fly;
- p.travel=clamp(.10+fly/5200,.10,.22);
- p.gvx=(p.tx-p.sx)/p.travel;p.gvy=(p.ty-p.sy)/p.travel;
-p.gt=0;p.landed=0;p.fuseT=0;p.bnc=0;p.bncSnd=-9;
+ var fly=Math.max(24,tgt.raw),T=clamp(.10+fly/5200,.10,.35);
+ /* v1.2.46：初速度按「T 秒正好到准星落点」标定（s(T)=v0·T-½A·T²=fly），飞行中按 THROW_DECEL 固定减速；
+   每枚投掷物是独立对象、push 进 G.thrs，可同时多枚在飞。 */
+ var v0=fly/T+.5*THROW_DECEL*T;
+ var g={gid:id,sx:p.x,sy:p.y,gx:p.x,gy:p.y,
+  tx:p.x+tgt.ux*fly,ty:p.y+tgt.uy*fly,
+  gvx:tgt.ux*v0,gvy:tgt.uy*v0,travel:T,gt:0,fuseT:0,
+  fuse:(fuse==null?t.fuse:Math.max(.25,fuse)),
+  landed:0,bnc:0,bncSnd:-9,dist:0,stop:0};
  /* v1.2.44：起手点若离墙太近（贴着掩体投掷），把出手点沿反方向挪到半径 5 的空位，避免第一帧就卡在墙里来回空弹 */
- for(var gb=0;gb<16&&!freeAt(p.gx,p.gy,5);gb++){p.gx-=tgt.ux*2;p.gy-=tgt.uy*2}
- p.fuse=(fuse==null?t.fuse:Math.max(.25,fuse));
- p.gren=0;p.cook=0;p.cooking=0;p.throwT=.32;
+ for(var gb=0;gb<16&&!freeAt(g.gx,g.gy,5);gb++){g.gx-=tgt.ux*2;g.gy-=tgt.uy*2}
+ if(!G.thrs)G.thrs=[];
+ G.thrs.push(g);
+ p.cook=0;p.cooking=0;p.throwT=.32;
+ /* v1.2.46：连续投掷——腰封里还有投掷物就自动握好下一枚，上一枚未爆也能立刻接着扔；没有存货就收起回枪 */
+ var next='';
+ if(RANGEMODE)next=(p.bl[id]?id:firstThrow(p));
+ else if(p.bl[id]>0)next=id;
+ else if(p.bl.frag>0)next='frag';
+ else if(p.bl.stun>0)next='stun';
+ if(next){p.actItem=next;p.gren=1}else{p.actItem='';p.gren=0}
  snd.pin();snd.throwW();updGun();tutEv('gren');
  say(ST.name||'你',id==='frag'?GREN_SHOUTS[(Math.random()*GREN_SHOUTS.length)|0]:'震爆弹，闭眼！','#e2a93e');
  grenadeScare(p.x,p.y,id!=='frag');grenadeScare(tgt.x,tgt.y,id!=='frag');
- toast(t.n+' 投出 · 引信 '+p.fuse.toFixed(1)+' 秒',2200)}
+ toast(t.n+' 投出 · 引信 '+g.fuse.toFixed(1)+' 秒'+(next?(' · 已握下一枚 '+throwDef(next).s):''),2200)}
 /* 敌人躲雷：危险等级越高，反应越快、躲得越多 */
 function grenadeScare(x,y,isF){if(!L)return;var lv=ST.lv||1,ch=.05+.08*lv,i;
  for(i=0;i<L.en.length;i++){var e=L.en[i];if(e.dead||e.sub>0)continue;
@@ -8531,7 +8543,7 @@ function stairPad(){var c=L.cfg;return c.up||c.dn||null}
 function nearStair(){var s=stairPad();if(!s||!G||!G.p)return false;
  return Math.hypot(G.p.x-s[0],G.p.y-s[1])<48}
 function switchFloor(){
- if(!airOn()||!G||G.phase!=='live'||G.p.act)return false;
+ if(!airOn()||!G||G.phase!=='live'||(G.thrs&&G.thrs.length))return false;
  var from=L.fi,to=1-from,alt=L.cfg.alt;
  if(!alt)return false;
  /* 先把「正在跟随」的人质从当前楼层带走；否则玩家下楼后他们被留在 2F，
@@ -9719,37 +9731,63 @@ function civHit(c,dm,byEnemy){var wasF=!!c.f;c.down=1;c.f=0;
  sayHostageDown(byEnemy?'enemy':(wasF?'escort':'player'));
  burst(c.x,c.y,10,'#8c2f24',130,400)}
 /* v1.2.44：投掷物反弹积分——逐段推进，撞到墙、集装箱、桌柜等实体时按镜面反射继续飞行。
-   轴对齐障碍逐轴判定：横向受阻翻 vx，纵向受阻翻 vy，撞角点两边同时翻；
-   速度大小不衰减、反弹次数不设上限，直到引信烧完才引爆。返回本次推进的反弹次数。 */
+   轴对齐障碍逐轴判定：横向受阻翻 vx，纵向受阻翻 vy，撞角点两边同时翻；反弹次数不限。
+   v1.2.46：总飞行距离与减速——累计路程 o.dist 上限 THROW_MAX（30 米＝600px），沿路程固定减速
+   （v(s)=sqrt(v0²-2·THROW_DECEL·s)，越远越慢）；速度归零或路程走满即 o.stop=1 停住。返回本次推进的反弹次数。 */
 function grenBounceStep(o,dt,r){
+ var i,nx,ny,bx,by,n=0,s0,s1,len,ux,uy,vx,vy,rem;
+ if(!(o.dist>0))o.dist=0;
  var sp=Math.hypot(o.gvx||0,o.gvy||0)||1,
-  steps=Math.max(1,Math.min(96,Math.ceil(sp*dt/3))),sub=dt/steps,i,nx,ny,bx,by,n=0;
+  steps=Math.max(1,Math.min(120,Math.ceil(sp*dt/3))),sub=dt/steps;
  for(i=0;i<steps;i++){
-  nx=o.gx+o.gvx*sub;ny=o.gy+o.gvy*sub;
-  if(freeAt(nx,ny,r)){o.gx=nx;o.gy=ny;continue}
-  bx=!freeAt(nx,o.gy,r);by=!freeAt(o.gx,ny,r);
-  if(!bx&&!by){o.gvx=-o.gvx;o.gvy=-o.gvy}
-  else{if(bx)o.gvx=-o.gvx;else o.gx=nx;if(by)o.gvy=-o.gvy;else o.gy=ny}
-  o.bnc=(o.bnc||0)+1;n++}
- return n}
-/* 投掷物飞行：引信从出手起连续计时；未落地前逐段推进，撞到障碍镜面反射并继续飞；
-   首段飞行全程没碰到障碍、时间走满 travel 就落在准星目标点；一旦发生过反弹则一直弹到引爆。 */
-function updateGren(dt){var p=G.p;if(!p||!p.act)return;
- p.fuseT+=dt;
- if(!p.landed){
-  p.gt+=dt;
-  var nb=grenBounceStep(p,dt,5);
-  if(nb&&p.gt-(p.bncSnd==null?-9:p.bncSnd)>.09){
-   p.bncSnd=p.gt;snd.bounce();
-   if(!ST.low)burst(p.gx,p.gy,3,'#b7ae94',56,170)}
-  if(!(p.bnc>0)&&p.gt>=(p.travel||.2)){
-   p.landed=1;p.gx=p.tx;p.gy=p.ty;
-   if(!freeAt(p.gx,p.gy,4)){p.gx=clamp(p.gx,12,Math.max(12,L.cfg.W-12));p.gy=clamp(p.gy,12,Math.max(12,L.cfg.H-12))}
-   snd.bounce();
-   if(!ST.low)burst(p.gx,p.gy,3,'#8a8f7a',60,120)}
+  s0=Math.hypot(o.gvx||0,o.gvy||0);
+  rem=THROW_MAX-o.dist;
+  if(s0<=1||rem<=0){o.gvx=0;o.gvy=0;o.stop=1;return n}
+  s1=s0-THROW_DECEL*sub;
+  if(s1<=0){o.gvx=0;o.gvy=0;o.stop=1;return n}
+  ux=o.gvx/s0;uy=o.gvy/s0;
+  len=s1*sub;if(len>rem)len=rem;
+  vx=ux*s1;vy=uy*s1;
+  nx=o.gx+ux*len;ny=o.gy+uy*len;
+  if(freeAt(nx,ny,r)){
+   o.gx=nx;o.gy=ny;o.dist+=len;
+   if(o.dist>=THROW_MAX-.001){o.gvx=0;o.gvy=0;o.stop=1;return n}
+   o.gvx=vx;o.gvy=vy;
+  }else{
+   bx=!freeAt(nx,o.gy,r);by=!freeAt(o.gx,ny,r);
+   if(!bx&&!by){vx=-vx;vy=-vy}
+   else{if(!bx)o.gx=nx;if(!by)o.gy=ny;o.dist+=len}
+   if(bx)vx=-vx;if(by)vy=-vy;
+   o.gvx=vx;o.gvy=vy;
+   o.bnc=(o.bnc||0)+1;n++;
+   if(o.dist>=THROW_MAX-.001){o.gvx=0;o.gvy=0;o.stop=1;return n}
+  }
  }
- if(p.fuseT>=(p.fuse||3.4)){var id=p.gid||'frag';p.act=null;p.landed=0;p.bnc=0;
-  detonateThrow(id,p.gx,p.gy)}
+ return n}
+/* 投掷物飞行（v1.2.46：G.thrs 多枚数组，可同时多枚在飞）：
+   引信从出手起连续计时；未落地前逐段推进，撞到障碍镜面反射并继续飞；
+   首段飞行全程没碰到障碍、时间走满 travel 就落在准星目标点；
+   一旦发生反弹就持续反弹+减速，速度耗尽或累计路程走满 30 米停住（landed=1），引信烧完就地引爆。 */
+function updateGren(dt){var arr=G&&G.thrs;if(!arr||!arr.length)return;
+ for(var i=arr.length-1;i>=0;i--){var g=arr[i];
+  g.fuseT+=dt;
+  if(!g.landed){
+   g.gt+=dt;
+   var nb=grenBounceStep(g,dt,5);
+   if(nb&&g.gt-(g.bncSnd==null?-9:g.bncSnd)>.09){
+    g.bncSnd=g.gt;snd.bounce();
+    if(!ST.low)burst(g.gx,g.gy,3,'#b7ae94',56,170)}
+   if(g.stop){
+    g.stop=0;g.landed=1;
+    snd.bounce();if(!ST.low)burst(g.gx,g.gy,3,'#8a8f7a',60,120)}
+   else if(!(g.bnc>0)&&g.gt>=(g.travel||.2)){
+    g.landed=1;g.gx=g.tx;g.gy=g.ty;
+    if(!freeAt(g.gx,g.gy,4)){g.gx=clamp(g.gx,12,Math.max(12,L.cfg.W-12));g.gy=clamp(g.gy,12,Math.max(12,L.cfg.H-12))}
+    snd.bounce();if(!ST.low)burst(g.gx,g.gy,3,'#8a8f7a',60,120)}
+  }
+  if(g.fuseT>=(g.fuse||3.4)){var id=g.gid||'frag';arr.splice(i,1);
+   detonateThrow(id,g.gx,g.gy)}
+ }
 }
 function detonateThrow(id,x,y){
  if(id==='stun')stunBurst(x,y,throwDef('stun'));
@@ -9989,14 +10027,14 @@ function updCiv(dt){var p=G.p,i;
   if(c.f&&c.fol)civFollow(c,p,dt,i);
   else{c.stuck=0;c.path=null;c.pathT=0}}}
 /* SECTION: enemy-grenade 敌方投掷物
-   和玩家同一套规则：v1.2.44 起投出后沿直线飞向预判点，撞到障碍镜面反射无限反弹，引信烧完才爆，不做抛物线 */
+   和玩家同一套规则：v1.2.44 起投出后沿直线飞向预判点，撞到障碍镜面反射无限反弹，引信烧完才爆；v1.2.46 同样受 30 米总飞行距离与减速限制，不做抛物线 */
 function throwEnemyNade(e){if(!G.eg)G.eg=[];
  var p=G.p,tx=p.x+p.vx*.45,ty=p.y+p.vy*.45;
  var dx=tx-e.x,dy=ty-e.y,dd=Math.hypot(dx,dy)||1,ux=dx/dd,uy=dy/dd;
  /* v1.2.44：落点不再截在墙前，撞到障碍按镜面无限反弹（与玩家的破片/震爆同一套反弹规则） */
- var dist=clamp(dd,90,340),ft=.28;
+ var dist=clamp(dd,90,340),ft=.28,v0=dist/ft+.5*THROW_DECEL*ft;   /* v1.2.46：初速按 travel 内到预判点标定，飞行中减速 */
  G.eg.push({sx:e.x,sy:e.y,gx:e.x,gy:e.y,x:e.x,y:e.y,tx:e.x+ux*dist,ty:e.y+uy*dist,
-  gvx:ux*dist/ft,gvy:uy*dist/ft,bnc:0,
+  gvx:ux*v0,gvy:uy*v0,dist:0,stop:0,bnc:0,
   gt:0,travel:ft,t:0,fuse:2.2+Math.random()*.8,r:5});
  e.sw=Math.max(e.sw,1.15);e.nade=Math.max(0,(e.nade||0)-1);
  snd.pin();feed('敌方投出手雷！快散开',0);say(ename(e)||'佣兵','吃颗雷！','#c05040')}
@@ -10006,7 +10044,8 @@ function updEGren(dt){if(!G.eg||!G.eg.length)return;var i,g2,nb;
    g2.gt+=dt;nb=grenBounceStep(g2,dt,g2.r||5);
    if(nb&&G.t-(G.egSnd==null?-9:G.egSnd)>.09){G.egSnd=G.t;snd.bounce();
     if(!ST.low)burst(g2.gx,g2.gy,3,'#b7ae94',56,170)}
-   if(!(g2.bnc>0)&&g2.gt>=g2.travel){g2.landed=1;g2.gx=g2.tx;g2.gy=g2.ty;
+   if(g2.stop){g2.stop=0;g2.landed=1;snd.bounce();if(!ST.low)burst(g2.gx,g2.gy,3,'#8a8f7a',60,120)}
+   else if(!(g2.bnc>0)&&g2.gt>=g2.travel){g2.landed=1;g2.gx=g2.tx;g2.gy=g2.ty;
     snd.bounce();if(!ST.low)burst(g2.gx,g2.gy,3,'#8a8f7a',60,120)}
    g2.x=g2.gx;g2.y=g2.gy}
   if(g2.t>=g2.fuse){G.eg.splice(i--,1);explode(g2.x,g2.y,115,95,1,0,'grenade')}}}
@@ -12673,21 +12712,21 @@ function draw(){if(!G||!L)return;
  ctx.restore();
  if(!ST.low&&L.cfg.dk>.05){lighting();drawLamps()}ctx.filter='none';postFX();
  drawALRT();
- /* 投掷物：三种独立模型 + 引信环（不显示落点提示） */
- if(G.p.act){
-  var gq=G.p,tq=throwDef(gq.gid),pgq=toScreen(gq.gx,gq.gy);
+ /* 投掷物：三种独立模型 + 引信环（不显示落点提示；v1.2.46 多枚同时在飞，逐枚绘制） */
+ if(G.thrs&&G.thrs.length)for(var gqi=0;gqi<G.thrs.length;gqi++){
+  var gq=G.thrs[gqi],tq=throwDef(gq.gid),pgq=toScreen(gq.gx,gq.gy);
   ctx.save();
   ctx.fillStyle='rgba(0,0,0,.30)';
   ctx.beginPath();ctx.ellipse(pgq.x,pgq.y,7,3.4,0,0,TAU);ctx.fill();
   drawThrowModel(ctx,pgq.x,pgq.y,tq,gq.gt*9);
-  {   /* v1.2.44：引信从出手起就计时，飞行/反弹途中也显示引信环与倒计时 */
-   var lfq=clamp(gq.fuseT/(gq.fuse||3.4),0,1);
-   ctx.strokeStyle=lfq>.7?'#ff6a4a':tq.ring;ctx.lineWidth=2;ctx.globalAlpha=.85;
-   ctx.beginPath();ctx.arc(pgq.x,pgq.y,10,-PI/2,-PI/2+TAU*(1-lfq));ctx.stroke();ctx.globalAlpha=1;
-   ctx.fillStyle='#ffe6b8';ctx.font='bold 10px sans-serif';ctx.textAlign='center';
-   ctx.fillText(Math.max(0,gq.fuse-gq.fuseT).toFixed(1),pgq.x,pgq.y-14)
-  }
-  ctx.restore();ctx.textAlign='left'}
+  /* v1.2.44：引信从出手起就计时，飞行/反弹途中也显示引信环与倒计时 */
+  var lfq=clamp(gq.fuseT/(gq.fuse||3.4),0,1);
+  ctx.strokeStyle=lfq>.7?'#ff6a4a':tq.ring;ctx.lineWidth=2;ctx.globalAlpha=.85;
+  ctx.beginPath();ctx.arc(pgq.x,pgq.y,10,-PI/2,-PI/2+TAU*(1-lfq));ctx.stroke();ctx.globalAlpha=1;
+  ctx.fillStyle='#ffe6b8';ctx.font='bold 10px sans-serif';ctx.textAlign='center';
+  ctx.fillText(Math.max(0,gq.fuse-gq.fuseT).toFixed(1),pgq.x,pgq.y-14);
+  ctx.restore()}
+ ctx.textAlign='left';
  /* 投掷动作：手臂向前一送（直线残影，不做弧线） */
  if(G.p.throwT>0){var pth=G.p,kth=clamp(G.p.throwT/.32,0,1);
   ctx.save();ctx.strokeStyle='rgba(232,200,140,'+(.55*kth)+')';ctx.lineWidth=3;
@@ -13531,19 +13570,26 @@ function crosshair(){var g=cur().w,mx,my,sp,p=G.p;
  var fm=p.fm||modeOf(g),cone=shotSpread(g,p,fm);
  var dq=touchUI?Math.min(g.rn,820):(function(){var mp1=screenToWorld(MS.x,MS.y);return Math.max(40,Math.hypot(mp1.x-p.x,mp1.y-p.y))})();
  sp=clamp(cone*dq*.5,3.5,64);
- /* v1.2.45：现实难度完全不显示准星——腰射与据枪都不再绘制任何准星/红色准线（v168 的据枪红色准线已移除） */
+ /* v1.2.46：现实难度恢复「腰射无准星、仅据枪保留红色准线」——常规准星仍不绘制 */
  var reali=clamp((L&&L.cfg&&L.cfg.diff)||ST.diff||1,1,3)>=3;
- if(reali)return;
+ if(reali&&!p.aim)return;
  if(touchUI){
   var lr=Math.min(g.rn,5200),hd=rayHit(p.x,p.y,Math.cos(p.aa)*lr,Math.sin(p.aa)*lr),
    csp=toScreen(p.x+Math.cos(p.aa)*hd,p.y+Math.sin(p.aa)*hd);
   mx=csp.x;my=csp.y;
+  if(reali){ctx.strokeStyle='rgba(214,58,50,.92)';ctx.lineWidth=1.2;
+   ctx.beginPath();ctx.arc(mx,my,Math.max(6,sp*.7),0,TAU);ctx.stroke();
+   ctx.fillStyle='rgba(214,58,50,.95)';ctx.fillRect(mx-1,my-1,2,2);return}
   ctx.strokeStyle='rgba(232,242,248,.8)';ctx.lineWidth=1.4;
   ctx.beginPath();ctx.arc(mx,my,sp,0,TAU);ctx.stroke();
   ctx.beginPath();ctx.moveTo(mx-2,my);ctx.lineTo(mx+2,my);
   ctx.moveTo(mx,my-2);ctx.lineTo(mx,my+2);ctx.stroke();
   ctx.fillStyle='rgba(226,169,62,.9)';ctx.fillRect(mx-1,my-1,2,2);return}
  mx=MS.x;my=MS.y;
+ if(reali){ctx.strokeStyle='rgba(214,58,50,.92)';ctx.lineWidth=1.2;
+  ctx.beginPath();ctx.moveTo(mx,my-sp-8);ctx.lineTo(mx,my-3);ctx.moveTo(mx,my+3);ctx.lineTo(mx,my+sp+8);
+  ctx.moveTo(mx-8,my);ctx.lineTo(mx-3,my);ctx.moveTo(mx+3,my);ctx.lineTo(mx+8,my);ctx.stroke();
+  ctx.fillStyle='rgba(214,58,50,.95)';ctx.fillRect(mx-1,my-1,2,2);return}
  ctx.strokeStyle='rgba(232,242,248,.85)';ctx.lineWidth=1.4;
  ctx.beginPath();ctx.moveTo(mx-sp-7,my);ctx.lineTo(mx-sp,my);ctx.moveTo(mx+sp,my);ctx.lineTo(mx+sp+7,my);
  ctx.moveTo(mx,my-sp-7);ctx.lineTo(mx,my-sp);ctx.moveTo(mx,my+sp);ctx.lineTo(mx,my+sp+7);ctx.stroke();
@@ -13562,7 +13608,7 @@ function updKbar(){var el=$('kbar');if(!el)return;
   el.innerHTML='<div>'+K('up')+' '+K('left')+' '+K('down')+' '+K('right')+' 移动 ｜ 鼠标瞄准 · 左键射击 · '+K('ads')+' 据枪</div>'+
    '<div>'+K('sprint')+' 疾跑 · '+K('reload')+' 换弹 · '+K('mode')+' 射击模式 · '+((G&&G.p&&G.p.guns&&G.p.guns.length>2)?(K('gun1')+'/'+K('gun2')+'/'+K('gun3')):(K('gun1')+'/'+K('gun2')))+' 主副 · '+K('swap')+' 切枪</div>'+
    '<div>'+K('gren')+' 投掷 · '+K('act')+' 互动／破拆</div>'+
-   '<div>'+K('med')+' 医疗 · Esc 暂停/继续</div>'}}
+   '<div>'+K('med')+' 医疗 · '+K('hideui')+' 无 UI · Esc 暂停/继续</div>'}}
 function updHud(){var p=G.p,g=cur(),i;
  var hpKey=p.hp+'/'+p.mhp;
  if(hpKey!==HD.hp){HD.hp=hpKey;
@@ -13674,7 +13720,7 @@ function updHud(){var p=G.p,g=cur(),i;
    (dpr.type==='metal'?'（加固门 · 2.2 秒）':(dpr.type==='glass'?'（玻璃门 · 0.45 秒）':'（木门 · 1.2 秒）'))+
    (prog>0?(' · '+prog+'%'):'')}}
  if(G.p.gren){pr=p.cooking?('温雷中 '+p.cook.toFixed(1)+' / '+GREN_FUSE.toFixed(1)+' 秒 · 移速降低 · 松手投出'):
-   ('持雷 · 移速降低 · 按住'+(touchUI?'开火键':'鼠标左键')+'温雷，松手投出')}
+   ('持雷 · 可连续投掷 · 按住'+(touchUI?'开火键':'鼠标左键')+'温雷，松手投出')}
  if(G.exitOpen&&Math.hypot(p.x-(G.exit[0]+G.exit[2]/2),p.y-(G.exit[1]+G.exit[3]/2))<72)pr='撤离点 · 停留中…  '+Math.round(Math.min(1,G.wt/1)*100)+'%';
  if(G.al&&G.al.length){var as='';
   for(i=0;i<G.al.length;i++){var av=G.al[i],rn2=(av.n.split(" · ")[1]||"Bravo"),
@@ -13712,7 +13758,7 @@ function step(dt){if(!G)return;
  updatePlayer(dt);
  updSmoke(dt);
  updArt(dt);
- if(G.p.act)updateGren(dt);
+ if(G.thrs&&G.thrs.length)updateGren(dt);
  updateDoors(dt);updateEn(dt);updateSupport(dt);updateAllies(dt);updWing(dt);updateBullets(dt);cookTick(dt);updGrenHold(dt);updEGren(dt);updCiv(dt);updRein(dt);updWave(dt);qteScenario(dt);updArmorAnn(dt);updParticles(dt);updVfx(dt);tickFx(dt);updVis(dt);storyTick(dt);
  qteTick(dt);bombTick(dt);
  G.auditT=(G.auditT==null?2:G.auditT)-dt;
@@ -17333,6 +17379,18 @@ var PATCHES=[
    "现实难度不再显示任何准星：原先据枪时保留的红色准线一并移除，腰射与据枪都不再绘制准星/准线。",
    "其余玩法、数值与存档结构未改动。"
   ]
+ },
+ {
+  "v": "1.2.46",
+  "d": "2026-12-19",
+  "t": "投掷物总飞行距离 30 米与减速 · 连续投掷 · 现实难度据枪红色准线 · 新按键写入教学与设置",
+  "items": [
+   "投掷物（玩家破片/震爆与敌方手雷）总飞行距离上限 30 米（游戏内 1 米＝20 单位，即 600px）；出手后按固定减速度沿路程减速（越飞越慢），累计路程走满 30 米或速度归零即停住，引信到点就地引爆。撞墙仍按镜面反射，反弹次数不限，但反弹不再增加能量。",
+   "连续投掷：投掷物改为多枚同时在飞（独立对象队列），上一枚还没爆炸时可以立刻投下一枚；腰封里还有投掷物时投出后自动握好下一枚，按住开火→松手即可连续扔，按 B 可随时收起回枪。",
+   "现实难度恢复「据枪时保留红色准线」：腰射不显示准星，仅按住据枪时显示红色准线；常规白色准星仍然删除。",
+   "双击 R 快速换弹与 U 键无 UI 模式写入按键教学与设置：新兵训练步骤与按键总览、作战手册、暂停/底部按键提示、设置页、键位设置列表与固定键说明均已补充。",
+   "其余玩法、数值与存档结构未改动。"
+  ]
  }
 ];
 function pushPatchMail(){
@@ -18005,13 +18063,13 @@ var TUTS=[
  {k:'aim',t:'据枪',d:'按住 <b>Space</b>（触屏点「据枪」）收窄散布——远距离必须据枪。鼠标右键不再据枪。',g:'保持据枪 1.2 秒',n:1.2},
  {k:'mode',t:'射击模式',d:'按 <b>V</b> 在 <b>单发 / 短点射 / 全自动</b> 之间切换。步枪按现实击发组提供这三种模式；手枪、霰弹枪与狙击枪只有单发。',g:'切换 1 次射击模式',n:1},
  {k:'kills',t:'射击',d:'<b>鼠标左键</b>开火，打倒 2 个人形靶。先用单发或短点射控制弹着，再试全自动。',g:'击倒 2 个人形靶',n:2},
- {k:'reload',t:'换弹',d:'弹匣打空会自动换弹；也可以随时按 <b>R</b> 手动换弹。',g:'完成 1 次换弹',n:1},
+ {k:'reload',t:'换弹',d:'弹匣打空会自动换弹；也可以随时按 <b>R</b> 手动换弹。快速连按两次 <b>R</b> 可触发「快速换弹」：更快，但会丢弃原弹匣剩余子弹（霰弹枪除外）。',g:'完成 1 次换弹',n:1},
  {k:'swap',t:'切枪',d:'按 <b>1 / 2</b> 切换主副武器，<b>Q</b> 快速切回上一把。',g:'切换 1 次武器',n:1},
  {k:'gren',t:'投掷',d:'长按 <b>B</b> 呼出战术腰封挑选投掷物；短按握持，长按开火温雷、松手投向准星。',g:'投出 1 枚投掷物',n:1},
  {k:'act',t:'互动',d:'走到补给箱边按 <b>F</b>：补弹、破拆门、解救平民都用它。门必须按住 <b>F</b> 破开，敌人不会替你开门。',g:'完成 1 次互动',n:1},
  {k:'sim',t:'模拟清房',d:'三名持械「佣兵」从靶道尽头压上来——这是模拟交战：据枪、短点射、利用掩体，把他们全部放倒。',g:'击倒 3 名模拟目标',n:3},
  {k:'med',t:'战术医疗',d:'按 <b>H</b> 使用医疗包，新兵恢复 2 格体力，老兵/现实恢复 1 格。',g:'使用 1 次医疗',n:1},
- {k:'pause',t:'暂停与键位',d:'按 <b>Esc</b> 暂停/继续：看键位、切音效、重开本关。<b>M</b> 可以随时开关音效。',g:'暂停 1 次',n:1}
+ {k:'pause',t:'暂停与键位',d:'按 <b>Esc</b> 暂停/继续：看键位、切音效、重开本关。<b>M</b> 开关音效，<b>U</b> 切换无 UI 模式（隐藏全部界面）。',g:'暂停 1 次',n:1}
 ];
 var TUT={on:false,i:0,moved:0,run:0,aim:0,mode:0,kills:0,k0:0,kTotal:0,simKills:0,_p:-1,fire:0,reload:0,swap:0,gren:0,act:0,
  med:0,pause:0,t:0,done:false,px:0,py:0};
