@@ -2060,7 +2060,7 @@ table.rt td:last-child{text-align:right;font-weight:600}
     <span class="chip"><b id="chipW">22</b> 把枪械</span>
     <span class="chip"><b id="chipR">14</b> 级军衔</span>
     <span class="chip">UN 维和</span>
-    <span class="chip cy" id="chipVer">V1.2.34</span>
+    <span class="chip cy" id="chipVer">V1.2.35</span>
   </div>
   <p class="bootLead">联合政府组建的 UNF（Unified Nations Force）全球快速反应部队，专门进入危机爆发的第一线：人质事件、城市失控、交通枢纽封锁、爆炸物威胁。你是一名刚完成选拔的 UNF 新兵，编入第 5 特遣队。完成任务、积累军功、晋升军衔，早日成为 UNF 特种作战分队的中坚力量。</p>
   <div class="bootDev">
@@ -6211,7 +6211,8 @@ function spawnFoe(tp,x,y,mul){var b=FOE[tp];mul=mul||1;
  sub:0,dead:0,dt:0,dis:0,alert:0,rt:0,losT:0,canSee:0,pf:Math.random()*TAU,
  noticeT:0,noticeCd:0,provokedT:0,provoked:0,slot:null,slotT:0,escapeT:0,escapeA:0,
  susKind:'',susPts:[],susIdx:0,susScan:0,susWait:0,susT:0,lastHitAt:-99,
- nade:(tp==='boss'?3:(tp==='heavy'?2:(tp==='sniper'?0:(tp==='rush'?2:1)))),ndC:3+Math.random()*6,
+ /* v1.2.35：所有敌人小兵的手雷携带量大幅提高、首次投掷准备缩短（狙击兵也配雷） */
+ nade:(tp==='boss'?5:(tp==='heavy'?4:(tp==='sniper'?3:(tp==='rush'?4:4)))),ndC:1.5+Math.random()*3,
  hold:(tp==='sniper'?1:(tp==='heavy'?Math.random()<.45:(tp==='grunt'?Math.random()<.22:0)))?1:0};
  f.gun=foeGunOf(tp);f.lx=x;f.ly=y;f.lastSeen=-99;
  f.viewK=(L&&L.cfg&&L.cfg.eview)||1;
@@ -9158,12 +9159,13 @@ function updateEn(dt){var p=G.p,i,j,Lv=ST.lv,cfg=L.cfg;
    e.a+=clamp(da,-dt*5.8,dt*5.8);
    if(!sees&&e.lastSeen>=0&&G.t-e.lastSeen>9){
     e.alert=0;e.st='patrol';e.hx=e.lx;e.hy=e.ly;e.fireN=0;e.canSee=0}
-   /* v88：冲锋枪兵（rush）更爱扔雷——判定概率 +0.14、间隔缩到 6–11 秒，身上两颗雷。 */
+   /* v1.2.35：大幅提高所有敌人小兵扔雷概率——判定概率、冷却、距离窗口全面放宽。
+      保留教学关(exam)/靶场(tgt)不扔雷、同时最多 3 颗敌雷在空中的保护。 */
    if(e.nade>0&&e.canSee&&e.alert&&G.phase==='live'&&!L.cfg.exam&&!L.cfg.tgt&&(G.eg?G.eg.length:0)<3){
-    e.ndC=(e.ndC==null?(6+Math.random()*7):(e.ndC-dt));
-    if(e.ndC<=0){var rush=e.tp==='rush';e.ndC=rush?(6+Math.random()*5):(8+Math.random()*9);
-     var ndC=0.06+0.05*(ST.lv||1)+(rush?.14:0);
-     if(d>190&&d<430&&Math.random()<ndC&&los(e.x,e.y,p.x,p.y))throwEnemyNade(e)}}
+    e.ndC=(e.ndC==null?(1.5+Math.random()*2.5):(e.ndC-dt));
+    if(e.ndC<=0){var rush=e.tp==='rush';e.ndC=rush?(2.5+Math.random()*3):(3+Math.random()*5);
+     var ndC=0.34+0.10*(ST.lv||1)+(rush?.16:0);
+     if(d>150&&d<540&&Math.random()<ndC&&los(e.x,e.y,p.x,p.y))throwEnemyNade(e)}}
    foeFireTick(e,dt,cfg,p);}
   if(e.st!=='alert'){e.goalX=null;e.goalY=null}
   /* v19：敌人不会开门，门只能由玩家破拆 */
@@ -17055,6 +17057,17 @@ var PATCHES=[
    "同时把碎料缩小、压暗，呈现为贴地的碎屑而不是突兀的亮色块；突入方向箭头与门框保持原样。",
    "其余玩法、数值与存档结构未改动。"
   ]
+ },
+ {
+  "v": "1.2.35",
+  "d": "2026-12-19",
+  "t": "QBZ-191 枪托增大 · 敌人小兵扔雷概率大幅提高",
+  "items": [
+   "QBZ-191 的改件枪托略微增大：四种改件枪托统一按 1.12 倍等比放大，与原厂枪身比例更协调。",
+   "大幅提高所有敌人小兵投掷手雷的概率：单次判定概率从约 11% 提高到约 44%（冲锋枪兵从 25% 到 60%），冷却从 8–17 秒缩短到 3–8 秒，投掷距离窗口从 190–430 放宽到 150–540，每名小兵携带手雷数增加（步兵 1→4、冲锋枪兵 2→4、重甲 2→4、狙击兵 0→3、首领 3→5）。",
+   "教学关与靶场仍不投雷，同时最多 3 颗敌方手雷在空中的保护保持不变。",
+   "其余玩法、数值与存档结构未改动。"
+  ]
  }
 ];
 function pushPatchMail(){
@@ -18618,7 +18631,8 @@ var PSC={muz:1.10,optic:1.20,grip:1.40,stock:1.12};
 var STKF={4:0.73};
 /* v1.2.6：个别枪的选装枪托整体放大（倍数）与下移（单位 u，正=下） */
 /* v1.2.33：MP7 改件枪托安装位置略微左移（STKDX 1.5→0.5，朝枪口方向挪 1u），与机匣尾衔接更紧。 */
-var STKGN={m870:2.2},STKDY={m870:1.8},STKDX={m870:-1.5,hk416:-2.0,ax50:-1.5,scarh:-1.5,mp7a2:0.5};
+/* v1.2.35：QBZ-191 改件枪托略微增大（STKGN 1.12，在所有改件枪托上按同一倍数等比放大）。 */
+var STKGN={m870:2.2,qbz191:1.12},STKDY={m870:1.8},STKDX={m870:-1.5,hk416:-2.0,ax50:-1.5,scarh:-1.5,mp7a2:0.5};
  /* v1.2.22：骨架式伸缩枪托按枪下移（单位 u，正=下）；scar-h / HK416A5 / MP7 不参与 */
  var STK_DY={stock_skeleton:1.2};
 /* v1.2.7：个别枪整枪缩放（枪体缩小，预览更协调） */
