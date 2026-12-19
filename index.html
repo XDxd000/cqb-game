@@ -2060,7 +2060,7 @@ table.rt td:last-child{text-align:right;font-weight:600}
     <span class="chip"><b id="chipW">22</b> 把枪械</span>
     <span class="chip"><b id="chipR">14</b> 级军衔</span>
     <span class="chip">UN 维和</span>
-    <span class="chip cy" id="chipVer">V1.2.35</span>
+    <span class="chip cy" id="chipVer">V1.2.36</span>
   </div>
   <p class="bootLead">联合政府组建的 UNF（Unified Nations Force）全球快速反应部队，专门进入危机爆发的第一线：人质事件、城市失控、交通枢纽封锁、爆炸物威胁。你是一名刚完成选拔的 UNF 新兵，编入第 5 特遣队。完成任务、积累军功、晋升军衔，早日成为 UNF 特种作战分队的中坚力量。</p>
   <div class="bootDev">
@@ -8186,8 +8186,9 @@ function allySay(a,txt,force){
  a._vT=now+5;
  say((a.n||'Bravo').replace(/^\s+/,''),txt,'#8fc0d8')}
 /* 玩家自动喊话：接敌时以 UNF 身份喝令，附近武装人员按概率真投降／诈降／顽抗。
-   v62：真投降 20%，诈降 15%，其余 65% 顽抗。 */
-var SURRENDER_TRUE=.20,SURRENDER_FAKE=.15;
+   v62：真投降 20%，诈降 15%，其余 65% 顽抗。
+   v1.2.36：诈降 15%→30%（真投降仍 20%，其余 50% 顽抗），喊话诱降时更要提防翻脸。 */
+var SURRENDER_TRUE=.20,SURRENDER_FAKE=.30;
 function playerShout(){
  if(!G||!L||G.phase!=='live'||G.over)return;
  var p=G.p,now=G.t;
@@ -12284,6 +12285,24 @@ function drawStunFx(){
  ctx.globalAlpha=.13*a;ctx.fillStyle='#ffe6a8';
  for(var i=0;i<5;i++){var yy=(i+.5)*VH/5+Math.sin(G.t*2.7+i)*6;ctx.fillRect(0,yy,VW,2)}
  ctx.restore()}
+/* v1.2.36：生命值低于 50% 时屏幕四周红色警示——径向渐变从中心透明到边缘暗红，
+   血越少越强，并随时间缓慢脉动；不遮挡中心视野，只压暗画面边缘。 */
+function drawLowHpVig(){
+ var p=G&&G.p;if(!p||!p.mhp||p.hp<=0)return;
+ var r=clamp(p.hp/p.mhp,0,1);if(r>=.5)return;
+ var sev=(.5-r)/.5,                       /* 0~1：血越少越接近 1 */
+  pulse=.84+.16*Math.sin(G.t*3.4),         /* 缓慢呼吸脉动 */
+  a=clamp((.42+.52*sev)*pulse,0,.95);
+ ctx.save();ctx.filter='none';
+ var vg=ctx.createRadialGradient(VW/2,VH/2,Math.min(VW,VH)*.34,VW/2,VH/2,Math.max(VW,VH)*.70);
+ vg.addColorStop(0,'rgba(170,18,18,0)');
+ vg.addColorStop(.55,'rgba(175,22,20,'+(a*.34).toFixed(3)+')');
+ vg.addColorStop(1,'rgba(205,28,24,'+a.toFixed(3)+')');
+ ctx.fillStyle=vg;ctx.fillRect(0,0,VW,VH);
+ /* 边缘红框，强调危险边界（血越少越亮） */
+ ctx.strokeStyle='rgba(226,48,38,'+(a*.72).toFixed(3)+')';ctx.lineWidth=2.5;
+ ctx.strokeRect(1.5,1.5,VW-3,VH-3);
+ ctx.restore()}
 function drawSmokeWorld(){
  if(!G)return;
  var i,k;
@@ -12530,7 +12549,7 @@ function draw(){if(!G||!L)return;
   var vg2=ctx.createRadialGradient(VW/2,VH/2,Math.min(VW,VH)*.22,VW/2,VH/2,Math.max(VW,VH)*.66);
   vg2.addColorStop(0,'rgba(80,108,74,0)');vg2.addColorStop(1,'rgba(48,70,44,.46)');
   ctx.fillStyle=vg2;ctx.fillRect(0,0,VW,VH);ctx.restore()}
- if(G.phase==='live'){drawStunFx();crosshair();drawMarkers()}}
+ if(G.phase==='live'){drawStunFx();drawLowHpVig();crosshair();drawMarkers()}}
 function worldZoom(){return (G&&G.zoom)||1}
 function screenToWorld(sx,sy){var z=worldZoom();
  return{x:CAM.x+VW/2+(sx-VW/2)/z,y:CAM.y+VH/2+(sy-VH/2)/z}}
@@ -17066,6 +17085,16 @@ var PATCHES=[
    "QBZ-191 的改件枪托略微增大：四种改件枪托统一按 1.12 倍等比放大，与原厂枪身比例更协调。",
    "大幅提高所有敌人小兵投掷手雷的概率：单次判定概率从约 11% 提高到约 44%（冲锋枪兵从 25% 到 60%），冷却从 8–17 秒缩短到 3–8 秒，投掷距离窗口从 190–430 放宽到 150–540，每名小兵携带手雷数增加（步兵 1→4、冲锋枪兵 2→4、重甲 2→4、狙击兵 0→3、首领 3→5）。",
    "教学关与靶场仍不投雷，同时最多 3 颗敌方手雷在空中的保护保持不变。",
+   "其余玩法、数值与存档结构未改动。"
+  ]
+ },
+ {
+  "v": "1.2.36",
+  "d": "2026-12-19",
+  "t": "低血量红色警示 · 敌人诈降概率提高",
+  "items": [
+   "新增低血量屏幕警示：角色生命值低于 50% 时，画面四周浮现暗红色渐变警示并缓慢脉动，血量越低越明显；只压暗边缘、不遮挡中心视野，血量恢复后自动消失。",
+   "提高敌人假投降（诈降）概率：喊话诱降时诈降率 15%→30%（真投降仍为 20%，其余 50% 顽抗），喊话后更要提防敌人举手翻脸。",
    "其余玩法、数值与存档结构未改动。"
   ]
  }
