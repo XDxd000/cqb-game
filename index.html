@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#0b0f13">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' data: blob:; script-src 'unsafe-inline' 'self'; style-src 'unsafe-inline' 'self'; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://cqb-roster.pages.dev; worker-src 'self'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
 <link rel="icon" href="data:,">
 <title>战术突袭 Rules of Engagement</title>
 <style>
@@ -2060,7 +2061,7 @@ table.rt td:last-child{text-align:right;font-weight:600}
     <span class="chip"><b id="chipW">22</b> 把枪械</span>
     <span class="chip"><b id="chipR">14</b> 级军衔</span>
     <span class="chip">UN 维和</span>
-    <span class="chip cy" id="chipVer">V1.2.49</span>
+    <span class="chip cy" id="chipVer">V1.2.50</span>
   </div>
   <p class="bootLead">联合政府组建的 UNF（Unified Nations Force）全球快速反应部队，专门进入危机爆发的第一线：人质事件、城市失控、交通枢纽封锁、爆炸物威胁。你是一名刚完成选拔的 UNF 新兵，编入第 5 特遣队。完成任务、积累军功、晋升军衔，早日成为 UNF 特种作战分队的中坚力量。</p>
   <div class="bootDev">
@@ -4513,7 +4514,7 @@ try{var rraw=localStorage.getItem('ta5_v2');
   if(jd&&jd.tw)ST.tw=Math.max(0,jd.tw|0);
   if(jd&&jd.tl)ST.tl=Math.max(0,jd.tl|0);
   if(jd&&jd.tk)ST.tk=Math.max(0,jd.tk|0);
-  if(jd&&typeof jd.lb==='string')ST.lbapi=jd.lb;
+  if(jd&&typeof jd.lb==='string'){try{var _lu=new URL(jd.lb);if(_lu.protocol==='https:'&&_lu.hostname==='cqb-roster.pages.dev'&&_lu.port==='')ST.lbapi=jd.lb}catch(e){}}
   if(jd&&jd.dv)ST.dev=1;
   if(jd&&jd.cq)ST.cqb=1;
   if(jd&&jd.ml&&jd.ml.length){ST.mail=jd.ml.slice(0,30).filter(function(mm){return mm&&mm.kind!=='sweep'})}
@@ -14048,10 +14049,12 @@ function openBoard(){
  lbFetch(function(){lbRender();try{lbSubmit()}catch(e){}})
 }
 function lbAskCfg(){
- var v=prompt('粘贴排行榜服务器地址（例如 https://cqb-roster.pages.dev/api）','');
+ var v=prompt('粘贴排行榜服务器地址（仅允许 https://cqb-roster.pages.dev/api）','');
  if(v==null)return;
  v=String(v).trim().replace(/\/+$/,'');
- if(!/^https?:\/\//.test(v)){toast('地址需要以 https:// 开头',2600);return}
+ var u;
+ try{u=new URL(v)}catch(e){toast('地址格式不正确',2600);return}
+ if(u.protocol!=='https:'||u.hostname!=='cqb-roster.pages.dev'||u.port!==''){toast('只允许官方 HTTPS 排行榜服务器',2600);return}
  ST.lbapi=v;save();lbFetch(function(){lbRender()});toast('已接通行榜服务器',2600)}
 
 /* SECTION: flow */
@@ -17453,6 +17456,16 @@ var PATCHES=[
   "t": "剧院关卡毒气释放时间改为 2 分钟",
   "items": [
    "剧院（OP-05）通风口毒气释放时间由 90 秒调整为 2 分钟（120 秒）；HUD 倒计时、威胁说明、任务提示、简报情报、目标与行动密档文案同步改为 2 分钟（并修正密档里人质倒下间隔仍写 15 秒的旧文案，现为每 3 秒一名）。",
+   "其余玩法、数值与存档结构未改动。"
+  ]
+ },
+{
+  "v": "1.2.50",
+  "d": "2026-12-20",
+  "t": "网页安全加固：排行榜地址校验与内容安全策略",
+  "items": [
+   "排行榜服务器地址现在只允许官方 HTTPS 域名 cqb-roster.pages.dev；存档导入的自定义排行榜地址同样按该规则过滤，避免误连到明文或仿冒接口。",
+   "页面加入内容安全策略（CSP），限制脚本、样式、图片、媒体与网络连接的来源，并禁止加载框架与插件对象。",
    "其余玩法、数值与存档结构未改动。"
   ]
  }
