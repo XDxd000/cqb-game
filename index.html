@@ -1714,6 +1714,18 @@ table.rt td:last-child{text-align:right;font-weight:600}
  box-shadow:0 0 20px rgba(226,180,90,.30) inset}
 .wrTagHot:active{transform:scale(.98)}
 #radioWrap{display:none!important}
+/* v1.2.51 手机端横屏引导：竖屏打开时先挡一层，点按钮尝试全屏+锁横屏；不支持自动锁时等旋转后自动放行 */
+#rotateGate{display:none;position:fixed;inset:0;z-index:1200;background:rgba(2,5,8,.96);align-items:center;justify-content:center;text-align:center;padding:24px;overscroll-behavior:none}
+#rotateGate.on{display:flex}
+#rotateGate .rgBox{max-width:420px;width:100%;color:#dce7ee}
+#rotateGate .rgIcon{width:96px;height:96px;margin:0 auto 18px;border:2px solid #e2a93e;border-radius:14px;position:relative;transform:rotate(90deg);animation:rgTurn 1.8s ease-in-out infinite}
+#rotateGate .rgIcon:before{content:'';position:absolute;left:50%;bottom:-16px;width:2px;height:10px;background:#e2a93e}
+#rotateGate .rgIcon:after{content:'';position:absolute;inset:9px;border:1px solid rgba(226,169,62,.45);border-radius:6px}
+@keyframes rgTurn{0%,100%{transform:rotate(90deg)}50%{transform:rotate(0deg)}}
+#rotateGate h2{font-size:20px;letter-spacing:.12em;margin:0 0 10px;color:#e2a93e}
+#rotateGate p{font-size:13px;line-height:1.8;color:#8ba0ae;margin:0 0 20px}
+#rotateGate button{min-height:48px;padding:0 26px;background:#2f4a2c;border:1px solid #5c7f4a;border-radius:3px;color:#eaf5e2;font-size:14px;letter-spacing:.1em;cursor:pointer;touch-action:manipulation}
+#rotateGate .rgSkip{display:block;margin:14px auto 0;min-height:0;padding:6px;background:none;border:0;color:#6f8494;font-size:12px;text-decoration:underline;letter-spacing:0}
 </style>
 </head>
 <body>
@@ -1951,6 +1963,17 @@ table.rt td:last-child{text-align:right;font-weight:600}
  <button id="cinSkip">SPACE 跳过</button>
 </div>
 
+<!-- v1.2.51 手机端横屏引导 -->
+<div id="rotateGate" aria-hidden="true">
+ <div class="rgBox">
+  <div class="rgIcon"></div>
+  <h2>请横屏游玩</h2>
+  <p>游戏需要横屏。点击下方按钮尝试自动切横屏；若无反应，请把手机旋转到横屏，页面会自动继续。</p>
+  <button id="bRotateGo" type="button">横屏继续</button>
+  <button id="bRotateSkip" class="rgSkip" type="button">仍以竖屏进入</button>
+ </div>
+</div>
+
 <!-- SECTION: markup-tablet 战术平板（全地图） -->
 <div id="tablet" class="hidden" aria-hidden="true">
   <div id="tabFrame">
@@ -2061,7 +2084,7 @@ table.rt td:last-child{text-align:right;font-weight:600}
     <span class="chip"><b id="chipW">22</b> 把枪械</span>
     <span class="chip"><b id="chipR">14</b> 级军衔</span>
     <span class="chip">UN 维和</span>
-    <span class="chip cy" id="chipVer">V1.2.50</span>
+    <span class="chip cy" id="chipVer">V1.2.51</span>
   </div>
   <p class="bootLead">联合政府组建的 UNF（Unified Nations Force）全球快速反应部队，专门进入危机爆发的第一线：人质事件、城市失控、交通枢纽封锁、爆炸物威胁。你是一名刚完成选拔的 UNF 新兵，编入第 5 特遣队。完成任务、积累军功、晋升军衔，早日成为 UNF 特种作战分队的中坚力量。</p>
   <div class="bootDev">
@@ -4789,6 +4812,21 @@ function enterFS(force){
 function exitFS(){try{if(isFS()){(D.exitFullscreen||D.webkitExitFullscreen).call(D)}}catch(e){}}
 function toggleFS(){if(isFS())exitFS();else enterFS(1)}
 if(ST.afs===undefined)ST.afs=1;
+function rgPortrait(){return (W.innerHeight||0)>(W.innerWidth||0)*1.05}
+function rgShow(on){var el=$('rotateGate');if(!el)return;el.classList.toggle('on',!!on);el.setAttribute('aria-hidden',on?'false':'true')}
+function rgContinue(){
+ try{enterFS(1)}catch(e){}
+ try{lockOrient()}catch(e){}
+ setTimeout(function(){if(!rgPortrait())rgShow(0);else toast('请把手机旋转到横屏',2200)},420)
+}
+function rgInit(){
+ if(!isTouch)return;
+ D.addEventListener('orientationchange',function(){setTimeout(function(){if(!rgPortrait())rgShow(0)},260)});
+ W.addEventListener('resize',function(){if(!rgPortrait())rgShow(0)});
+ setTimeout(function(){if(rgPortrait()&&!isFS())rgShow(1)},260);
+ var b=$('bRotateGo');if(b)b.addEventListener('click',function(e){e.preventDefault();rgContinue()});
+ var s=$('bRotateSkip');if(s)s.addEventListener('click',function(e){e.preventDefault();rgShow(0)})
+}
 /* SECTION: ui-mode 电脑键鼠 / 触屏 两套界面分离 */
 function applyUI(quiet){
  var mode=ST.ui||'auto';
@@ -17468,6 +17506,15 @@ var PATCHES=[
    "页面加入内容安全策略（CSP），限制脚本、样式、图片、媒体与网络连接的来源，并禁止加载框架与插件对象。",
    "其余玩法、数值与存档结构未改动。"
   ]
+ },
+{
+  "v": "1.2.51",
+  "d": "2026-12-20",
+  "t": "手机端横屏引导：从浏览器打开后自动识别并引导横屏",
+  "items": [
+   "手机/平板竖屏打开时先显示横屏引导，不再停留在启动页无从继续；点「横屏继续」会尝试进入全屏并锁定横屏，不支持自动锁的浏览器在旋转到横屏后会自动放行。",
+   "其余玩法、数值与存档结构未改动。"
+  ]
  }
 ];
 function pushPatchMail(){
@@ -19948,6 +19995,7 @@ try{pushPatchMail()}catch(e){}
 if(W.__sr)showNotice('<b style="color:#a8dcff">剧情与战役进度已重置</b><br>'+
  '请从 OP-01 开始重新推进：公寓→商场→储运站→机场，再进入 QTE-01/02/03 拆弹行动。国产枪族改由军衔逐级解锁；军衔分、已授权枪械与训练场进度保留。');
 applyUI(true);
+try{rgInit()}catch(e){}
 /* 开发者头衔：本机访问一次 ?dev=1 即永久生效（只写本机存档，不跟随账号） */
 (function(){
  try{
